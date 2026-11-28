@@ -27,6 +27,9 @@ interface MomentFn {
 	(input?: string): Moment;
 	/** Format-restricted strict parse — never falls back to `new Date()`. */
 	(input: string, formats: unknown, strict: boolean): Moment;
+	/** Active moment locale name (e.g. "en", "zh-cn") — the same locale
+	 * moment already uses for weekday/month names above. */
+	locale(): string;
 }
 const moment = createMoment as unknown as MomentFn;
 
@@ -208,7 +211,9 @@ function stripTrailingTags(s: string): string {
 /** Format a YYYY-MM-DD (or datetime) as a short, human-relative label for the
  *  tasks card: "Today", "Tomorrow", "Yesterday", the weekday name for the
  *  rest of the week ("Friday"), "Next Friday" / "Last Friday" for the week
- *  after that, and a compact "D MMM" (e.g. "15 Jul") beyond. The caller adds
+ *  after that, and a locale-ordered absolute date beyond (e.g. "Aug 15", or
+ *  "Jan 5, 2027" when the year differs from this year's — "2027年1月5日"
+ *  under a Chinese locale, where the year comes first). The caller adds
  *  the ↻ recurring suffix and the overdue tint; this returns only the date
  *  wording. Falls back to the raw string when it can't be parsed as a date. */
 export function formatRelativeDate(dateStr: string): string {
@@ -228,7 +233,24 @@ export function formatRelativeDate(dateStr: string): string {
 	if (diff <= -2 && diff >= -6) return t().dates.daysAgo(Math.abs(diff));
 	if (diff >= 7 && diff <= 13) return t().dates.nextWeekday(capitalize(m.format("dddd")));
 	if (diff <= -7 && diff >= -13) return t().dates.lastWeekday(capitalize(m.format("dddd")));
-	return m.format("D MMM");
+	return formatAbsoluteDate(m, today);
+}
+
+/** Absolute fallback for dates beyond the relative window, rendered in the
+ * locale's own field order via Intl.DateTimeFormat (day + short month, plus
+ * the year when it differs from today's year) — so Chinese shows
+ * "2027年1月5日" instead of a hardcoded "D MMM" order. The Date is built
+ * from the parsed day at local midnight so timezone/DST can't shift the
+ * day. Intl's own spacing/punctuation is kept verbatim (French narrow
+ * no-break spaces, the en comma) — the locale's formatting is the point. */
+function formatAbsoluteDate(m: Moment, today: Moment): string {
+	const sameYear = m.format("YYYY") === today.format("YYYY");
+	const date = new Date(`${m.format("YYYY-MM-DD")}T00:00:00`);
+	return new Intl.DateTimeFormat(moment.locale(), {
+		day: "numeric",
+		month: "short",
+		...(sameYear ? {} : { year: "numeric" as const }),
+	}).format(date);
 }
 
 function capitalize(s: string): string {

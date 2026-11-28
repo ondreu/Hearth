@@ -257,8 +257,24 @@ describe("formatRelativeDate", () => {
 		expect(formatRelativeDate("2026-07-08")).toBe("Last Wednesday"); // -7
 	});
 
-	it('falls back to compact "D MMM" beyond two weeks', () => {
-		expect(formatRelativeDate("2026-08-15")).toBe("15 Aug");
+	it("falls back to the locale's own order beyond two weeks (year when it differs)", () => {
+		expect(formatRelativeDate("2026-08-15")).toBe("Aug 15");
+		expect(formatRelativeDate("2027-01-05")).toBe("Jan 5, 2027");
+		expect(formatRelativeDate("2025-08-15")).toBe("Aug 15, 2025");
+	});
+
+	it("orders the fallback per locale (zh-cn puts the year first)", () => {
+		// Both dates must carry the year for this assertion, so freeze outside
+		// both years; the surrounding describe freezes at 2026-07-15.
+		freezeAt("2025-07-15");
+		const prev = moment.locale();
+		moment.locale("zh-cn");
+		try {
+			expect(formatRelativeDate("2026-08-15")).toBe("2026年8月15日");
+			expect(formatRelativeDate("2027-01-05")).toBe("2027年1月5日");
+		} finally {
+			moment.locale(prev);
+		}
 	});
 
 	it("strips a time component before comparing", () => {
