@@ -3020,6 +3020,11 @@ export const en = {
 				"Show a nicer label and a color for each value. Values you don't map " +
 				"still show, as themselves.",
 			fieldMapEmpty: "No values mapped yet.",
+			fieldEmptyTitle: "When empty",
+			fieldEmptyDesc:
+				"Shown when the task has no value for this key — for example a “Normal” " +
+				"chip on a priority nobody set. Only when the whole field drew nothing.",
+			fieldEmptyPlaceholder: "Label to show, e.g. Normal",
 			fieldDateKey: "Shown as a date",
 			fieldIsDate: "Treat as a date",
 			fieldIsDateDesc:
@@ -3046,6 +3051,8 @@ export const en = {
 			fieldValuesFound: (n: number) => `From your notes (${n})`,
 			fieldRemoveMapping: "Remove value",
 			fieldPickValue: "Values this key takes elsewhere in your vault",
+			fieldLineValuesHint:
+				"These values are read from task lines — type them to map a label or a color.",
 			fieldColor: "Color",
 			fieldColorCustom: "Custom color",
 			fieldColorClear: "No color",
@@ -3068,6 +3075,14 @@ export const en = {
 				due: "Due date",
 				doneDate: "Done date",
 				description: "Description",
+				note: "Note",
+				tags: "Tags",
+				id: "Task ID",
+				dependsOn: "Depends on",
+				onCompletion: "On completion",
+				createdDate: "Created",
+				cancelledDate: "Cancelled",
+				recurrence: "Recurrence",
 			},
 			showCompleted: "Show completed",
 			showCompletedKanbanDesc:

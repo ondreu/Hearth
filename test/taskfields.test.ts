@@ -9,8 +9,10 @@ import {
 	isSourceAllowed,
 	keyStyle,
 	displayValue,
+	emptyFallbackKey,
 	fieldOpacity,
 	fieldStyle,
+	fileCacheTagValues,
 	isAmbientStyle,
 	DATE_RELATIONS,
 	dateDisplay,
@@ -29,6 +31,7 @@ import {
 	taskFieldValues,
 } from "../src/taskfields";
 import type { TaskFieldDef } from "../src/types";
+import { sanitizeCard } from "../src/layout";
 
 /**
  * User-defined task fields (#157). A field is built by the user rather than
@@ -202,6 +205,24 @@ describe("sources per card", () => {
 		expect(builtinSourcesFor("kanban")).not.toContain("status");
 	});
 
+	it("offers the note, tags and recurrence to every source", () => {
+		for (const source of ["checkbox", "kanban", "tasknotes", "obsidian-tasks", null] as const) {
+			expect(builtinSourcesFor(source)).toContain("note");
+			expect(builtinSourcesFor(source)).toContain("tags");
+			expect(builtinSourcesFor(source)).toContain("recurrence");
+		}
+	});
+
+	it("offers the line-metadata sources only to checkbox and Tasks-plugin cards", () => {
+		for (const id of ["id", "dependsOn", "onCompletion", "createdDate", "cancelledDate"] as const) {
+			expect(builtinSourcesFor("checkbox")).toContain(id);
+			expect(builtinSourcesFor("obsidian-tasks")).toContain(id);
+			expect(builtinSourcesFor("kanban")).not.toContain(id);
+			expect(builtinSourcesFor("tasknotes")).not.toContain(id);
+			expect(builtinSourcesFor(null)).toContain(id);
+		}
+	});
+
 	it("lets any card read frontmatter, whatever the source", () => {
 		for (const source of ["checkbox", "kanban", "tasknotes", "obsidian-tasks"] as const) {
 			expect(isSourceAllowed(source, frontmatterSource("project"))).toBe(true);
@@ -267,6 +288,89 @@ describe("sanitizeTaskFields", () => {
 		expect(sanitizeTaskFields(undefined)).toEqual([]);
 		expect(sanitizeTaskFields("fields")).toEqual([]);
 		expect(() => sanitizeTaskFields([{ keys: [{ source: 7 }] }])).not.toThrow();
+	});
+
+	it("keeps an empty label and colour through sanitising", () => {
+		const sanitized = sanitizeTaskFields([
+			{
+				id: "a",
+				name: "Priority",
+				keys: [
+					{ source: builtinSource("priority"), emptyLabel: "Normal", emptyColor: "var(--color-green)" },
+					{ source: builtinSource("due"), emptyLabel: "  ", emptyColor: "" },
+				],
+			},
+		]);
+		expect(sanitized[0].keys[0]).toEqual({
+			source: "builtin:priority",
+			emptyLabel: "Normal",
+			emptyColor: "var(--color-green)",
+		});
+		expect(sanitized[0].keys[1]).toEqual({ source: "builtin:due" });
+	});
+});
+
+describe("fileCacheTagValues", () => {
+	it("merges cache and frontmatter tags without the hash, deduped", () => {
+		expect(
+			fileCacheTagValues({
+				tags: [{ tag: "#Home" }, { tag: "#work" }],
+				frontmatter: { tags: ["home", "#play"] },
+			}),
+		).toEqual(["Home", "work", "play"]);
+	});
+
+	it("accepts a frontmatter tag string and tolerates a missing entry", () => {
+		expect(fileCacheTagValues({ frontmatter: { tags: "a, b #c" } })).toEqual(["a", "b", "c"]);
+		expect(fileCacheTagValues(null)).toEqual([]);
+		expect(fileCacheTagValues(undefined)).toEqual([]);
+	});
+});
+
+describe("emptyFallbackKey", () => {
+	it("picks the first key naming an empty label", () => {
+		const found = emptyFallbackKey(
+			field({
+				keys: [
+					{ source: builtinSource("priority") },
+					{ source: builtinSource("due"), emptyLabel: "No date" },
+					{ source: builtinSource("scheduled"), emptyLabel: "No slot" },
+				],
+			}),
+		);
+		expect(found?.source).toBe(builtinSource("due"));
+	});
+
+	it("returns null when no key names one, and never picks a description", () => {
+		expect(emptyFallbackKey(field())).toBeNull();
+		expect(emptyFallbackKey(field({ keys: [{ source: builtinSource("due") }] }))).toBeNull();
+		expect(
+			emptyFallbackKey(field({ keys: [{ source: builtinSource("description"), emptyLabel: "Empty" }] })),
+		).toBeNull();
+	});
+
+	it("survives the card sanitiser on the way in and out of storage", () => {
+		const out = sanitizeCard(
+			{
+				kind: "tasks",
+				tasks: {
+					taskFieldsEnabled: true,
+					taskFields: [
+						{
+							id: "a",
+							name: "Priority",
+							keys: [{ source: "builtin:priority", emptyLabel: "Normal", emptyColor: "var(--color-green)" }],
+						},
+					],
+				},
+			},
+			0,
+		);
+		expect(out?.tasks?.taskFields?.[0].keys[0]).toEqual({
+			source: "builtin:priority",
+			emptyLabel: "Normal",
+			emptyColor: "var(--color-green)",
+		});
 	});
 });
 

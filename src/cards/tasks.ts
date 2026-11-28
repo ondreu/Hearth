@@ -45,10 +45,12 @@ import {
 	dateDisplay,
 	dateRelation,
 	displayValue,
+	emptyFallbackKey,
 	keyIsDate,
 	keyStyle,
 	fieldOpacity,
 	fieldStyle,
+	fileCacheTagValues,
 	frontmatterSource,
 	isAmbientStyle,
 	isDateSource,
@@ -111,7 +113,9 @@ import {
 	CHECKBOX_MARKER,
 	fencedLineMask,
 	readEmojiField,
+	readMetadataField,
 	setCheckboxLineSymbol,
+	splitTaskIds,
 	stripTaskMetadata,
 	TASK_EMOJI_CLASS,
 	withDoneDate,
@@ -237,6 +241,16 @@ export interface TaskHit {
 	 * task note's own tags (frontmatter and inline); checkbox and Kanban tasks
 	 * read the hashtags written in the task line itself. */
 	tags?: string[];
+	/** Tasks-plugin task id (🆔), when the line names one. */
+	taskId?: string;
+	/** Tasks-plugin task ids this one depends on (⛔), one entry per id. */
+	dependsOn?: string[];
+	/** Tasks-plugin on-completion behaviour (🏁 keep/delete), when the line names one. */
+	onCompletion?: string;
+	/** Tasks-plugin created date (➕), or null when absent/unparseable. */
+	createdDate?: string | null;
+	/** Tasks-plugin cancelled date (❌), or null when absent/unparseable. */
+	cancelledDate?: string | null;
 }
 
 /** The default checkbox task states shown as Kanban columns when the card has
@@ -1410,7 +1424,7 @@ function fieldSourceFile(hit: TaskHit): TFile {
 
 /** The raw values one of Hearth's own parsed sources holds for a task. Dates
  * and the description are drawn by their own renderers and never come through
- * here. */
+ * here, and the note is drawn from the file itself rather than a value. */
 function builtinSourceValues(hit: TaskHit, id: TaskBuiltinSource): string[] {
 	switch (id) {
 		case "status":
@@ -1419,6 +1433,20 @@ function builtinSourceValues(hit: TaskHit, id: TaskBuiltinSource): string[] {
 			return hit.boardColumn ? [hit.boardColumn] : [];
 		case "priority":
 			return hit.priority ? [hit.priority] : [];
+		case "tags":
+			return hit.tags ?? [];
+		case "id":
+			return hit.taskId ? [hit.taskId] : [];
+		case "dependsOn":
+			return hit.dependsOn ?? [];
+		case "onCompletion":
+			return hit.onCompletion ? [hit.onCompletion] : [];
+		case "createdDate":
+			return hit.createdDate ? [hit.createdDate] : [];
+		case "cancelledDate":
+			return hit.cancelledDate ? [hit.cancelledDate] : [];
+		case "recurrence":
+			return hit.recurrence ? [hit.recurrence] : [];
 		default:
 			return [];
 	}
@@ -1437,7 +1465,10 @@ export function keyValues(view: CardHost, hit: TaskHit, source: string): string[
 /**
  * Draw the fields the user defined, in order — and only those. Every key of a
  * field that holds a value renders; a value with no mapping renders as itself,
- * uncoloured, so nothing goes missing for want of having been mapped.
+ * uncoloured, so nothing goes missing for want of having been mapped. A field
+ * that drew nothing at all falls back to its first key's empty label, when one
+ * names it — the mechanism behind, say, a "Normal" chip on an unmarked
+ * priority. The note draws from the file itself rather than a value.
  */
 function renderCustomTaskFields(
 	view: CardHost,
@@ -1467,17 +1498,44 @@ function renderCustomTaskFields(
 		// list everything shares one row anyway.
 		const host = display === "dot" && layout === "kanban" ? hosts.inline : hosts.meta;
 		const prefix = field.showName && field.name.trim() ? `${field.name.trim()}:` : undefined;
+		let drew = false;
 
 		for (const key of field.keys) {
 			if (isDescriptionSource(key.source)) {
 				// A description is a block of text; there is no colour in it to take.
-				if (!ambient && hit.description) renderTaskDescription(hosts.block, hit.description, view, hit.file.path);
+				if (!ambient && hit.description) {
+					renderTaskDescription(hosts.block, hit.description, view, hit.file.path);
+					drew = true;
+				}
 				continue;
 			}
 			// The dot-and-label form belongs to a priority; any other key in the
 			// same field draws a chip rather than the styleless text it would
 			// otherwise fall through to.
 			const style = keyStyle(display, key.source);
+			// The note is display-only: a chip naming the file the task lives in,
+			// opening that note on click — never the value picker.
+			if (sourceBuiltin(key.source) === "note") {
+				if (!ambient) {
+					drew = true;
+					const file = fieldSourceFile(hit);
+					const shown = displayValue(key, file.basename);
+					const el = renderValueChip(host, {
+						text: shown.label,
+						style,
+						color: shown.color,
+						prefix,
+						title: file.path,
+						extraCls: "hearth-task-note",
+					});
+					el.addEventListener("click", (e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						void openFile(view, file, "card");
+					});
+				}
+				continue;
+			}
 			// A date carries no discrete values to map, so it is labelled and
 			// coloured by where it falls relative to today, and edited with a
 			// calendar. The dot form keeps that colour and moves the wording into
@@ -1496,6 +1554,7 @@ function renderCustomTaskFields(
 						continue;
 					}
 					const el = renderTaskDateChip(host, hit, id, today, style, shown, false);
+					if (el) drew = true;
 					if (el && date && !readOnly && taskKeyEditable(hit, key.source)) {
 						makeChipEditable(el, view, cfg, hit, key, date, refresh);
 					}
@@ -1516,6 +1575,7 @@ function renderCustomTaskFields(
 						prefix,
 						hit.done,
 					);
+					drew = true;
 					if (!readOnly && taskKeyEditable(hit, key.source)) {
 						makeChipEditable(el, view, cfg, hit, key, date, refresh);
 					}
@@ -1524,8 +1584,12 @@ function renderCustomTaskFields(
 			}
 
 			const builtin = sourceBuiltin(key.source);
-			// The matrix says a task's priority by where it puts the task.
-			if (builtin === "priority" && omitPriority) continue;
+			// The matrix places the task by priority, so its chip is omitted —
+			// count it as drawn so the empty fallback doesn't draw one anyway.
+			if (builtin === "priority" && omitPriority) {
+				drew = true;
+				continue;
+			}
 			const editable = !readOnly && taskKeyEditable(hit, key.source);
 			for (const raw of keyValues(view, hit, key.source)) {
 				// Resolved from the raw value: displayValue() tries its aliases itself,
@@ -1536,13 +1600,23 @@ function renderCustomTaskFields(
 					paint(shown.color);
 					continue;
 				}
+				drew = true;
 				// Priority and status keep their own elements so the five-level
 				// colours and the theme rules written against them still apply.
+				// A tag keeps its hash, so a chip reads like the line did.
 				let el: HTMLElement;
 				if (builtin === "priority") {
 					el = renderPriorityChip(host, raw, style, shown.color, shown.label);
 				} else if (builtin === "status") {
 					el = renderStatusChip(host, raw, style, shown.color, shown.label);
+				} else if (builtin === "tags") {
+					el = renderValueChip(host, {
+						text: `#${shown.label}`,
+						style,
+						color: shown.color,
+						prefix,
+						title: prefix ? `${prefix} #${shown.label}` : `#${shown.label}`,
+					});
 				} else {
 					el = renderValueChip(host, {
 						text: shown.label,
@@ -1556,6 +1630,21 @@ function renderCustomTaskFields(
 				// Click the chip to change the value in place, rather than opening
 				// the task to edit one field.
 				if (editable) makeChipEditable(el, view, cfg, hit, key, raw, refresh);
+			}
+		}
+		// Nothing held a value: fall back to the first key's empty label, when
+		// one names it. Ambient and hidden fields colour rather than add, so
+		// they never draw it — and neither does a description.
+		if (!drew && !ambient) {
+			const fallback = emptyFallbackKey(field);
+			if (fallback?.emptyLabel) {
+				renderValueChip(host, {
+					text: fallback.emptyLabel.trim(),
+					style: keyStyle(display, fallback.source),
+					color: fallback.emptyColor?.trim() || null,
+					prefix,
+					title: prefix ? `${prefix} ${fallback.emptyLabel.trim()}` : fallback.emptyLabel.trim(),
+				});
 			}
 		}
 	}
@@ -4309,6 +4398,11 @@ async function collectCheckboxTasks(view: CardHost, cfg: TasksConfig): Promise<T
 				created: file.stat.ctime,
 				recurrence: readEmojiField(raw, "🔁") ?? undefined,
 				priority: readPriorityEmoji(raw),
+				taskId: readMetadataField(raw, "🆔") ?? undefined,
+				dependsOn: splitTaskIds(readMetadataField(raw, "⛔")),
+				onCompletion: readMetadataField(raw, "🏁") ?? undefined,
+				createdDate: readMetadataDate(raw, "➕") || null,
+				cancelledDate: readMetadataDate(raw, "❌") || null,
 				description,
 				tags: inlineTags(raw),
 			});
@@ -4371,6 +4465,11 @@ async function collectTasksPluginTasks(view: CardHost, cfg: TasksConfig): Promis
 				created: file.stat.ctime,
 				recurrence: parsed.recurrence ?? undefined,
 				priority: parsed.priority || undefined,
+				taskId: parsed.id ?? undefined,
+				dependsOn: parsed.dependsOn,
+				onCompletion: parsed.onCompletion ?? undefined,
+				createdDate: parsed.createdDate,
+				cancelledDate: parsed.cancelledDate,
 				description,
 				tags: parsed.tags,
 			});
@@ -4507,24 +4606,10 @@ function noteFrontmatterTags(app: App, file: TFile): string[] {
 	return out;
 }
 
-/** Every tag on a note — frontmatter and inline — without its leading "#".
+/** Every tag on a note — frontmatter and inline — without its leading `#`.
  * Used for the TaskNotes source, where a task is a note of its own. */
 function noteTagValues(app: App, file: TFile): string[] {
-	const cache = app.metadataCache.getFileCache(file);
-	const out: string[] = [];
-	const seen = new Set<string>();
-	const add = (raw: unknown) => {
-		if (typeof raw !== "string") return;
-		const tag = raw.trim().replace(/^#/, "");
-		if (!tag || seen.has(tag.toLowerCase())) return;
-		seen.add(tag.toLowerCase());
-		out.push(tag);
-	};
-	for (const t of cache?.tags ?? []) add(t.tag);
-	const fmTags: unknown = cache?.frontmatter?.tags;
-	if (Array.isArray(fmTags)) for (const t of fmTags) add(t);
-	else if (typeof fmTags === "string") for (const t of fmTags.split(/[,\s]+/)) add(t);
-	return out;
+	return fileCacheTagValues(app.metadataCache.getFileCache(file));
 }
 
 function collectTaskNotesTasks(view: CardHost, cfg: TasksConfig): TaskHit[] {
@@ -4904,6 +4989,14 @@ function resolveDate(expr: string): string | null {
  * "" when absent/unparseable. Accepts natural-language wording. */
 function readEmojiDate(text: string, emoji: string): string {
 	const expr = readEmojiField(text, emoji);
+	if (!expr) return "";
+	return resolveDate(expr) ?? "";
+}
+
+/** Read a line-metadata date field (➕/❌): like readEmojiDate, but a
+ * trailing hashtag is a tag, not part of the date. */
+function readMetadataDate(text: string, emoji: string): string {
+	const expr = readMetadataField(text, emoji);
 	if (!expr) return "";
 	return resolveDate(expr) ?? "";
 }
@@ -6207,6 +6300,20 @@ interface TaskFieldDiscovery {
  * hand, and the list has to stay navigable. */
 const FIELD_VALUE_LIMIT = 40;
 
+/** Built-in sources read off the task line rather than frontmatter. The vault
+ * scan can suggest tags, but an id or a date is effectively unique per task,
+ * so the editor tells the user those values must be typed. */
+const LINE_VALUE_SOURCES: ReadonlySet<string> = new Set(
+	(["tags", "id", "dependsOn", "onCompletion", "createdDate", "cancelledDate", "recurrence"] as const).map(
+		builtinSource,
+	),
+);
+
+/** Whether a key's values come from task lines, with nothing to suggest. */
+function isLineValueSource(source: string): boolean {
+	return LINE_VALUE_SOURCES.has(source);
+}
+
 /** Copy a field list deeply enough that the copy shares nothing mutable with
  * the original — keys and value mappings included. */
 function cloneTaskFields(fields: TaskFieldDef[]): TaskFieldDef[] {
@@ -6252,7 +6359,11 @@ async function discoverTaskFields(
 
 	for (const file of app.vault.getMarkdownFiles()) {
 		if (!inTaskScope(file.path, scope)) continue;
-		const frontmatter = app.metadataCache.getFileCache(file)?.frontmatter;
+		const cache = app.metadataCache.getFileCache(file);
+		// Inline tags never reach frontmatter, so the cache's tag index is the
+		// suggestion source for builtin:tags.
+		record(builtinSource("tags"), fileCacheTagValues(cache));
+		const frontmatter = cache?.frontmatter;
 		if (!frontmatter) continue;
 		for (const key of Object.keys(frontmatter)) properties.add(key);
 		// The TaskNotes status only means something on a TaskNotes card (or
@@ -6727,6 +6838,44 @@ export class TaskFieldsModal extends HearthModal {
 		}
 		if (isDate) this.renderDateRelations(host, key);
 		else this.renderMappings(host, key);
+		this.renderEmptyFallback(host, key);
+	}
+
+	// ---- A key's empty label: what shows when the task has no value --------
+
+	/**
+	 * The chip a field draws when none of its keys held a value — e.g. a
+	 * "Normal" chip on a field whose priority key is empty. A label input plus
+	 * the same colour treatment as a value mapping (theme presets, free
+	 * picker, clear); the colour rides on a live view of the key because
+	 * colorCell only ever reads and writes `.color`.
+	 */
+	private renderEmptyFallback(host: HTMLElement, key: TaskFieldKey): void {
+		const labels = t().editors.tasks;
+		new Setting(host)
+			.setName(labels.fieldEmptyTitle)
+			.setDesc(labels.fieldEmptyDesc)
+			.addText((txt) => {
+				txt
+					.setPlaceholder(labels.fieldEmptyPlaceholder)
+					.setValue(key.emptyLabel ?? "")
+					.onChange((v) => {
+						key.emptyLabel = v.trim() || undefined;
+					});
+			});
+		const row = host.createDiv("hearth-taskfields-trow");
+		row.createDiv({ cls: "hearth-taskfields-cell", text: labels.fieldColor });
+		const proxy = {
+			match: "",
+			get color(): string | undefined {
+				return key.emptyColor;
+			},
+			set color(v: string | undefined) {
+				key.emptyColor = v;
+			},
+		} as TaskValueMap;
+		this.colorCell(row, proxy);
+		row.createDiv("hearth-taskfields-cell is-actions");
 	}
 
 	// ---- A date key: the three relations to today ---------------------------
@@ -6942,6 +7091,11 @@ export class TaskFieldsModal extends HearthModal {
 					}
 					menu.showAtMouseEvent(e);
 				});
+		} else if (isLineValueSource(key.source) && !(this.discovery.values.get(key.source) ?? []).length) {
+			// Nothing to suggest and nothing to learn from: these values live
+			// on task lines, so they must be typed. Say so rather than leave
+			// an empty suggestion list unexplained.
+			host.createDiv({ cls: "hearth-taskfields-hint", text: labels.fieldLineValuesHint });
 		}
 	}
 

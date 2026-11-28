@@ -388,9 +388,13 @@ has a colour mapped affects the task at all.
 **Keys.** A field can read several keys at once, so one field can gather several
 pieces of metadata under one name. The pickers offer two groups: *Values Hearth
 parses itself* — status (TaskNotes cards only), board column (Kanban cards
-only), priority, start date, scheduled date, due date, done date and
-description — and *Properties found in your notes*, which is anything in your
-frontmatter.
+only), priority, start date, scheduled date, due date, done date,
+description, the note the task lives in, its tags and its recurrence, plus —
+on checkbox and Tasks-plugin cards — the task id, what it depends on, what
+happens on completion, and the created and cancelled dates — and *Properties
+found in your notes*, which is anything in your frontmatter. On Tasks-plugin
+cards these values are display-only: Hearth never rewrites the plugin's lines,
+so no chip opens a value picker there.
 
 **Value mappings.** For a key with discrete values you can map each value to a
 nicer label and a colour, chosen from the theme's eight named colours (red,
@@ -404,6 +408,23 @@ or after today, and edits it with a calendar. A date has no fixed values to map,
 so it is coloured by where it falls rather than by a value table.
 
 A description key is always drawn as its own block of sub-bullets.
+
+**When empty.** Every key has a *When empty* row: a label (and colour) shown
+when the task has no value for that key. It only ever draws when the whole
+field drew nothing — a mapped value always wins. Hidden, tint and glow fields
+never draw it.
+
+Two recipes that use the new pieces:
+
+- *Which note is this task in?* Add a field with a single key reading the
+  *Note* value. Each task gets a chip naming the file it lives in (for a
+  task note, the task file itself; for a checkbox or Tasks-plugin line, the
+  note holding the line). Clicking the chip opens that note.
+- *A Normal chip for unmarked priorities.* Add a *Priority* field reading the
+  priority value, and set its key's *When empty* label to `Normal`. Tasks with
+  a priority show it as usual; tasks without one get a Normal chip instead of
+  nothing. (On Tasks-plugin cards the plugin already treats an unmarked task
+  as Normal; this makes the card say so.)
 
 ### Quick view
 
