@@ -240,17 +240,32 @@ export function formatRelativeDate(dateStr: string): string {
  * locale's own field order via Intl.DateTimeFormat (day + short month, plus
  * the year when it differs from today's year) — so Chinese shows
  * "2027年1月5日" instead of a hardcoded "D MMM" order. The Date is built
- * from the parsed day at local midnight so timezone/DST can't shift the
- * day. Intl's own spacing/punctuation is kept verbatim (French narrow
- * no-break spaces, the en comma) — the locale's formatting is the point. */
+ * from the parsed day at local noon, which keeps DST-boundary midnights
+ * from shifting the day (a whole-day skip such as Pacific/Apia 2011-12-30
+ * remains an edge). Intl's own spacing/punctuation is kept verbatim (French
+ * narrow no-break spaces, the en comma) — the locale's formatting is the
+ * point. */
+const absoluteFormatters = new Map<string, Intl.DateTimeFormat>();
+function absoluteFormatter(sameYear: boolean): Intl.DateTimeFormat {
+	// The locale only changes on a full reload, so keying on it cannot go
+	// stale within a session; the map just avoids rebuilding the formatter
+	// on every date field of every task render.
+	const key = `${moment.locale()}|${sameYear ? "y" : "n"}`;
+	let f = absoluteFormatters.get(key);
+	if (!f) {
+		f = new Intl.DateTimeFormat(moment.locale(), {
+			day: "numeric",
+			month: "short",
+			...(sameYear ? {} : { year: "numeric" as const }),
+		});
+		absoluteFormatters.set(key, f);
+	}
+	return f;
+}
 function formatAbsoluteDate(m: Moment, today: Moment): string {
 	const sameYear = m.format("YYYY") === today.format("YYYY");
-	const date = new Date(`${m.format("YYYY-MM-DD")}T00:00:00`);
-	return new Intl.DateTimeFormat(moment.locale(), {
-		day: "numeric",
-		month: "short",
-		...(sameYear ? {} : { year: "numeric" as const }),
-	}).format(date);
+	const date = new Date(`${m.format("YYYY-MM-DD")}T12:00:00`);
+	return absoluteFormatter(sameYear).format(date);
 }
 
 function capitalize(s: string): string {

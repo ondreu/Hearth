@@ -733,7 +733,8 @@ export function effectiveDate(hit: TaskHit): string | null {
 }
 
 /** Format a due/next-occurrence date for display as a short, human-relative
- * label ("Today", "Tomorrow", "Yesterday", "Friday", "Next Friday", "15 Jul").
+ * label ("Today", "Tomorrow", "Yesterday", "Friday", "Next Friday", "Aug 15",
+ * "Jan 5, 2027").
  * Recurring tasks append a ↻ symbol so the date isn't mistaken for a one-off
  * and the user knows it's the next occurrence. */
 export function formatDueLabel(hit: TaskHit): string | null {

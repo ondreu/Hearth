@@ -277,6 +277,25 @@ describe("formatRelativeDate", () => {
 		}
 	});
 
+	it("renders the same-year zh-cn form without a year", () => {
+		const prev = moment.locale();
+		moment.locale("zh-cn");
+		try {
+			expect(formatRelativeDate("2026-08-15")).toBe("8月15日");
+		} finally {
+			moment.locale(prev);
+		}
+	});
+
+	it("applies the year rule across New Year in both directions", () => {
+		// +46 / -48 days: well outside the ±13-day relative window, so the
+		// absolute fallback runs and the year appears only when it differs.
+		freezeAt("2026-12-31");
+		expect(formatRelativeDate("2027-02-15")).toBe("Feb 15, 2027");
+		freezeAt("2027-01-02");
+		expect(formatRelativeDate("2026-11-15")).toBe("Nov 15, 2026");
+	});
+
 	it("strips a time component before comparing", () => {
 		expect(formatRelativeDate("2026-07-16T09:30:00")).toBe("Tomorrow");
 	});
