@@ -298,9 +298,9 @@ describe("formatRelativeDate", () => {
 
 
 	it("keeps the year when it isn't this year", () => {
-		expect(formatRelativeDate("2027-01-05")).toBe("5 Jan 2027");
-		expect(formatRelativeDate("2025-08-15")).toBe("15 Aug 2025");
-		expect(formatRelativeDate("2026-08-15")).toBe("15 Aug");
+		expect(formatRelativeDate("2027-01-05")).toBe("Jan 5, 2027");
+		expect(formatRelativeDate("2025-08-15")).toBe("Aug 15, 2025");
+		expect(formatRelativeDate("2026-08-15")).toBe("Aug 15");
 	});
 
 	it("strips a time component before comparing", () => {

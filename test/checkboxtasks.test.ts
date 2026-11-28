@@ -119,6 +119,7 @@ describe("parseCheckboxTask", () => {
 			createdDate: null,
 			cancelledDate: null,
 		});
+	});
 });
 
 describe("parseCheckboxTasks", () => {
