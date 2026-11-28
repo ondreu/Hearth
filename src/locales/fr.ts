@@ -2860,6 +2860,9 @@ export const fr: Translations = {
 				"Une bande sous la matrice avec les tâches qu'aucun quadrant ne contient. " +
 				"Y déposer une tâche efface sa priorité.",
 			matrixReset: "Rétablir la matrice par défaut",
+			matrixQuadrantColour: "Couleur",
+			matrixQuadrantColourDesc: "La couleur de ce quadrant sur la carte. Vide suit le thème.",
+			matrixQuadrantColourReset: "Revenir à la couleur du thème",
 			noteFromTask: "Notes à partir des tâches",
 			noteFromTaskDesc:
 				"Ce que créent le bouton « Créer une note » d'une tâche et « Convertir en " +
