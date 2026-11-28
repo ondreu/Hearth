@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+	cssColorToHex,
+	probeColorToHex,
 	defaultMatrixPriorities,
 	groupByQuadrant,
 	linePriorityValues,
@@ -13,6 +15,7 @@ import {
 	resolveTaskMatrix,
 	sanitizeTaskMatrix,
 	toggleMatrixPriority,
+	withQuadrantColor,
 	withQuadrantLabel,
 } from "../src/taskmatrix";
 
@@ -158,6 +161,31 @@ describe("sanitizeTaskMatrix", () => {
 		expect(sanitizeTaskMatrix({})).toBeUndefined();
 		expect(sanitizeTaskMatrix("x")).toBeUndefined();
 	});
+
+	it("round-trips a quadrant colour, keeping only a trimmed non-empty string", () => {
+		expect(
+			sanitizeTaskMatrix({
+				quadrants: {
+					do: { color: "  #ff0000  ", label: "Now" },
+					schedule: { color: 5 },
+					delegate: { color: "" },
+					eliminate: { color: "red" },
+				},
+			}),
+		).toEqual({ quadrants: { do: { color: "#ff0000", label: "Now" }, eliminate: { color: "red" } } });
+	});
+
+	it("caps a stored colour at 64 chars so a crafted import cannot persist junk", () => {
+		const fitting = `red${"x".repeat(61)}`;
+		expect(fitting).toHaveLength(64);
+		expect(sanitizeTaskMatrix({ quadrants: { do: { color: `  ${fitting}  ` } } })).toEqual({
+			quadrants: { do: { color: fitting } },
+		});
+		expect(sanitizeTaskMatrix({ quadrants: { do: { color: `${fitting}y` } } })).toBeUndefined();
+		expect(sanitizeTaskMatrix({ quadrants: { do: { color: "var(--my-brand)" } } })).toEqual({
+			quadrants: { do: { color: "var(--my-brand)" } },
+		});
+	});
 });
 
 describe("matrixArrangement", () => {
@@ -220,5 +248,32 @@ describe("names", () => {
 		expect(
 			sanitizeTaskMatrix({ urgency: "rows", urgentFirst: false, importantFirst: "no", axisLabels: { urgent: "Now", bogus: "x", important: 3 } }),
 		).toEqual({ urgency: "rows", urgentFirst: false, axisLabels: { urgent: "Now" } });
+	});
+
+	it("sets and clears a quadrant colour, keeping its other settings", () => {
+		const coloured = withQuadrantColor({ quadrants: { do: { priorities: ["high"] } } }, "do", " #ff0000 ");
+		expect(coloured.quadrants?.do).toEqual({ priorities: ["high"], color: "#ff0000" });
+		expect(withQuadrantColor(coloured, "do", "").quadrants?.do).toEqual({ priorities: ["high"] });
+		expect(withQuadrantColor({ quadrants: { do: { color: "#ff0000" } } }, "do", undefined)).toEqual({});
+	});
+
+	it("normalises theme and picker colours to picker hex", () => {
+		expect(cssColorToHex("#f00")).toBe("#ff0000");
+		expect(cssColorToHex("#FF0000")).toBe("#ff0000");
+		expect(cssColorToHex("#ff000080")).toBe("#ff0000");
+		expect(cssColorToHex("rgb(229, 72, 77)")).toBe("#e5484d");
+		expect(cssColorToHex("RGBA(63, 140, 255, 0.5)")).toBe("#3f8cff");
+		expect(cssColorToHex("rgb(229 72 77)")).toBe("#e5484d");
+		expect(cssColorToHex("rgb(229 72 77 / 0.5)")).toBe("#e5484d");
+		expect(cssColorToHex("rgb(100%, 0%, 0%)")).toBe("#ff0000");
+		expect(cssColorToHex("rgb(100% 0% 0%)")).toBe("#ff0000");
+		expect(cssColorToHex("var(--color-red)")).toBeUndefined();
+		expect(cssColorToHex("nope")).toBeUndefined();
+		expect(cssColorToHex("")).toBeUndefined();
+	});
+
+	it("leaves the probe unresolved without a document to attach to", () => {
+		expect(probeColorToHex("red")).toBeUndefined();
+		expect(probeColorToHex("red", undefined)).toBeUndefined();
 	});
 });

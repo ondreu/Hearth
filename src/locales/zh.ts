@@ -2600,6 +2600,9 @@ export const zh: Translations = {
 			matrixShowUnsorted: "显示未分类任务",
 			matrixShowUnsortedDesc: "矩阵下方的一栏，列出没有象限包含的任务。把任务拖到这里会清除其优先级。",
 			matrixReset: "将矩阵恢复为默认设置",
+			matrixQuadrantColour: "颜色",
+			matrixQuadrantColourDesc: "此象限在卡片上的颜色。留空则跟随主题。",
+			matrixQuadrantColourReset: "恢复主题颜色",
 			noteFromTask: "由任务创建笔记",
 			noteFromTaskDesc:
 				"任务的“创建笔记”按钮和右键“转换为笔记”会生成：以任务命名、位于此文件夹、" +
