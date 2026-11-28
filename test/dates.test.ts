@@ -296,6 +296,13 @@ describe("formatRelativeDate", () => {
 		expect(formatRelativeDate("2026-11-15")).toBe("Nov 15, 2026");
 	});
 
+
+	it("keeps the year when it isn't this year", () => {
+		expect(formatRelativeDate("2027-01-05")).toBe("Jan 5, 2027");
+		expect(formatRelativeDate("2025-08-15")).toBe("Aug 15, 2025");
+		expect(formatRelativeDate("2026-08-15")).toBe("Aug 15");
+	});
+
 	it("strips a time component before comparing", () => {
 		expect(formatRelativeDate("2026-07-16T09:30:00")).toBe("Tomorrow");
 	});

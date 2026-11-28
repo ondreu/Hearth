@@ -17,6 +17,7 @@ interface Moment {
 	subtract(amount: number, unit: string): Moment;
 	add(amount: number, unit: string): Moment;
 	day(): number;
+	year(): number;
 	diff(other: Moment, unit?: string): number;
 	/** moment's isValid is a METHOD. Typed as such so a bare `m.isValid`
 	 * (forgetting the call) is caught by the compiler (TS2774) rather than
