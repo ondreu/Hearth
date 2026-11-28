@@ -71,12 +71,16 @@ import {
 import { inTaskScope, tasksEventRelevant } from "../taskscope";
 import {
 	cloneTaskMatrix,
+	cssColorToHex,
+	probeColorToHex,
 	groupByQuadrant,
 	linePriorityValues,
 	MATRIX_AXIS_LABELS,
 	matrixArrangement,
 	matrixAxisLabels,
 	MATRIX_NO_PRIORITY,
+	MATRIX_QUADRANT_FALLBACK_COLORS,
+	MATRIX_QUADRANT_THEME_VARS,
 	type MatrixPriorityOption,
 	type MatrixSource,
 	matrixMoveNeeded,
@@ -85,6 +89,7 @@ import {
 	resolveTaskMatrix,
 	TASK_MATRIX_QUADRANTS,
 	toggleMatrixPriority,
+	withQuadrantColor,
 	withQuadrantLabel,
 } from "../taskmatrix";
 import { renderTaskMatrixFrame, type TaskMatrixFrame } from "../taskmatrixview";
@@ -747,7 +752,8 @@ export function effectiveDate(hit: TaskHit): string | null {
 }
 
 /** Format a due/next-occurrence date for display as a short, human-relative
- * label ("Today", "Tomorrow", "Yesterday", "Friday", "Next Friday", "15 Jul").
+ * label ("Today", "Tomorrow", "Yesterday", "Friday", "Next Friday", "Aug 15",
+ * "Jan 5, 2027").
  * Recurring tasks append a ↻ symbol so the date isn't mistaken for a one-off
  * and the user knows it's the next occurrence. */
 export function formatDueLabel(hit: TaskHit): string | null {
@@ -3486,6 +3492,29 @@ function matrixAxisDefaults(): Record<TaskMatrixAxisLabel, string> {
 	return { urgent: m.urgent, notUrgent: m.notUrgent, important: m.important, notImportant: m.notImportant, unsorted: m.unsorted };
 }
 
+/** What a quadrant's settings colour picker shows: its own colour when one is
+ * stored, else the theme's lane colour read off the body (a theme skipped the
+ * variable, or a host without computed styles, falls back to a fixed hex). */
+function matrixQuadrantPickerValue(id: TaskMatrixQuadrant, stored: string | undefined): string {
+	const trimmed = stored?.trim();
+	if (trimmed) {
+		// A stored colour the direct parser cannot read (a named colour, an
+		// `hsl()`, a `var()` the theme defines) still tints the card, so
+		// resolve it through a probe element instead of falling back.
+		const own = cssColorToHex(trimmed) ?? probeColorToHex(trimmed, activeDocument);
+		if (own) return own;
+	}
+	try {
+		const body = activeDocument?.body;
+		const raw = body ? getComputedStyle(body).getPropertyValue(MATRIX_QUADRANT_THEME_VARS[id]) : "";
+		const hex = raw.trim() ? cssColorToHex(raw) : undefined;
+		if (hex) return hex;
+	} catch {
+		// No computed styles here (headless tests): use the fallback below.
+	}
+	return MATRIX_QUADRANT_FALLBACK_COLORS[id];
+}
+
 /** The axis and strip names this card shows: its own, else the built-in. */
 export function matrixNames(cfg: TasksConfig): Record<TaskMatrixAxisLabel, string> {
 	return matrixAxisLabels(cfg.matrix, matrixAxisDefaults());
@@ -3650,11 +3679,13 @@ function renderTaskMatrix(
 	const arrangement = matrixArrangement(cfg.matrix);
 	const frame = {} as TaskMatrixFrame<TaskHit>["quadrants"];
 	for (const id of TASK_MATRIX_QUADRANTS) {
+		const color = cfg.matrix?.quadrants?.[id]?.color;
 		frame[id] = {
 			label: matrix[id].label,
 			items: quadrants[id],
 			// Read-only for Tasks-plugin tasks: grouping, not dropping.
 			droppable: !readOnlyMatrix && matrixWriteValue(matrix, id) !== undefined,
+			...(color ? { color } : {}),
 		};
 	}
 	renderTaskMatrixFrame<TaskHit>(container, {
@@ -7953,6 +7984,8 @@ function matrixEditor(ctx: CardEditorContext, containerEl: HTMLElement, cfg: Tas
 				preview.createDiv({ cls: "hearth-matrix-preview-axis is-side", text: names[arrangement.down[n / 2]] });
 			}
 			const cell = preview.createDiv(`hearth-matrix-preview-q is-${id}`);
+			const previewColor = cfg.matrix?.quadrants?.[id]?.color;
+			if (previewColor) cell.style.setProperty("--hearth-matrix-q", previewColor);
 			cell.createSpan("hearth-matrix-q-dot");
 			cell.createSpan({ text: resolved[id].label });
 		});
@@ -8027,6 +8060,29 @@ function matrixEditor(ctx: CardEditorContext, containerEl: HTMLElement, cfg: Tas
 					.onChange((v) => commit(withQuadrantLabel(cfg.matrix, id, v), false, true));
 				txt.inputEl.setAttribute("aria-label", `${te.matrixName}: ${te.matrixQuadrant[id]}`);
 			});
+			const colourLabel = row.controlEl.createSpan({ cls: "hearth-matrix-editor-label", text: te.matrixQuadrantColour });
+			colourLabel.setAttribute("title", te.matrixQuadrantColourDesc);
+			// No editor redraw while picking: rebuilding the row mid-drag would
+			// end it. The card behind re-renders live; the preview cell is
+			// tinted directly in the picker's onChange.
+			row.addColorPicker((picker) => {
+				picker
+					.setValue(matrixQuadrantPickerValue(id, cfg.matrix?.quadrants?.[id]?.color))
+					.onChange((v) => {
+						commit(withQuadrantColor(cfg.matrix, id, v), false);
+						// No editor redraw while picking (it would end the drag),
+						// so tint the preview cell directly to follow live.
+						preview
+							.querySelector<HTMLElement>(`.hearth-matrix-preview-q.is-${id}`)
+							?.style.setProperty("--hearth-matrix-q", v);
+					});
+			});
+			row.addExtraButton((b) =>
+				b
+					.setIcon("rotate-ccw")
+					.setTooltip(te.matrixQuadrantColourReset)
+					.onClick(() => commit(withQuadrantColor(cfg.matrix, id, undefined), true)),
+			);
 			const chips = row.settingEl.createDiv("hearth-matrix-editor-chips");
 			for (const option of options) {
 				const on = current[id].includes(option.value);

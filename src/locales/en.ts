@@ -2908,6 +2908,9 @@ export const en = {
 				"A strip under the matrix with the tasks no quadrant holds. Dropping a " +
 				"task on it clears its priority.",
 			matrixReset: "Reset the matrix to its defaults",
+			matrixQuadrantColour: "Colour",
+			matrixQuadrantColourDesc: "This quadrant's colour on the card. Empty follows the theme.",
+			matrixQuadrantColourReset: "Back to the theme colour",
 			noteFromTask: "Notes from tasks",
 			noteFromTaskDesc:
 				"What the task's “Create note” button and the right-click “Convert to " +

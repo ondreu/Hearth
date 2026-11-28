@@ -518,10 +518,14 @@ export interface TasksConfig {
  * important (schedule), urgent (delegate), neither (eliminate). */
 export type TaskMatrixQuadrant = "do" | "schedule" | "delegate" | "eliminate";
 
-/** One quadrant's own settings. Both are optional: an unset label uses the
- * built-in name, unset priorities the default assignment. */
+/** One quadrant's own settings. All are optional: an unset label uses the
+ * built-in name, unset priorities the default assignment, and an unset
+ * colour the theme's lane colour. */
 export interface TaskMatrixQuadrantConfig {
 	label?: string;
+	/** The quadrant's own colour on the card: any CSS colour value, as
+	 * written by the settings colour picker (`#rrggbb`). */
+	color?: string;
 	/** The priority values that land a task here, highest first; the first is
 	 * written onto a task dropped into the quadrant. "none" stands for a task
 	 * without a priority. An empty list leaves the quadrant empty. */

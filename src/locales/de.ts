@@ -2920,6 +2920,9 @@ export const de: Translations = {
 				"Eine Leiste unter der Matrix mit den Aufgaben, die kein Quadrant enthält. " +
 				"Eine dort abgelegte Aufgabe verliert ihre Priorität.",
 			matrixReset: "Matrix auf Standard zurücksetzen",
+			matrixQuadrantColour: "Farbe",
+			matrixQuadrantColourDesc: "Die Farbe dieses Quadranten auf der Karte. Leer folgt dem Theme.",
+			matrixQuadrantColourReset: "Zurück zur Theme-Farbe",
 			noteFromTask: "Notizen aus Aufgaben",
 			noteFromTaskDesc:
 				"Was die Schaltfläche „Notiz erstellen“ einer Aufgabe und „In Notiz " +

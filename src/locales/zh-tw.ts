@@ -2618,6 +2618,9 @@ export const zhTW: Translations = {
 			matrixShowUnsorted: "顯示未分類任務",
 			matrixShowUnsortedDesc: "矩陣下方的一欄，列出沒有象限包含的任務。把任務拖曳到這裡會清除其優先順序。",
 			matrixReset: "將矩陣恢復為預設設定",
+			matrixQuadrantColour: "顏色",
+			matrixQuadrantColourDesc: "此象限在卡片上的顏色。留空則跟隨主題。",
+			matrixQuadrantColourReset: "恢復主題顏色",
 			noteFromTask: "由任務建立筆記",
 			noteFromTaskDesc:
 				"任務的「建立筆記」按鈕和右鍵「轉換為筆記」會產生：以任務命名、位於此資料夾、" +
