@@ -34,6 +34,14 @@ export const TASK_BUILTIN_SOURCES = [
 	"due",
 	"doneDate",
 	"description",
+	"note",
+	"tags",
+	"id",
+	"dependsOn",
+	"onCompletion",
+	"createdDate",
+	"cancelledDate",
+	"recurrence",
 ] as const;
 
 export type TaskBuiltinSource = (typeof TASK_BUILTIN_SOURCES)[number];
@@ -89,6 +97,35 @@ export function isKnownSource(source: string): boolean {
 export function isDateSource(source: string): boolean {
 	const builtin = sourceBuiltin(source);
 	return builtin !== null && DATE_SOURCES.includes(builtin);
+}
+
+
+/** A file's tags — frontmatter and inline — without their leading `#`, read
+ * off a metadata-cache entry. Pure over the entry (no `App`), so the fields
+ * editor's suggestion scan stays testable without Obsidian. */
+export function fileCacheTagValues(cache: {
+	tags?: Array<{ tag: string }>;
+	frontmatter?: unknown;
+} | null | undefined): string[] {
+	const out: string[] = [];
+	const seen = new Set<string>();
+	const add = (raw: unknown) => {
+		if (typeof raw !== "string") return;
+		const tag = raw.trim().replace(/^#/, "");
+		if (!tag || seen.has(tag.toLowerCase())) return;
+		seen.add(tag.toLowerCase());
+		out.push(tag);
+	};
+	if (cache) {
+		for (const t of cache.tags ?? []) add(t.tag);
+		const fm: unknown =
+			cache.frontmatter && typeof cache.frontmatter === "object"
+				? (cache.frontmatter as { tags?: unknown }).tags
+				: undefined;
+		if (Array.isArray(fm)) for (const t of fm) add(t);
+		else if (typeof fm === "string") for (const t of fm.split(/[\s,]+/)) add(t);
+	}
+	return out;
 }
 
 
@@ -199,6 +236,12 @@ export function sanitizeTaskFields(stored: unknown): TaskFieldDef[] {
 				const keyRec = rawKey as Record<string, unknown>;
 				if (typeof keyRec.source !== "string" || !keyRec.source) continue;
 				const key: TaskFieldKey = { source: keyRec.source };
+				if (typeof keyRec.emptyLabel === "string" && keyRec.emptyLabel.trim()) {
+					key.emptyLabel = keyRec.emptyLabel.trim();
+				}
+				if (typeof keyRec.emptyColor === "string" && keyRec.emptyColor.trim()) {
+					key.emptyColor = keyRec.emptyColor.trim();
+				}
 				if (Array.isArray(keyRec.values)) {
 					const values: TaskValueMap[] = [];
 					for (const rawValue of keyRec.values) {
@@ -343,17 +386,43 @@ export function isPrioritySource(source: string): boolean {
  * appears on the other sources.
  */
 export function builtinSourcesFor(source: TaskFieldSource | null): TaskBuiltinSource[] {
+	const dates: TaskBuiltinSource[] = ["start", "scheduled", "due", "doneDate"];
 	if (source === "kanban") {
-		return ["column", "priority", "start", "scheduled", "due", "doneDate", "description"];
+		return ["column", "priority", ...dates, "description", "note", "tags", "recurrence"];
 	}
 	if (source === "tasknotes") {
-		return ["status", "priority", "start", "scheduled", "due", "doneDate", "description"];
+		return ["status", "priority", ...dates, "description", "note", "tags", "recurrence"];
 	}
 	if (source === "obsidian-tasks") {
-		return ["status", "priority", "start", "scheduled", "due", "doneDate", "description"];
+		return [
+			"status",
+			"priority",
+			...dates,
+			"description",
+			"note",
+			"tags",
+			"id",
+			"dependsOn",
+			"onCompletion",
+			"createdDate",
+			"cancelledDate",
+			"recurrence",
+		];
 	}
 	if (source === null) return [...TASK_BUILTIN_SOURCES];
-	return ["priority", "start", "scheduled", "due", "doneDate", "description"];
+	return [
+		"priority",
+		...dates,
+		"description",
+		"note",
+		"tags",
+		"id",
+		"dependsOn",
+		"onCompletion",
+		"createdDate",
+		"cancelledDate",
+		"recurrence",
+	];
 }
 
 
@@ -514,6 +583,20 @@ export function displayValue(key: TaskFieldKey, value: string): TaskValueDisplay
 		if (hit) return { label: hit.label?.trim() || fallback, color: hit.color?.trim() || null };
 	}
 	return { label: fallback, color: null };
+}
+
+
+/** The key whose empty label a field falls back to when it drew nothing, or
+ * null when no key names one. The first key in order wins; description keys
+ * never supply it (a description is a block, not a chip). Pure, so the rule
+ * is testable without a card. */
+export function emptyFallbackKey(field: TaskFieldDef): TaskFieldKey | null {
+	for (const key of field.keys ?? []) {
+		if (!key || typeof key.source !== "string") continue;
+		if (isDescriptionSource(key.source)) continue;
+		if (typeof key.emptyLabel === "string" && key.emptyLabel.trim()) return key;
+	}
+	return null;
 }
 
 

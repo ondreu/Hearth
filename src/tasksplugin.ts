@@ -10,7 +10,7 @@ import { parseNaturalDate } from "./dates";
 import { t } from "./i18n";
 import { inlineTags, stripInlineTags } from "./taskfilter";
 import { readPriorityEmoji } from "./priority";
-import { readEmojiField, stripTaskMetadata } from "./checkboxtasks";
+import { readEmojiField, splitTaskIds, stripTaskMetadata } from "./checkboxtasks";
 import type { TasksConfig } from "./types";
 import type { CardHost } from "./cardhost";
 
@@ -277,8 +277,9 @@ const DATAVIEW_FIELD_RE = /\[([A-Za-z][\w-]*)\s*::\s*([^\]]+?)\]/g;
 function readDataviewField(text: string, key: string): string | null {
 	DATAVIEW_FIELD_RE.lastIndex = 0;
 	let m: RegExpExecArray | null;
+	const needle = key.toLowerCase();
 	while ((m = DATAVIEW_FIELD_RE.exec(text)) !== null) {
-		if (m[1].trim().toLowerCase() === key) {
+		if (m[1].trim().toLowerCase() === needle) {
 			const value = m[2].trim();
 			if (value) return value;
 		}
@@ -321,6 +322,16 @@ export interface ParsedTasksPluginLine {
 	doneDate: string | null;
 	recurrence: string | null;
 	tags: string[];
+	/** Task id (🆔 or `[id:: …]`), or null when absent. */
+	id: string | null;
+	/** Task ids this one depends on (⛔, comma-separated), one entry per id. */
+	dependsOn: string[];
+	/** What happens on completion (🏁 keep/delete, or `[onCompletion:: …]`). */
+	onCompletion: string | null;
+	/** Created date (➕ or `[created:: …]`), or null when absent/unparseable. */
+	createdDate: string | null;
+	/** Cancelled date (❌ or `[cancelled:: …]`), or null when absent/unparseable. */
+	cancelledDate: string | null;
 }
 
 
@@ -356,6 +367,20 @@ export function parseTasksPluginLine(raw: string): ParsedTasksPluginLine {
 	// An emoji priority is the plugin's own level; a Dataview word ("high") is
 	// kept verbatim so Hearth's priority colours and sorts still apply.
 	const priority = priorityEmoji || priorityWord.trim();
+	const id =
+		cleanMeta(readEmojiField(emojiSource, "🆔")) ?? readDataviewField(raw, "id");
+	const dependsRaw =
+		cleanMeta(readEmojiField(emojiSource, "⛔")) ??
+		readDataviewField(raw, "dependsOn") ??
+		readDataviewField(raw, "depends");
+	const onCompletion =
+		cleanMeta(readEmojiField(emojiSource, "🏁")) ?? readDataviewField(raw, "onCompletion");
+	const createdExpr =
+		cleanMeta(readEmojiField(emojiSource, "➕")) ?? readDataviewField(raw, "created");
+	const cancelledExpr =
+		cleanMeta(readEmojiField(emojiSource, "❌")) ??
+		readDataviewField(raw, "cancelled") ??
+		readDataviewField(raw, "canceled");
 	let due: string | null = null;
 	let dueRaw: string | null = null;
 	if (dueExpr) {
@@ -376,6 +401,11 @@ export function parseTasksPluginLine(raw: string): ParsedTasksPluginLine {
 		doneDate,
 		recurrence: recurrenceExpr?.trim() || null,
 		tags: inlineTags(raw),
+		id: id?.trim() || null,
+		dependsOn: splitTaskIds(dependsRaw),
+		onCompletion: onCompletion?.trim() || null,
+		createdDate: createdExpr ? (resolveDate(createdExpr.trim()) ?? null) : null,
+		cancelledDate: cancelledExpr ? (resolveDate(cancelledExpr.trim()) ?? null) : null,
 	};
 }
 

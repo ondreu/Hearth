@@ -298,6 +298,13 @@ export interface TaskFieldKey {
 	 * frontmatter property has to say so, since Hearth can't know a property
 	 * holds a date rather than text that looks like one. */
 	isDate?: boolean;
+	/** Shown when the task has no value for this key at all — e.g. a "Normal"
+	 * chip on a priority nobody set. The first key of a field that names one
+	 * wins; a field whose style is hidden or ambient, or a description key,
+	 * never draws it. */
+	emptyLabel?: string;
+	/** Colour for the empty label's chip, as a value mapping's colour. */
+	emptyColor?: string;
 }
 
 /**
