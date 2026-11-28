@@ -12,6 +12,7 @@ import {
 	emptyFallbackKey,
 	fieldOpacity,
 	fieldStyle,
+	fileCacheTagValues,
 	isAmbientStyle,
 	DATE_RELATIONS,
 	dateDisplay,
@@ -306,6 +307,23 @@ describe("sanitizeTaskFields", () => {
 			emptyColor: "var(--color-green)",
 		});
 		expect(sanitized[0].keys[1]).toEqual({ source: "builtin:due" });
+	});
+});
+
+describe("fileCacheTagValues", () => {
+	it("merges cache and frontmatter tags without the hash, deduped", () => {
+		expect(
+			fileCacheTagValues({
+				tags: [{ tag: "#Home" }, { tag: "#work" }],
+				frontmatter: { tags: ["home", "#play"] },
+			}),
+		).toEqual(["Home", "work", "play"]);
+	});
+
+	it("accepts a frontmatter tag string and tolerates a missing entry", () => {
+		expect(fileCacheTagValues({ frontmatter: { tags: "a, b #c" } })).toEqual(["a", "b", "c"]);
+		expect(fileCacheTagValues(null)).toEqual([]);
+		expect(fileCacheTagValues(undefined)).toEqual([]);
 	});
 });
 

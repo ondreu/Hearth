@@ -74,6 +74,27 @@ describe("parseCheckboxTask", () => {
 		});
 	});
 
+	it("cuts a trailing hashtag off the id, depends-on and on-completion", () => {
+		expect(parseCheckboxTask("a.md", 0, "- [ ] x ⛔ def1 #home 📅 2026-10-01")?.dependsOn).toEqual(["def1"]);
+		expect(parseCheckboxTask("a.md", 0, "- [ ] x 🆔 abc #home 📅 2026-10-01")?.id).toBe("abc");
+		expect(parseCheckboxTask("a.md", 0, "- [ ] x 🏁 keep #home 📅 2026-10-01")?.onCompletion).toBe("keep");
+	});
+
+	it("cuts a trailing hashtag off the created and cancelled dates", () => {
+		const task = parseCheckboxTask(
+			"a.md",
+			0,
+			"- [ ] x ➕ 2026-01-01 #home ❌ 2026-02-02 #home 📅 2026-03-01",
+		);
+		expect(task?.createdDate).toBe("2026-01-01");
+		expect(task?.cancelledDate).toBe("2026-02-02");
+	});
+
+	it("treats a marker followed only by a tag as absent", () => {
+		expect(parseCheckboxTask("a.md", 0, "- [ ] x 🆔 #home 📅 2026-10-01")?.id).toBeNull();
+		expect(parseCheckboxTask("a.md", 0, "- [ ] x ⛔ #home 📅 2026-10-01")?.dependsOn).toEqual([]);
+	});
+
 	it("stops an id value at the next marker instead of swallowing it", () => {
 		// Without 🆔 ⛔ 🏁 in the marker class the 📅 value would run on into
 		// them and stop parsing as a date at all.

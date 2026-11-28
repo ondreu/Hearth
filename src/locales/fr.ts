@@ -3000,6 +3000,8 @@ export const fr: Translations = {
 			fieldValuesFound: (n: number) => `Depuis vos notes (${n})`,
 			fieldRemoveMapping: "Retirer la valeur",
 			fieldPickValue: "Valeurs prises par cette clé ailleurs dans votre coffre",
+			fieldLineValuesHint:
+				"Ces valeurs sont lues sur les lignes de tâches — saisissez-les pour associer un libellé ou une couleur.",
 			fieldColor: "Couleur",
 			fieldColorCustom: "Couleur personnalisée",
 			fieldColorClear: "Aucune couleur",

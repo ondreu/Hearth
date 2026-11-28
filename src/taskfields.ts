@@ -100,6 +100,35 @@ export function isDateSource(source: string): boolean {
 }
 
 
+/** A file's tags — frontmatter and inline — without their leading `#`, read
+ * off a metadata-cache entry. Pure over the entry (no `App`), so the fields
+ * editor's suggestion scan stays testable without Obsidian. */
+export function fileCacheTagValues(cache: {
+	tags?: Array<{ tag: string }>;
+	frontmatter?: unknown;
+} | null | undefined): string[] {
+	const out: string[] = [];
+	const seen = new Set<string>();
+	const add = (raw: unknown) => {
+		if (typeof raw !== "string") return;
+		const tag = raw.trim().replace(/^#/, "");
+		if (!tag || seen.has(tag.toLowerCase())) return;
+		seen.add(tag.toLowerCase());
+		out.push(tag);
+	};
+	if (cache) {
+		for (const t of cache.tags ?? []) add(t.tag);
+		const fm: unknown =
+			cache.frontmatter && typeof cache.frontmatter === "object"
+				? (cache.frontmatter as { tags?: unknown }).tags
+				: undefined;
+		if (Array.isArray(fm)) for (const t of fm) add(t);
+		else if (typeof fm === "string") for (const t of fm.split(/[\s,]+/)) add(t);
+	}
+	return out;
+}
+
+
 /**
  * The three positions a date can hold relative to today. A date key colours and
  * labels by these instead of by value: there is no list of dates to map, but

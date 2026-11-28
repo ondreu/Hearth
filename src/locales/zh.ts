@@ -2728,6 +2728,7 @@ export const zh: Translations = {
 			fieldValuesFound: (n: number) => `来自您的笔记（${n}）`,
 			fieldRemoveMapping: "移除值",
 			fieldPickValue: "此键在仓库其他位置取过的值",
+			fieldLineValuesHint: "这些值来自任务行——请手动输入以映射标签或颜色。",
 			fieldColor: "颜色",
 			fieldColorCustom: "自定义颜色",
 			fieldColorClear: "无颜色",

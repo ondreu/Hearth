@@ -3060,6 +3060,8 @@ export const de: Translations = {
 			fieldValuesFound: (n: number) => `Aus deinen Notizen (${n})`,
 			fieldRemoveMapping: "Wert entfernen",
 			fieldPickValue: "Werte, die dieser Schlüssel anderswo in deinem Vault annimmt",
+			fieldLineValuesHint:
+				"Diese Werte stammen aus Aufgabenzeilen — tippe sie ein, um Bezeichnung oder Farbe zuzuordnen.",
 			fieldColor: "Farbe",
 			fieldColorCustom: "Eigene Farbe",
 			fieldColorClear: "Keine Farbe",

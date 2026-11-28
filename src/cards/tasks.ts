@@ -50,6 +50,7 @@ import {
 	keyStyle,
 	fieldOpacity,
 	fieldStyle,
+	fileCacheTagValues,
 	frontmatterSource,
 	isAmbientStyle,
 	isDateSource,
@@ -107,6 +108,7 @@ import {
 	CHECKBOX_MARKER,
 	fencedLineMask,
 	readEmojiField,
+	readMetadataField,
 	setCheckboxLineSymbol,
 	splitTaskIds,
 	stripTaskMetadata,
@@ -1513,7 +1515,7 @@ function renderCustomTaskFields(
 					const file = fieldSourceFile(hit);
 					const shown = displayValue(key, file.basename);
 					const el = renderValueChip(host, {
-						text: file.basename,
+						text: shown.label,
 						style,
 						color: shown.color,
 						prefix,
@@ -1576,8 +1578,12 @@ function renderCustomTaskFields(
 			}
 
 			const builtin = sourceBuiltin(key.source);
-			// The matrix says a task's priority by where it puts the task.
-			if (builtin === "priority" && omitPriority) continue;
+			// The matrix places the task by priority, so its chip is omitted —
+			// count it as drawn so the empty fallback doesn't draw one anyway.
+			if (builtin === "priority" && omitPriority) {
+				drew = true;
+				continue;
+			}
 			const editable = !readOnly && taskKeyEditable(hit, key.source);
 			for (const raw of keyValues(view, hit, key.source)) {
 				// Resolved from the raw value: displayValue() tries its aliases itself,
@@ -1603,7 +1609,7 @@ function renderCustomTaskFields(
 						style,
 						color: shown.color,
 						prefix,
-						title: prefix ? `${prefix} #${shown.label}` : `#${raw}`,
+						title: prefix ? `${prefix} #${shown.label}` : `#${shown.label}`,
 					});
 				} else {
 					el = renderValueChip(host, {
@@ -4361,11 +4367,11 @@ async function collectCheckboxTasks(view: CardHost, cfg: TasksConfig): Promise<T
 				created: file.stat.ctime,
 				recurrence: readEmojiField(raw, "🔁") ?? undefined,
 				priority: readPriorityEmoji(raw),
-				taskId: readEmojiField(raw, "🆔") ?? undefined,
-				dependsOn: splitTaskIds(readEmojiField(raw, "⛔")),
-				onCompletion: readEmojiField(raw, "🏁") ?? undefined,
-				createdDate: readEmojiDate(raw, "➕") || null,
-				cancelledDate: readEmojiDate(raw, "❌") || null,
+				taskId: readMetadataField(raw, "🆔") ?? undefined,
+				dependsOn: splitTaskIds(readMetadataField(raw, "⛔")),
+				onCompletion: readMetadataField(raw, "🏁") ?? undefined,
+				createdDate: readMetadataDate(raw, "➕") || null,
+				cancelledDate: readMetadataDate(raw, "❌") || null,
 				description,
 				tags: inlineTags(raw),
 			});
@@ -4569,24 +4575,10 @@ function noteFrontmatterTags(app: App, file: TFile): string[] {
 	return out;
 }
 
-/** Every tag on a note — frontmatter and inline — without its leading "#".
+/** Every tag on a note — frontmatter and inline — without its leading `#`.
  * Used for the TaskNotes source, where a task is a note of its own. */
 function noteTagValues(app: App, file: TFile): string[] {
-	const cache = app.metadataCache.getFileCache(file);
-	const out: string[] = [];
-	const seen = new Set<string>();
-	const add = (raw: unknown) => {
-		if (typeof raw !== "string") return;
-		const tag = raw.trim().replace(/^#/, "");
-		if (!tag || seen.has(tag.toLowerCase())) return;
-		seen.add(tag.toLowerCase());
-		out.push(tag);
-	};
-	for (const t of cache?.tags ?? []) add(t.tag);
-	const fmTags: unknown = cache?.frontmatter?.tags;
-	if (Array.isArray(fmTags)) for (const t of fmTags) add(t);
-	else if (typeof fmTags === "string") for (const t of fmTags.split(/[,\s]+/)) add(t);
-	return out;
+	return fileCacheTagValues(app.metadataCache.getFileCache(file));
 }
 
 function collectTaskNotesTasks(view: CardHost, cfg: TasksConfig): TaskHit[] {
@@ -4966,6 +4958,14 @@ function resolveDate(expr: string): string | null {
  * "" when absent/unparseable. Accepts natural-language wording. */
 function readEmojiDate(text: string, emoji: string): string {
 	const expr = readEmojiField(text, emoji);
+	if (!expr) return "";
+	return resolveDate(expr) ?? "";
+}
+
+/** Read a line-metadata date field (➕/❌): like readEmojiDate, but a
+ * trailing hashtag is a tag, not part of the date. */
+function readMetadataDate(text: string, emoji: string): string {
+	const expr = readMetadataField(text, emoji);
 	if (!expr) return "";
 	return resolveDate(expr) ?? "";
 }
@@ -6269,6 +6269,20 @@ interface TaskFieldDiscovery {
  * hand, and the list has to stay navigable. */
 const FIELD_VALUE_LIMIT = 40;
 
+/** Built-in sources read off the task line rather than frontmatter. The vault
+ * scan can suggest tags, but an id or a date is effectively unique per task,
+ * so the editor tells the user those values must be typed. */
+const LINE_VALUE_SOURCES: ReadonlySet<string> = new Set(
+	(["tags", "id", "dependsOn", "onCompletion", "createdDate", "cancelledDate", "recurrence"] as const).map(
+		builtinSource,
+	),
+);
+
+/** Whether a key's values come from task lines, with nothing to suggest. */
+function isLineValueSource(source: string): boolean {
+	return LINE_VALUE_SOURCES.has(source);
+}
+
 /** Copy a field list deeply enough that the copy shares nothing mutable with
  * the original — keys and value mappings included. */
 function cloneTaskFields(fields: TaskFieldDef[]): TaskFieldDef[] {
@@ -6314,7 +6328,11 @@ async function discoverTaskFields(
 
 	for (const file of app.vault.getMarkdownFiles()) {
 		if (!inTaskScope(file.path, scope)) continue;
-		const frontmatter = app.metadataCache.getFileCache(file)?.frontmatter;
+		const cache = app.metadataCache.getFileCache(file);
+		// Inline tags never reach frontmatter, so the cache's tag index is the
+		// suggestion source for builtin:tags.
+		record(builtinSource("tags"), fileCacheTagValues(cache));
+		const frontmatter = cache?.frontmatter;
 		if (!frontmatter) continue;
 		for (const key of Object.keys(frontmatter)) properties.add(key);
 		// The TaskNotes status only means something on a TaskNotes card (or
@@ -7042,6 +7060,11 @@ export class TaskFieldsModal extends HearthModal {
 					}
 					menu.showAtMouseEvent(e);
 				});
+		} else if (isLineValueSource(key.source) && !(this.discovery.values.get(key.source) ?? []).length) {
+			// Nothing to suggest and nothing to learn from: these values live
+			// on task lines, so they must be typed. Say so rather than leave
+			// an empty suggestion list unexplained.
+			host.createDiv({ cls: "hearth-taskfields-hint", text: labels.fieldLineValuesHint });
 		}
 	}
 

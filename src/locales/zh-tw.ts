@@ -2746,6 +2746,7 @@ export const zhTW: Translations = {
 			fieldValuesFound: (n: number) => `來自您的筆記（${n}）`,
 			fieldRemoveMapping: "移除值",
 			fieldPickValue: "此鍵在 Obsidian 儲存庫其他位置取過的值",
+			fieldLineValuesHint: "這些值來自任務行——請手動輸入以對應標籤或顏色。",
 			fieldColor: "顏色",
 			fieldColorCustom: "自訂顏色",
 			fieldColorClear: "無顏色",

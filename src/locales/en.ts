@@ -3048,6 +3048,8 @@ export const en = {
 			fieldValuesFound: (n: number) => `From your notes (${n})`,
 			fieldRemoveMapping: "Remove value",
 			fieldPickValue: "Values this key takes elsewhere in your vault",
+			fieldLineValuesHint:
+				"These values are read from task lines — type them to map a label or a color.",
 			fieldColor: "Color",
 			fieldColorCustom: "Custom color",
 			fieldColorClear: "No color",

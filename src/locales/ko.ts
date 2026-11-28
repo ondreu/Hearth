@@ -1595,6 +1595,7 @@ export const ko: Translations = {
 			fieldValuesFound: (n: number) => `노트에서 찾은 값 (${n})`,
 			fieldRemoveMapping: "값 제거",
 			fieldPickValue: "보관함의 다른 곳에서 이 키가 갖는 값",
+			fieldLineValuesHint: "이 값들은 작업 줄에서 읽어오므로, 레이블이나 색상을 지정하려면 직접 입력하세요.",
 			fieldColor: "색상",
 			fieldColorCustom: "사용자 지정 색상",
 			fieldColorClear: "색 없음",
