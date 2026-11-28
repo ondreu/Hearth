@@ -28,6 +28,9 @@ interface MomentFn {
 	(input?: string): Moment;
 	/** Format-restricted strict parse — never falls back to `new Date()`. */
 	(input: string, formats: unknown, strict: boolean): Moment;
+	/** Active moment locale name (e.g. "en", "zh-cn") — the same locale
+	 * moment already uses for weekday/month names above. */
+	locale(): string;
 }
 const moment = createMoment as unknown as MomentFn;
 
@@ -209,9 +212,9 @@ function stripTrailingTags(s: string): string {
 /** Format a YYYY-MM-DD (or datetime) as a short, human-relative label for the
  *  tasks card: "Today", "Tomorrow", "Yesterday", the weekday name for the
  *  rest of the week ("Friday"), "Next Friday" / "Last Friday" for the week
- *  after that, and a compact "D MMM" (e.g. "15 Jul") beyond — with the year
- *  appended ("D MMM YYYY") when it isn't this year, so a task due next year
- *  can't read as if it were due this month. The caller adds
+ *  after that, and a locale-ordered absolute date beyond (e.g. "Aug 15", or
+ *  "Jan 5, 2027" when the year differs from this year's — "2027年1月5日"
+ *  under a Chinese locale, where the year comes first). The caller adds
  *  the ↻ recurring suffix and the overdue tint; this returns only the date
  *  wording. Falls back to the raw string when it can't be parsed as a date. */
 export function formatRelativeDate(dateStr: string): string {
@@ -231,11 +234,39 @@ export function formatRelativeDate(dateStr: string): string {
 	if (diff <= -2 && diff >= -6) return t().dates.daysAgo(Math.abs(diff));
 	if (diff >= 7 && diff <= 13) return t().dates.nextWeekday(capitalize(m.format("dddd")));
 	if (diff <= -7 && diff >= -13) return t().dates.lastWeekday(capitalize(m.format("dddd")));
-	// Beyond the surrounding weeks the year is noise when it matches today's
-	// (a task this August reads "15 Aug"), but dropping it for another year
-	// makes next January read as this January — so keep it then.
-	if (m.year() !== today.year()) return m.format("D MMM YYYY");
-	return m.format("D MMM");
+	return formatAbsoluteDate(m, today);
+}
+
+/** Absolute fallback for dates beyond the relative window, rendered in the
+ * locale's own field order via Intl.DateTimeFormat (day + short month, plus
+ * the year when it differs from today's year) — so Chinese shows
+ * "2027年1月5日" instead of a hardcoded "D MMM" order. The Date is built
+ * from the parsed day at local noon, which keeps DST-boundary midnights
+ * from shifting the day (a whole-day skip such as Pacific/Apia 2011-12-30
+ * remains an edge). Intl's own spacing/punctuation is kept verbatim (French
+ * narrow no-break spaces, the en comma) — the locale's formatting is the
+ * point. */
+const absoluteFormatters = new Map<string, Intl.DateTimeFormat>();
+function absoluteFormatter(sameYear: boolean): Intl.DateTimeFormat {
+	// The locale only changes on a full reload, so keying on it cannot go
+	// stale within a session; the map just avoids rebuilding the formatter
+	// on every date field of every task render.
+	const key = `${moment.locale()}|${sameYear ? "y" : "n"}`;
+	let f = absoluteFormatters.get(key);
+	if (!f) {
+		f = new Intl.DateTimeFormat(moment.locale(), {
+			day: "numeric",
+			month: "short",
+			...(sameYear ? {} : { year: "numeric" as const }),
+		});
+		absoluteFormatters.set(key, f);
+	}
+	return f;
+}
+function formatAbsoluteDate(m: Moment, today: Moment): string {
+	const sameYear = m.format("YYYY") === today.format("YYYY");
+	const date = new Date(`${m.format("YYYY-MM-DD")}T12:00:00`);
+	return absoluteFormatter(sameYear).format(date);
 }
 
 function capitalize(s: string): string {
