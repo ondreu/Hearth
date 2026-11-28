@@ -289,19 +289,22 @@ export const MATRIX_QUADRANT_FALLBACK_COLORS: Record<TaskMatrixQuadrant, string>
 
 /**
  * Normalise a CSS colour to the `#rrggbb` a colour picker shows: `#rgb`
- * expands, `rgb()`/`rgba()` (numbers or percents, any case or spacing)
+ * expands, `#rrggbbaa` drops its alpha, `rgb()`/`rgba()` (numbers or
+ * percents, comma- or space-separated, with an optional `/ alpha`)
  * convert. Anything else is undefined, so the caller falls back.
  */
 export function cssColorToHex(raw: string): string | undefined {
 	const v = raw.trim().toLowerCase();
-	const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(v);
+	const hex = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(v);
 	if (hex) {
 		const h = hex[1];
-		return h.length === 3 ? `#${h[0]}${h[0]}${h[1]}${h[1]}${h[2]}${h[2]}` : `#${h}`;
+		return h.length === 3 ? `#${h[0]}${h[0]}${h[1]}${h[1]}${h[2]}${h[2]}` : `#${h.slice(0, 6)}`;
 	}
 	const rgb = /^rgba?\(\s*([^)]+?)\s*\)$/.exec(v);
 	if (!rgb) return undefined;
-	const parts = rgb[1].split(",");
+	// Modern space-separated syntax carries alpha after a slash: `rgb(r g b / a)`.
+	const channels = rgb[1].split("/")[0];
+	const parts = channels.includes(",") ? channels.split(",") : channels.trim().split(/\s+/);
 	if (parts.length < 3) return undefined;
 	const nums: number[] = [];
 	for (let i = 0; i < 3; i++) {
@@ -318,6 +321,48 @@ export function cssColorToHex(raw: string): string | undefined {
 		nums.push(Math.min(255, Math.max(0, n)));
 	}
 	return `#${nums.map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/**
+ * Resolve a stored CSS colour the direct parser cannot (a named colour, an
+ * `hsl()`, a `var()` the theme defines) through a probe element's computed
+ * style: set `style.color` on an element attached to `doc`, read back
+ * `getComputedStyle(el).color`, convert that. Detached elements have no
+ * computed style, so the probe is attached and removed again; without a
+ * document (headless) or when nothing resolves this is undefined and the
+ * caller keeps its theme fallback.
+ */
+export function probeColorToHex(value: string, doc?: Document): string | undefined {
+	try {
+		const body = doc?.body;
+		const view = doc?.defaultView;
+		if (!doc || !body || !view || typeof view.getComputedStyle !== "function") return undefined;
+		const probe = doc.createElement("span");
+		body.appendChild(probe);
+		try {
+			probe.style.color = value;
+			// Rejected outright (unsupported syntax or garbage): no colour to read.
+			if (!probe.style.color) return undefined;
+			const computed = view.getComputedStyle(probe).color;
+			if (/var\s*\(/i.test(value)) {
+				// A `var()` with nothing defined inherits the surrounding text
+				// colour instead of the stored one — leave those on the theme
+				// fallback rather than showing the text colour as the quadrant's.
+				const plain = doc.createElement("span");
+				body.appendChild(plain);
+				try {
+					if (computed === view.getComputedStyle(plain).color) return undefined;
+				} finally {
+					plain.remove();
+				}
+			}
+			return computed ? cssColorToHex(computed) : undefined;
+		} finally {
+			probe.remove();
+		}
+	} catch {
+		return undefined;
+	}
 }
 
 /** Set (or, when blank or undefined, clear) quadrant `id`'s own colour,
@@ -366,7 +411,12 @@ export function sanitizeTaskMatrix(raw: unknown): TaskMatrixConfig | undefined {
 			const e = entry as Record<string, unknown>;
 			const one: TaskMatrixQuadrantConfig = {};
 			if (typeof e.label === "string" && e.label.trim()) one.label = e.label.trim();
-			if (typeof e.color === "string" && e.color.trim()) one.color = e.color.trim();
+			if (typeof e.color === "string") {
+				// Any non-empty CSS colour fits (named colours, var(), functions);
+				// the cap only stops a crafted import persisting multi-KB junk.
+				const color = e.color.trim();
+				if (color && color.length <= 64) one.color = color;
+			}
 			if (Array.isArray(e.priorities)) {
 				one.priorities = e.priorities.filter((p): p is string => typeof p === "string" && p.trim() !== "").map((p) => p.trim());
 			}

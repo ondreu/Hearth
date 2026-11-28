@@ -70,6 +70,7 @@ import { inTaskScope, tasksEventRelevant } from "../taskscope";
 import {
 	cloneTaskMatrix,
 	cssColorToHex,
+	probeColorToHex,
 	groupByQuadrant,
 	linePriorityValues,
 	MATRIX_AXIS_LABELS,
@@ -3405,8 +3406,14 @@ function matrixAxisDefaults(): Record<TaskMatrixAxisLabel, string> {
  * stored, else the theme's lane colour read off the body (a theme skipped the
  * variable, or a host without computed styles, falls back to a fixed hex). */
 function matrixQuadrantPickerValue(id: TaskMatrixQuadrant, stored: string | undefined): string {
-	const own = stored?.trim() ? cssColorToHex(stored.trim()) : undefined;
-	if (own) return own;
+	const trimmed = stored?.trim();
+	if (trimmed) {
+		// A stored colour the direct parser cannot read (a named colour, an
+		// `hsl()`, a `var()` the theme defines) still tints the card, so
+		// resolve it through a probe element instead of falling back.
+		const own = cssColorToHex(trimmed) ?? probeColorToHex(trimmed, activeDocument);
+		if (own) return own;
+	}
 	try {
 		const body = activeDocument?.body;
 		const raw = body ? getComputedStyle(body).getPropertyValue(MATRIX_QUADRANT_THEME_VARS[id]) : "";
@@ -7896,12 +7903,19 @@ function matrixEditor(ctx: CardEditorContext, containerEl: HTMLElement, cfg: Tas
 			const colourLabel = row.controlEl.createSpan({ cls: "hearth-matrix-editor-label", text: te.matrixQuadrantColour });
 			colourLabel.setAttribute("title", te.matrixQuadrantColourDesc);
 			// No editor redraw while picking: rebuilding the row mid-drag would
-			// end it. The card behind re-renders live; the preview catches up on
-			// the next redraw.
+			// end it. The card behind re-renders live; the preview cell is
+			// tinted directly in the picker's onChange.
 			row.addColorPicker((picker) => {
 				picker
 					.setValue(matrixQuadrantPickerValue(id, cfg.matrix?.quadrants?.[id]?.color))
-					.onChange((v) => commit(withQuadrantColor(cfg.matrix, id, v), false));
+					.onChange((v) => {
+						commit(withQuadrantColor(cfg.matrix, id, v), false);
+						// No editor redraw while picking (it would end the drag),
+						// so tint the preview cell directly to follow live.
+						preview
+							.querySelector<HTMLElement>(`.hearth-matrix-preview-q.is-${id}`)
+							?.style.setProperty("--hearth-matrix-q", v);
+					});
 			});
 			row.addExtraButton((b) =>
 				b

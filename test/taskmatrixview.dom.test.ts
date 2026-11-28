@@ -157,7 +157,6 @@ describe("renderTaskMatrixFrame", () => {
 		expect(drops).toEqual([]);
 	});
 
-
 	it("tints a quadrant with its own colour and leaves the rest on the theme", () => {
 		const host = document.body.createDiv();
 		const f = frame([]);

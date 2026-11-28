@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	cssColorToHex,
+	probeColorToHex,
 	defaultMatrixPriorities,
 	groupByQuadrant,
 	linePriorityValues,
@@ -173,6 +174,18 @@ describe("sanitizeTaskMatrix", () => {
 			}),
 		).toEqual({ quadrants: { do: { color: "#ff0000", label: "Now" }, eliminate: { color: "red" } } });
 	});
+
+	it("caps a stored colour at 64 chars so a crafted import cannot persist junk", () => {
+		const fitting = `red${"x".repeat(61)}`;
+		expect(fitting).toHaveLength(64);
+		expect(sanitizeTaskMatrix({ quadrants: { do: { color: `  ${fitting}  ` } } })).toEqual({
+			quadrants: { do: { color: fitting } },
+		});
+		expect(sanitizeTaskMatrix({ quadrants: { do: { color: `${fitting}y` } } })).toBeUndefined();
+		expect(sanitizeTaskMatrix({ quadrants: { do: { color: "var(--my-brand)" } } })).toEqual({
+			quadrants: { do: { color: "var(--my-brand)" } },
+		});
+	});
 });
 
 describe("matrixArrangement", () => {
@@ -247,11 +260,20 @@ describe("names", () => {
 	it("normalises theme and picker colours to picker hex", () => {
 		expect(cssColorToHex("#f00")).toBe("#ff0000");
 		expect(cssColorToHex("#FF0000")).toBe("#ff0000");
+		expect(cssColorToHex("#ff000080")).toBe("#ff0000");
 		expect(cssColorToHex("rgb(229, 72, 77)")).toBe("#e5484d");
 		expect(cssColorToHex("RGBA(63, 140, 255, 0.5)")).toBe("#3f8cff");
+		expect(cssColorToHex("rgb(229 72 77)")).toBe("#e5484d");
+		expect(cssColorToHex("rgb(229 72 77 / 0.5)")).toBe("#e5484d");
 		expect(cssColorToHex("rgb(100%, 0%, 0%)")).toBe("#ff0000");
+		expect(cssColorToHex("rgb(100% 0% 0%)")).toBe("#ff0000");
 		expect(cssColorToHex("var(--color-red)")).toBeUndefined();
 		expect(cssColorToHex("nope")).toBeUndefined();
 		expect(cssColorToHex("")).toBeUndefined();
+	});
+
+	it("leaves the probe unresolved without a document to attach to", () => {
+		expect(probeColorToHex("red")).toBeUndefined();
+		expect(probeColorToHex("red", undefined)).toBeUndefined();
 	});
 });
