@@ -2969,6 +2969,11 @@ export const fr: Translations = {
 				"Afficher un libellé plus joli et une couleur pour chaque valeur. Les valeurs non associées " +
 				"s'affichent quand même, telles quelles.",
 			fieldMapEmpty: "Aucune valeur associée pour l'instant.",
+			fieldEmptyTitle: "Si vide",
+			fieldEmptyDesc:
+				"Affiché quand la tâche n'a aucune valeur pour cette clé — par exemple une " +
+				"pastille « Normal » sur une priorité non définie. Seulement quand le champ entier n'a rien dessiné.",
+			fieldEmptyPlaceholder: "Libellé à afficher, p. ex. Normal",
 			fieldDateKey: "Affiché comme date",
 			fieldIsDate: "Traiter comme une date",
 			fieldIsDateDesc:
@@ -3017,6 +3022,14 @@ export const fr: Translations = {
 				due: "Date d'échéance",
 				doneDate: "Date d'achèvement",
 				description: "Description",
+				note: "Note",
+				tags: "Tags",
+				id: "ID de tâche",
+				dependsOn: "Dépend de",
+				onCompletion: "À l'achèvement",
+				createdDate: "Créée",
+				cancelledDate: "Annulée",
+				recurrence: "Récurrence",
 			},
 			showCompleted: "Afficher les terminées",
 			showCompletedKanbanDesc:

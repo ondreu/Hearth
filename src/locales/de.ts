@@ -3029,6 +3029,11 @@ export const de: Translations = {
 				"Zeige für jeden Wert ein schöneres Label und eine Farbe. Werte, die du nicht zuordnest, " +
 				"erscheinen trotzdem, als sie selbst.",
 			fieldMapEmpty: "Noch keine Werte zugeordnet.",
+			fieldEmptyTitle: "Wenn leer",
+			fieldEmptyDesc:
+				"Gezeigt, wenn die Aufgabe für diesen Schlüssel keinen Wert hat — zum Beispiel " +
+				"ein „Normal“-Chip bei einer nicht gesetzten Priorität. Nur wenn das ganze Feld nichts gezeichnet hat.",
+			fieldEmptyPlaceholder: "Anzuzeigende Bezeichnung, z. B. Normal",
 			fieldDateKey: "Als Datum gezeigt",
 			fieldIsDate: "Als Datum behandeln",
 			fieldIsDateDesc:
@@ -3077,6 +3082,14 @@ export const de: Translations = {
 				due: "Fälligkeitsdatum",
 				doneDate: "Erledigt-Datum",
 				description: "Beschreibung",
+				note: "Notiz",
+				tags: "Tags",
+				id: "Task-ID",
+				dependsOn: "Hängt ab von",
+				onCompletion: "Bei Abschluss",
+				createdDate: "Erstellt",
+				cancelledDate: "Abgebrochen",
+				recurrence: "Wiederholung",
 			},
 			showCompleted: "Abgeschlossene anzeigen",
 			showCompletedKanbanDesc:

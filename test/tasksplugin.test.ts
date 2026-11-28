@@ -138,6 +138,46 @@ describe("parseTasksPluginLine", () => {
 		const parsed = parseTasksPluginLine("task 📅 today");
 		expect(parsed.due).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 	});
+
+	it("parses the id, depends-on, on-completion, created and cancelled markers", () => {
+		const parsed = parseTasksPluginLine(
+			"ship it 🆔 abc ⛔ def1,def2 🏁 keep ➕ 2026-01-01 ❌ 2026-02-02 📅 2026-03-01",
+		);
+		expect(parsed.id).toBe("abc");
+		expect(parsed.dependsOn).toEqual(["def1", "def2"]);
+		expect(parsed.onCompletion).toBe("keep");
+		expect(parsed.createdDate).toBe("2026-01-01");
+		expect(parsed.cancelledDate).toBe("2026-02-02");
+		expect(parsed.due).toBe("2026-03-01");
+		expect(parsed.text).toBe("ship it");
+	});
+
+	it("stops an id value at the next marker instead of swallowing it", () => {
+		const parsed = parseTasksPluginLine("ship it 📅 2026-03-01 🆔 abc ⛔ def");
+		expect(parsed.due).toBe("2026-03-01");
+		expect(parsed.id).toBe("abc");
+		expect(parsed.dependsOn).toEqual(["def"]);
+	});
+
+	it("reads the dataview fallbacks for the new metadata", () => {
+		const parsed = parseTasksPluginLine(
+			"ship it [id:: abc] [dependsOn:: def1, def2] [onCompletion:: keep] [created:: 2026-01-01] [cancelled:: 2026-02-02]",
+		);
+		expect(parsed.id).toBe("abc");
+		expect(parsed.dependsOn).toEqual(["def1", "def2"]);
+		expect(parsed.onCompletion).toBe("keep");
+		expect(parsed.createdDate).toBe("2026-01-01");
+		expect(parsed.cancelledDate).toBe("2026-02-02");
+	});
+
+	it("leaves the new metadata absent when the line has none", () => {
+		const parsed = parseTasksPluginLine("buy milk ⏫ 📅 2026-11-20");
+		expect(parsed.id).toBeNull();
+		expect(parsed.dependsOn).toEqual([]);
+		expect(parsed.onCompletion).toBeNull();
+		expect(parsed.createdDate).toBeNull();
+		expect(parsed.cancelledDate).toBeNull();
+	});
 });
 
 describe("tasksCreateInDailyNote", () => {

@@ -2717,6 +2717,10 @@ export const zhTW: Translations = {
 			fieldMapHint:
 				"為每個值指定更好看的標籤和顏色。未對應的值仍會依原樣顯示。",
 			fieldMapEmpty: "尚未對應任何值。",
+			fieldEmptyTitle: "無值時顯示",
+			fieldEmptyDesc:
+				"當任務在此鍵上沒有任何值時顯示——例如在未設定優先順序的欄位上顯示「普通」徽章。僅在整個欄位未繪製任何內容時顯示。",
+			fieldEmptyPlaceholder: "要顯示的標籤，例如「普通」",
 			fieldDateKey: "作為日期顯示",
 			fieldIsDate: "視為日期",
 			fieldIsDateDesc:
@@ -2764,6 +2768,14 @@ export const zhTW: Translations = {
 				due: "到期日",
 				doneDate: "完成日期",
 				description: "描述",
+				note: "筆記",
+				tags: "標籤",
+				id: "任務 ID",
+				dependsOn: "依賴於",
+				onCompletion: "完成時",
+				createdDate: "建立日期",
+				cancelledDate: "取消日期",
+				recurrence: "重複",
 			},
 			showCompleted: "顯示已完成",
 			showCompletedKanbanDesc: "在看板上，已完成的任務始終出現在「已完成」欄中。",

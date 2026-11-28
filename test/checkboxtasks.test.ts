@@ -57,6 +57,42 @@ describe("parseCheckboxTask", () => {
 		expect(task?.recurrence).toBe("every week");
 		expect(task?.doneDate).toBe("2026-09-24");
 	});
+
+	it("reads the id, depends-on, on-completion, created and cancelled markers", () => {
+		const task = parseCheckboxTask(
+			"a.md",
+			0,
+			"- [ ] Ship it 🆔 abc ⛔ def1,def2 🏁 keep ➕ 2026-01-01 ❌ 2026-02-02 📅 2026-03-01",
+		);
+		expect(task).toMatchObject({
+			id: "abc",
+			dependsOn: ["def1", "def2"],
+			onCompletion: "keep",
+			createdDate: "2026-01-01",
+			cancelledDate: "2026-02-02",
+			due: "2026-03-01",
+		});
+	});
+
+	it("stops an id value at the next marker instead of swallowing it", () => {
+		// Without 🆔 ⛔ 🏁 in the marker class the 📅 value would run on into
+		// them and stop parsing as a date at all.
+		const task = parseCheckboxTask("a.md", 0, "- [ ] Ship it 📅 2026-03-01 🆔 abc ⛔ def");
+		expect(task?.due).toBe("2026-03-01");
+		expect(task?.id).toBe("abc");
+		expect(task?.dependsOn).toEqual(["def"]);
+	});
+
+	it("leaves the new markers absent when the line has none", () => {
+		const task = parseCheckboxTask("a.md", 0, "- [ ] Pay rent 📅 2026-10-01");
+		expect(task).toMatchObject({
+			id: null,
+			dependsOn: [],
+			onCompletion: null,
+			createdDate: null,
+			cancelledDate: null,
+		});
+	});
 });
 
 describe("parseCheckboxTasks", () => {

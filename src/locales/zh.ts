@@ -2699,6 +2699,10 @@ export const zh: Translations = {
 			fieldMapHint:
 				"为每个值指定更好看的标签和颜色。未映射的值仍会按原样显示。",
 			fieldMapEmpty: "尚未映射任何值。",
+			fieldEmptyTitle: "无值时显示",
+			fieldEmptyDesc:
+				"当任务在此键上没有任何值时显示——例如在未设置优先级的字段上显示“普通”徽章。仅在整个字段未绘制任何内容时显示。",
+			fieldEmptyPlaceholder: "要显示的标签，例如“普通”",
 			fieldDateKey: "作为日期显示",
 			fieldIsDate: "视为日期",
 			fieldIsDateDesc:
@@ -2746,6 +2750,14 @@ export const zh: Translations = {
 				due: "到期日",
 				doneDate: "完成日期",
 				description: "描述",
+				note: "笔记",
+				tags: "标签",
+				id: "任务 ID",
+				dependsOn: "依赖于",
+				onCompletion: "完成时",
+				createdDate: "创建日期",
+				cancelledDate: "取消日期",
+				recurrence: "重复",
 			},
 			showCompleted: "显示已完成",
 			showCompletedKanbanDesc: "在看板上，已完成的任务始终出现在“已完成”列中。",
