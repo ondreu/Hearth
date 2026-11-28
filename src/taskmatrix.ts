@@ -269,6 +269,76 @@ export function withQuadrantLabel(
 	return out;
 }
 
+/** The theme variable each quadrant takes its lane colour from while it has
+ * no colour of its own. Matches `styles.css` (`.hearth-matrix-q.is-*`). */
+export const MATRIX_QUADRANT_THEME_VARS: Record<TaskMatrixQuadrant, string> = {
+	do: "--color-red",
+	schedule: "--color-blue",
+	delegate: "--color-orange",
+	eliminate: "--text-faint",
+};
+
+/** What the settings colour picker shows when the theme variable reads empty
+ * (a theme that skips it, or a host without computed styles). */
+export const MATRIX_QUADRANT_FALLBACK_COLORS: Record<TaskMatrixQuadrant, string> = {
+	do: "#e5484d",
+	schedule: "#3f8cff",
+	delegate: "#e8930c",
+	eliminate: "#999999",
+};
+
+/**
+ * Normalise a CSS colour to the `#rrggbb` a colour picker shows: `#rgb`
+ * expands, `rgb()`/`rgba()` (numbers or percents, any case or spacing)
+ * convert. Anything else is undefined, so the caller falls back.
+ */
+export function cssColorToHex(raw: string): string | undefined {
+	const v = raw.trim().toLowerCase();
+	const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(v);
+	if (hex) {
+		const h = hex[1];
+		return h.length === 3 ? `#${h[0]}${h[0]}${h[1]}${h[1]}${h[2]}${h[2]}` : `#${h}`;
+	}
+	const rgb = /^rgba?\(\s*([^)]+?)\s*\)$/.exec(v);
+	if (!rgb) return undefined;
+	const parts = rgb[1].split(",");
+	if (parts.length < 3) return undefined;
+	const nums: number[] = [];
+	for (let i = 0; i < 3; i++) {
+		const p = parts[i].trim();
+		let n: number;
+		if (p.endsWith("%")) {
+			const f = parseFloat(p.slice(0, -1));
+			if (!Number.isFinite(f)) return undefined;
+			n = Math.round((f / 100) * 255);
+		} else {
+			n = Math.round(parseFloat(p));
+			if (!Number.isFinite(n)) return undefined;
+		}
+		nums.push(Math.min(255, Math.max(0, n)));
+	}
+	return `#${nums.map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Set (or, when blank or undefined, clear) quadrant `id`'s own colour,
+ * returning the new config. Clearing the last setting of a quadrant drops
+ * its entry. */
+export function withQuadrantColor(
+	cfg: TaskMatrixConfig | undefined,
+	id: TaskMatrixQuadrant,
+	color: string | undefined,
+): TaskMatrixConfig {
+	const quadrants = { ...(cfg?.quadrants ?? {}) };
+	const own: TaskMatrixQuadrantConfig = { ...(quadrants[id] ?? {}) };
+	if (color?.trim()) own.color = color.trim();
+	else delete own.color;
+	if (Object.keys(own).length) quadrants[id] = own;
+	else delete quadrants[id];
+	const out: TaskMatrixConfig = { ...(cfg ?? {}), quadrants };
+	if (!Object.keys(quadrants).length) delete out.quadrants;
+	return out;
+}
+
 /** Validate a persisted matrix configuration, keeping only known shapes.
  * Undefined when nothing is left, so a card doesn't carry an empty object. */
 export function sanitizeTaskMatrix(raw: unknown): TaskMatrixConfig | undefined {
@@ -296,6 +366,7 @@ export function sanitizeTaskMatrix(raw: unknown): TaskMatrixConfig | undefined {
 			const e = entry as Record<string, unknown>;
 			const one: TaskMatrixQuadrantConfig = {};
 			if (typeof e.label === "string" && e.label.trim()) one.label = e.label.trim();
+			if (typeof e.color === "string" && e.color.trim()) one.color = e.color.trim();
 			if (Array.isArray(e.priorities)) {
 				one.priorities = e.priorities.filter((p): p is string => typeof p === "string" && p.trim() !== "").map((p) => p.trim());
 			}

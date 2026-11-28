@@ -156,4 +156,15 @@ describe("renderTaskMatrixFrame", () => {
 		(host.querySelector(".hearth-matrix-q.is-eliminate") as HTMLElement).dispatchEvent(dragEvent("drop", store));
 		expect(drops).toEqual([]);
 	});
+
+
+	it("tints a quadrant with its own colour and leaves the rest on the theme", () => {
+		const host = document.body.createDiv();
+		const f = frame([]);
+		f.quadrants.do.color = "#ff0000";
+		renderTaskMatrixFrame(host, f);
+		const quads = Array.from(host.querySelectorAll<HTMLElement>(".hearth-matrix-q"));
+		expect(quads[0].style.getPropertyValue("--hearth-matrix-q")).toBe("#ff0000");
+		for (const q of quads.slice(1)) expect(q.style.getPropertyValue("--hearth-matrix-q")).toBe("");
+	});
 });

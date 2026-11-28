@@ -14,9 +14,11 @@ import type { TaskMatrixQuadrant } from "./types";
 const DRAG_TYPE = "application/hearth-matrix-task";
 
 export interface TaskMatrixFrame<T> {
-	quadrants: Record<TaskMatrixQuadrant, { label: string; items: T[]; droppable: boolean }>;
+	quadrants: Record<TaskMatrixQuadrant, { label: string; items: T[]; droppable: boolean; color?: string }>;
 	/** The quadrants in reading order: top-left, top-right, bottom-left,
-	 * bottom-right (see `matrixArrangement`). */
+	 * bottom-right (see `matrixArrangement`). A quadrant's `color` sets the
+	 * `--hearth-matrix-q` variable on its element; without one the theme's
+	 * lane colour shows, exactly as before. */
 	cells: readonly TaskMatrixQuadrant[];
 	/** The axis ends heading the columns (left, right) and the rows (top,
 	 * bottom), each with the id it is styled by. */
@@ -133,6 +135,7 @@ export function renderTaskMatrixFrame<T>(container: HTMLElement, frame: TaskMatr
 	for (const id of frame.cells) {
 		const q = frame.quadrants[id];
 		const cell = grid.createDiv(`hearth-matrix-q is-${id}`);
+		if (q.color) cell.style.setProperty("--hearth-matrix-q", q.color);
 		cell.toggleClass("is-locked", !q.droppable);
 		cell.dataset.quadrant = id;
 		const head = cell.createDiv("hearth-matrix-q-head");
