@@ -224,6 +224,7 @@ export function buildTaskNotesSource(view: CardHost, cfg: TaskNotesSourceConfig 
 		layers: {
 			scheduled: pick(cfg.scheduled, setup.calendar.scheduled),
 			due: pick(cfg.due, setup.calendar.due),
+			dateRange: cfg.dateRange === true,
 			recurring: pick(cfg.recurring, setup.calendar.recurring),
 			timeblocks: pick(cfg.timeblocks, setup.calendar.timeblocks),
 			completed: cfg.completed ?? true,
@@ -1058,6 +1059,16 @@ export function taskNotesSourceEditor(
 		(v) => (tn.due = v),
 		setup.calendar.due,
 	);
+	new Setting(containerEl)
+		.setName(strings.taskNotesDateRange)
+		.setDesc(strings.taskNotesDateRangeDesc)
+		.addToggle((tg) =>
+			tg.setValue(tn.dateRange === true).onChange((v) => {
+				tn.dateRange = v || undefined;
+				ctx.opts.save();
+				ctx.requestRender();
+			}),
+		);
 	layer(
 		strings.taskNotesRecurring,
 		strings.taskNotesRecurringDesc,

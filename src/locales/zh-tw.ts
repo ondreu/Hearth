@@ -2177,6 +2177,8 @@ export const zhTW: Translations = {
 				"此 Obsidian 儲存庫中未啟用 TaskNotes。請安裝並啟用它，才能將其作為行事曆來源。",
 			taskNotesEnabled: "使用 TaskNotes",
 			taskNotesEnabledDesc: "在此行事曆上繪製 TaskNotes 項目。",
+			taskNotesDateRange: "依日期範圍顯示任務",
+			taskNotesDateRangeDesc: "同時顯示預定任務和到期日時，非重複任務從預定日到到期日每天都會標記。",
 			taskNotesScheduled: "預定任務",
 			taskNotesScheduledDesc: "任務顯示在其預定日期上，長度依其時間估算決定。",
 			taskNotesDue: "到期日",

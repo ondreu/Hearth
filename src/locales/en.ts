@@ -2413,6 +2413,8 @@ export const en = {
 				"TaskNotes isn't enabled in this vault. Install and enable it to use it as a calendar source.",
 			taskNotesEnabled: "Use TaskNotes",
 			taskNotesEnabledDesc: "Draw TaskNotes items on this calendar.",
+			taskNotesDateRange: "Show tasks across their date range",
+			taskNotesDateRangeDesc: "When scheduled tasks and due dates are visible, mark each day between them for non-recurring tasks.",
 			taskNotesScheduled: "Scheduled tasks",
 			taskNotesScheduledDesc:
 				"Tasks on their scheduled date, sized by their time estimate.",

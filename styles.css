@@ -9597,6 +9597,87 @@ button.hearth-clip-chip {
 	grid-template-columns: minmax(0, 0.4fr) repeat(var(--sched-cols, 7), minmax(0, 1fr));
 }
 
+/* Give busy weeks enough height for readable lanes. The calendar scrolls
+   within its card when the month needs more space than the board provides. */
+.hearth-sched-month.has-task-ranges {
+	grid-template-rows: auto;
+	grid-auto-rows: auto;
+	overflow-y: auto;
+}
+
+.hearth-sched-rangeweek {
+	--range-head: 26px;
+	--range-pitch: 19px;
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	isolation: isolate;
+}
+
+.hearth-sched-rangeweek > * {
+	grid-row: 1;
+}
+
+.hearth-sched-rangeweek > .hearth-sched-wk {
+	grid-column: 1;
+}
+
+.hearth-sched-rangeweek > .hearth-sched-cell {
+	min-width: 0;
+	padding-top: 2px;
+}
+
+.hearth-sched-month.has-task-ranges .hearth-sched-cell {
+	min-height: 3.1rem;
+}
+
+.hearth-sched-month .hearth-sched-rangeweek > .hearth-sched-cell {
+	min-height: max-content;
+}
+
+.hearth-sched-rangeweek .hearth-sched-cellhead {
+	height: calc(var(--range-head) - 4px);
+	flex: none;
+	margin-block-end: calc(var(--range-lanes, 0) * var(--range-pitch));
+}
+
+.hearth-sched-rangeweek .hearth-sched-cellevents > * {
+	flex-shrink: 0;
+}
+
+.hearth-sched-rangeweek > .hearth-sched-chip.hearth-sched-rangebar {
+	z-index: 1;
+	align-self: start;
+	align-items: center;
+	min-width: 0;
+	height: calc(var(--range-pitch) - 2px);
+	margin: calc(var(--range-head) + var(--range-lane) * var(--range-pitch)) 3px 0;
+	padding: 0 7px;
+	border: 0;
+	border-inline-start: 3px solid var(--ev-color);
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--ev-color) 22%, var(--background-primary));
+	color: var(--text-normal);
+	font-weight: 550;
+}
+
+.hearth-sched-rangeweek > .hearth-sched-rangebar.from-prev {
+	margin-inline-start: 0;
+	border-inline-start: 0;
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+}
+
+.hearth-sched-rangeweek > .hearth-sched-rangebar.to-next {
+	margin-inline-end: 0;
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+}
+
+.hearth-sched-rangeweek > .hearth-sched-rangebar:is(:hover, :focus-visible) {
+	background: color-mix(in srgb, var(--ev-color) 34%, var(--background-primary));
+}
+
 .hearth-sched-dow,
 .hearth-sched-wk {
 	font-size: 0.68rem;

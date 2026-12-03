@@ -2426,6 +2426,8 @@ export const de: Translations = {
 				"TaskNotes ist in diesem Vault nicht aktiviert. Installiere und aktiviere es, um es als Kalenderquelle zu nutzen.",
 			taskNotesEnabled: "TaskNotes nutzen",
 			taskNotesEnabledDesc: "Zeichne TaskNotes-Einträge in diesem Kalender.",
+			taskNotesDateRange: "Aufgaben über den gesamten Zeitraum anzeigen",
+			taskNotesDateRangeDesc: "Wenn geplante Aufgaben und Fälligkeitstermine sichtbar sind, werden einmalige Aufgaben auch an allen Tagen dazwischen angezeigt.",
 			taskNotesScheduled: "Geplante Aufgaben",
 			taskNotesScheduledDesc:
 				"Aufgaben an ihrem geplanten Datum, skaliert nach ihrer Zeitschätzung.",

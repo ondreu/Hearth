@@ -793,6 +793,8 @@ export interface TaskNotesSourceConfig {
 	scheduled?: boolean;
 	/** Draw tasks on their `due` date. */
 	due?: boolean;
+	/** Mark the days between a one-off task's scheduled and due dates when both layers are shown. */
+	dateRange?: boolean;
 	/** Unroll recurring tasks into one entry per occurrence. Off draws only the
 	 * task's anchor date. */
 	recurring?: boolean;

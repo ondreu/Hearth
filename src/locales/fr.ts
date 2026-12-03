@@ -2365,6 +2365,8 @@ export const fr: Translations = {
 				"TaskNotes n'est pas activé dans ce coffre. Installez-le et activez-le pour l'utiliser comme source de calendrier.",
 			taskNotesEnabled: "Utiliser TaskNotes",
 			taskNotesEnabledDesc: "Afficher les éléments TaskNotes sur ce calendrier.",
+			taskNotesDateRange: "Afficher les tâches sur toute leur durée",
+			taskNotesDateRangeDesc: "Lorsque les tâches planifiées et les échéances sont visibles, les tâches non récurrentes apparaissent aussi chaque jour entre ces deux dates.",
 			taskNotesScheduled: "Tâches planifiées",
 			taskNotesScheduledDesc:
 				"Les tâches à leur date planifiée, dimensionnées selon leur durée estimée.",

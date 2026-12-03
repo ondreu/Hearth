@@ -4,6 +4,7 @@ import {
 	DEFAULT_TASKNOTES_LAYERS,
 	dailyNoteDayKey,
 	isCompletedStatus,
+	monthRangeBars,
 	normalizeRecurrence,
 	parseTaskDate,
 	parseSubscriptions,
@@ -18,6 +19,7 @@ import {
 	type TaskNotesTask,
 } from "../src/tasknotes";
 import { moment } from "obsidian";
+import { eventsByDay } from "../src/ics";
 
 /**
  * The TaskNotes reader is tested against the shapes TaskNotes actually writes:
@@ -360,6 +362,57 @@ describe("taskNotesEvents", () => {
 			window.end,
 		);
 		expect(occ).toHaveLength(1);
+	});
+
+	it("marks each intervening day across months and preserves both endpoint times", () => {
+		const occ = taskNotesEvents(
+			[task({ scheduled: "2026-07-30T09:00", due: "2026-08-02T18:00" })],
+			setup, layers({ dateRange: true }), day("2026-07-01"), window.end,
+		);
+		expect(occ.map((o) => [taskNotesMeta(o)?.dayKey, taskNotesMeta(o)?.kind, o.allDay])).toEqual([
+			["2026-07-30", "scheduled", false], ["2026-07-31", "scheduled", true],
+			["2026-08-01", "scheduled", true], ["2026-08-02", "due", false],
+		]);
+	});
+
+	it("covers a window inside a long task without expanding its entire duration", () => {
+		const occ = taskNotesEvents(
+			[task({ scheduled: "2024-01-01", due: "2027-01-01" })], setup, layers({ dateRange: true }),
+			day("2026-08-01"), day("2026-08-03"),
+		);
+		expect(occ.map((o) => taskNotesMeta(o)?.dayKey)).toEqual(["2026-08-01", "2026-08-02"]);
+	});
+
+	it("packs one continuous bar per task in the visible week, including a deadline-only segment", () => {
+		const tasks = [
+			task({ path: "a.md", scheduled: "2026-07-28", due: "2026-08-04" }),
+			task({ path: "b.md", scheduled: "2026-08-03", due: "2026-08-07" }),
+			task({ path: "c.md", scheduled: "2026-08-05", due: "2026-08-10" }),
+			task({ path: "single.md", scheduled: "2026-08-04" }),
+		];
+		const occurrences = taskNotesEvents(tasks, setup, layers({ dateRange: true }), window.start, window.end);
+		const byDay = eventsByDay(occurrences);
+		const week = (dates: string[]) => monthRangeBars(
+			dates.map(day), dates.map((d) => byDay.get(d) ?? []),
+		);
+		const bars = week(["2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07"]);
+		expect(bars.map((b) => [taskNotesMeta(b.event)?.path, b.first, b.last, b.lane])).toEqual([
+			["a.md", 0, 1, 0], ["b.md", 0, 4, 1], ["c.md", 2, 4, 0],
+		]);
+		const [last] = week(["2026-08-10", "2026-08-11"]);
+		expect(last).toMatchObject({ first: 0, last: 0, event: { start: day("2026-08-05"), end: day("2026-08-11") } });
+	});
+
+	it.each([
+		{ scheduled: "2026-08-07", due: "2026-08-07" },
+		{ scheduled: "2026-08-07", due: "2026-08-05" },
+		{ scheduled: "2026-08-07", due: null },
+		{ scheduled: null, due: "2026-08-07" },
+		{ scheduled: "2026-08-07", due: "2026-08-12", recurrence: "FREQ=WEEKLY" },
+	])("preserves ordinary markers for %o", (dates) => {
+		const render = (dateRange: boolean) =>
+			taskNotesEvents([task(dates)], setup, layers({ dateRange }), window.start, window.end);
+		expect(render(true)).toEqual(render(false));
 	});
 
 	it("unrolls a recurring task into one entry per occurrence", () => {

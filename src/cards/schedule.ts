@@ -11,6 +11,7 @@ import {
 } from "../cardbodies";
 import {
 	buildIcsContext,
+	eventDateLabel,
 	calendarChipsEditor,
 	calendarSourcesEditor,
 	openDailyNote,
@@ -25,7 +26,7 @@ import { formatRelativeDate } from "../dates";
 import { addResetButton } from "../editors";
 import { t } from "../i18n";
 import { type IcsOccurrence } from "../ics";
-import { taskNotesEnabled, taskNotesMeta } from "../tasknotes";
+import { monthRange, monthRangeBars, taskNotesEnabled, taskNotesMeta } from "../tasknotes";
 import {
 	blockLines,
 	dayWindow,
@@ -358,7 +359,7 @@ function chipTime(ev: IcsOccurrence, cfg: ScheduleConfig): string {
 /** One event chip — the shared building block of the month cells and the
  * all-day rows: a colour, an optional time, and the title. Clicking it opens
  * the same event popup the mini calendar uses. */
-function eventChip(parent: HTMLElement, ev: IcsOccurrence, ctx: ViewContext): void {
+function eventChip(parent: HTMLElement, ev: IcsOccurrence, ctx: ViewContext): HTMLElement {
 	const task = taskNotesMeta(ev);
 	const chip = parent.createDiv("hearth-sched-chip");
 	chip.style.setProperty("--ev-color", ctx.ics.eventColor(ev));
@@ -377,6 +378,7 @@ function eventChip(parent: HTMLElement, ev: IcsOccurrence, ctx: ViewContext): vo
 	};
 	chip.addEventListener("click", open);
 	makeClickable(chip, () => open(), ev.summary || t().cards.calendar.untitledEvent);
+	return chip;
 }
 
 // ---- Month view ----------------------------------------------------------
@@ -408,13 +410,35 @@ function renderMonth(main: HTMLElement, state: ScheduleState, ctx: ViewContext):
 
 	for (let w = 0; w < weeks; w++) {
 		const weekFirst = gridStart.clone().add(w * 7, "days");
+		const days = columns.map((dow) => weekFirst.clone().add((dow - first + 7) % 7, "days"));
+		const events = days.map((day) => ctx.ics.on(day.format("YYYY-MM-DD")));
+		const bars = cfg.monthStyle === "dots" ? [] : monthRangeBars(days.map((d) => d.valueOf()), events);
+		const week = bars.length ? grid.createDiv("hearth-sched-rangeweek") : grid;
+		if (bars.length) grid.addClass("has-task-ranges");
 		if (cfg.weekNumbers) {
-			grid.createDiv({ cls: "hearth-sched-wk", text: weekFirst.format("W") });
+			week.createDiv({ cls: "hearth-sched-wk", text: weekFirst.format("W") });
 		}
-		for (const dow of columns) {
-			// The offset of this weekday within the week being drawn.
-			const day = weekFirst.clone().add((dow - first + 7) % 7, "days");
-			renderMonthCell(grid, day, anchor, max, state, ctx);
+		const visibleBars = bars.filter((bar) => max === 0 || bar.lane < max);
+		for (const [i, day] of days.entries()) {
+			const occupied = visibleBars.filter((bar) => bar.first <= i && i <= bar.last);
+			const ordinary = bars.length ? events[i].filter((ev) => !monthRange(ev, day.valueOf())) : events[i];
+			const cell = renderMonthCell(week, day, anchor, state, ctx, events[i], ordinary, max, occupied.length);
+			if (bars.length) {
+				cell.style.gridColumn = String(i + (cfg.weekNumbers ? 2 : 1));
+				cell.style.setProperty("--range-lanes", String(Math.max(0, ...occupied.map((b) => b.lane + 1))));
+			}
+		}
+		for (const bar of visibleBars) {
+			const chip = eventChip(week, bar.event, ctx);
+			chip.addClass("hearth-sched-rangebar");
+			const offset = cfg.weekNumbers ? 2 : 1;
+			chip.style.gridColumn = `${bar.first + offset} / span ${bar.last - bar.first + 1}`;
+			chip.style.setProperty("--range-lane", String(bar.lane));
+			chip.toggleClass("from-prev", bar.event.start < days[bar.first].valueOf());
+			chip.toggleClass("to-next", bar.event.end! > days[bar.last].clone().add(1, "day").valueOf());
+			const label = `${bar.event.summary} · ${eventDateLabel(bar.event)}`;
+			chip.setAttribute("aria-label", label);
+			chip.title = label;
 		}
 	}
 }
@@ -423,12 +447,13 @@ function renderMonthCell(
 	grid: HTMLElement,
 	day: Moment,
 	month: Moment,
-	max: number,
 	state: ScheduleState,
 	ctx: ViewContext,
-): void {
-	const dayKey = day.format("YYYY-MM-DD");
-	const events = ctx.ics.on(dayKey);
+	events: IcsOccurrence[],
+	ordinary: IcsOccurrence[],
+	max: number,
+	barCount: number,
+): HTMLElement {
 	const note = noteFor(ctx, day);
 
 	const cell = grid.createDiv("hearth-sched-cell");
@@ -448,7 +473,7 @@ function renderMonthCell(
 
 	if (events.length) {
 		const list = cell.createDiv("hearth-sched-cellevents");
-		const shown = max > 0 ? events.slice(0, max) : events;
+		const shown = max > 0 ? ordinary.slice(0, max - barCount) : ordinary;
 		for (const ev of shown) {
 			if (ctx.cfg.monthStyle === "dots") {
 				const dot = list.createDiv("hearth-sched-dot");
@@ -463,10 +488,11 @@ function renderMonthCell(
 				eventChip(list, ev, ctx);
 			}
 		}
-		if (shown.length < events.length) {
+		const hidden = events.length - shown.length - barCount;
+		if (hidden > 0) {
 			const more = list.createDiv({
 				cls: "hearth-sched-more",
-				text: t().cards.schedule.more(events.length - shown.length),
+				text: t().cards.schedule.more(hidden),
 			});
 			const open = (e?: MouseEvent) => {
 				e?.stopPropagation();
@@ -480,6 +506,7 @@ function renderMonthCell(
 	// The cell's empty space zooms into the day; its number opens the note.
 	cell.addEventListener("click", () => zoomToDay(ctx, state, day));
 	cell.setAttribute("aria-label", day.format("dddd, LL"));
+	return cell;
 }
 
 // ---- Week and day views --------------------------------------------------

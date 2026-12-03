@@ -2159,6 +2159,8 @@ export const zh: Translations = {
 				"此仓库中未启用 TaskNotes。请安装并启用它，才能将其作为日历来源。",
 			taskNotesEnabled: "使用 TaskNotes",
 			taskNotesEnabledDesc: "在此日历上绘制 TaskNotes 条目。",
+			taskNotesDateRange: "按日期范围显示任务",
+			taskNotesDateRangeDesc: "同时显示计划任务和到期日时，非重复任务从计划日到到期日每天都有标记。",
 			taskNotesScheduled: "计划任务",
 			taskNotesScheduledDesc: "任务显示在其计划日期上，长度按其时间估算确定。",
 			taskNotesDue: "到期日",
