@@ -22375,8 +22375,8 @@ body.hearth-snapshot-capturing .hearth-view:not(#hearth-boost) {
 }
 
 :is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-line {
-	padding: 4px 14px;
-	border-radius: 999px;
+	padding: 4px 12px;
+	border-radius: 1.1em;
 	background: var(--x-container);
 	color: var(--x-on-container);
 	font-weight: 750;
