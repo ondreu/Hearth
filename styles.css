@@ -9645,13 +9645,13 @@ button.hearth-clip-chip {
 	flex-shrink: 0;
 }
 
-.hearth-sched-rangeweek > .hearth-sched-chip.hearth-sched-rangebar {
+:is(.hearth-sched-rangeweek, .hearth-sched-alldaycols) > .hearth-sched-chip.hearth-sched-rangebar {
 	z-index: 1;
 	align-self: start;
 	align-items: center;
 	min-width: 0;
-	height: calc(var(--range-pitch) - 2px);
-	margin: calc(var(--range-head) + var(--range-lane) * var(--range-pitch)) 3px 0;
+	height: calc(var(--range-pitch, 19px) - 2px);
+	margin: calc(var(--range-head, 0px) + var(--range-lane, 0) * var(--range-pitch, 19px)) 3px 0;
 	padding: 0 7px;
 	border: 0;
 	border-inline-start: 3px solid var(--ev-color);
@@ -9661,20 +9661,20 @@ button.hearth-clip-chip {
 	font-weight: 550;
 }
 
-.hearth-sched-rangeweek > .hearth-sched-rangebar.from-prev {
+:is(.hearth-sched-rangeweek, .hearth-sched-alldaycols) > .hearth-sched-rangebar.from-prev {
 	margin-inline-start: 0;
 	border-inline-start: 0;
 	border-start-start-radius: 0;
 	border-end-start-radius: 0;
 }
 
-.hearth-sched-rangeweek > .hearth-sched-rangebar.to-next {
+:is(.hearth-sched-rangeweek, .hearth-sched-alldaycols) > .hearth-sched-rangebar.to-next {
 	margin-inline-end: 0;
 	border-start-end-radius: 0;
 	border-end-end-radius: 0;
 }
 
-.hearth-sched-rangeweek > .hearth-sched-rangebar:is(:hover, :focus-visible) {
+:is(.hearth-sched-rangeweek, .hearth-sched-alldaycols) > .hearth-sched-rangebar:is(:hover, :focus-visible) {
 	background: color-mix(in srgb, var(--ev-color) 34%, var(--background-primary));
 }
 

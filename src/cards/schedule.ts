@@ -26,7 +26,7 @@ import { formatRelativeDate } from "../dates";
 import { addResetButton } from "../editors";
 import { t } from "../i18n";
 import { type IcsOccurrence } from "../ics";
-import { monthRange, monthRangeBars, taskNotesEnabled, taskNotesMeta } from "../tasknotes";
+import { taskNotesEnabled, taskNotesMeta, taskRange, taskRangeBars, type TaskRangeBar } from "../tasknotes";
 import {
 	blockLines,
 	dayWindow,
@@ -412,7 +412,7 @@ function renderMonth(main: HTMLElement, state: ScheduleState, ctx: ViewContext):
 		const weekFirst = gridStart.clone().add(w * 7, "days");
 		const days = columns.map((dow) => weekFirst.clone().add((dow - first + 7) % 7, "days"));
 		const events = days.map((day) => ctx.ics.on(day.format("YYYY-MM-DD")));
-		const bars = cfg.monthStyle === "dots" ? [] : monthRangeBars(days.map((d) => d.valueOf()), events);
+		const bars = cfg.monthStyle === "dots" ? [] : taskRangeBars(days.map((d) => d.valueOf()), events);
 		const week = bars.length ? grid.createDiv("hearth-sched-rangeweek") : grid;
 		if (bars.length) grid.addClass("has-task-ranges");
 		if (cfg.weekNumbers) {
@@ -421,7 +421,7 @@ function renderMonth(main: HTMLElement, state: ScheduleState, ctx: ViewContext):
 		const visibleBars = bars.filter((bar) => max === 0 || bar.lane < max);
 		for (const [i, day] of days.entries()) {
 			const occupied = visibleBars.filter((bar) => bar.first <= i && i <= bar.last);
-			const ordinary = bars.length ? events[i].filter((ev) => !monthRange(ev, day.valueOf())) : events[i];
+			const ordinary = bars.length ? events[i].filter((ev) => !taskRange(ev, day.valueOf())) : events[i];
 			const cell = renderMonthCell(week, day, anchor, state, ctx, events[i], ordinary, max, occupied.length);
 			if (bars.length) {
 				cell.style.gridColumn = String(i + (cfg.weekNumbers ? 2 : 1));
@@ -429,18 +429,25 @@ function renderMonth(main: HTMLElement, state: ScheduleState, ctx: ViewContext):
 			}
 		}
 		for (const bar of visibleBars) {
-			const chip = eventChip(week, bar.event, ctx);
-			chip.addClass("hearth-sched-rangebar");
-			const offset = cfg.weekNumbers ? 2 : 1;
-			chip.style.gridColumn = `${bar.first + offset} / span ${bar.last - bar.first + 1}`;
+			const chip = rangeChip(week, bar, days, ctx, cfg.weekNumbers ? 2 : 1);
 			chip.style.setProperty("--range-lane", String(bar.lane));
-			chip.toggleClass("from-prev", bar.event.start < days[bar.first].valueOf());
-			chip.toggleClass("to-next", bar.event.end! > days[bar.last].clone().add(1, "day").valueOf());
-			const label = `${bar.event.summary} · ${eventDateLabel(bar.event)}`;
-			chip.setAttribute("aria-label", label);
-			chip.title = label;
 		}
 	}
+}
+
+function rangeChip(
+	parent: HTMLElement, bar: TaskRangeBar,
+	days: Moment[], ctx: ViewContext, firstColumn = 1,
+): HTMLElement {
+	const chip = eventChip(parent, bar.event, ctx);
+	chip.addClass("hearth-sched-rangebar");
+	chip.style.gridColumn = `${bar.first + firstColumn} / span ${bar.last - bar.first + 1}`;
+	chip.toggleClass("from-prev", bar.event.start < days[bar.first].valueOf());
+	chip.toggleClass("to-next", bar.event.end! > days[bar.last].clone().add(1, "day").valueOf());
+	const label = `${bar.event.summary} · ${eventDateLabel(bar.event)}`;
+	chip.setAttribute("aria-label", label);
+	chip.title = label;
+	return chip;
 }
 
 function renderMonthCell(
@@ -609,21 +616,32 @@ function renderAllDayRow(
 	win: DayWindow,
 	ctx: ViewContext,
 ): void {
-	const rows = days.map((day) => {
-		const dayStart = day.clone().startOf("day").valueOf();
-		return ctx.ics
-			.on(day.format("YYYY-MM-DD"))
-			.filter((ev) => ev.allDay || daySpan(ev.start, ev.end, dayStart, win) === null);
-	});
-	if (!rows.some((r) => r.length)) return;
+	const dates = days.map((day) => day.valueOf());
+	const events = days.map((day) => ctx.ics.on(day.format("YYYY-MM-DD")));
+	// Include timed endpoints when finding the span, even if they also have
+	// an appointment in the hour grid. The day view keeps its ordinary chips.
+	const bars = days.length > 1 ? taskRangeBars(dates, events) : [];
+	const rows = events.map((entries, i) => entries.filter((ev) =>
+		!(bars.length && taskRange(ev, dates[i])) &&
+		(ev.allDay || daySpan(ev.start, ev.end, dates[i], win) === null),
+	));
+	if (!bars.length && !rows.some((r) => r.length)) return;
 
 	const band = frame.createDiv("hearth-sched-allday");
 	const label = band.createDiv("hearth-sched-alldaylabel");
 	setIcon(label, "sun");
 	label.setAttribute("aria-label", t().cards.calendar.allDay);
 	const cols = band.createDiv("hearth-sched-alldaycols");
-	for (const events of rows) {
+	for (const bar of bars) {
+		const chip = rangeChip(cols, bar, days, ctx);
+		chip.style.gridRow = String(bar.lane + 1);
+	}
+	const ordinaryRow = bars.reduce((row, bar) => Math.max(row, bar.lane + 2), 1);
+	for (const [i, events] of rows.entries()) {
+		if (!events.length) continue;
 		const col = cols.createDiv("hearth-sched-alldaycol");
+		col.style.gridColumn = String(i + 1);
+		col.style.gridRow = String(ordinaryRow);
 		for (const ev of events) eventChip(col, ev, ctx);
 	}
 }

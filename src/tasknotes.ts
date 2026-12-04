@@ -456,7 +456,7 @@ export type TaskNotesEntryKind = "scheduled" | "due" | "timeblock";
  * style the entry, open the right note and complete the right occurrence. */
 export interface TaskNotesMeta {
 	kind: TaskNotesEntryKind;
-	/** Full one-off task interval for a continuous month bar. End is exclusive. */
+	/** Full one-off task interval for a continuous calendar bar. End is exclusive. */
 	range?: { start: number; end: number; color: string };
 	/** The note the entry lives in: the task note, or the daily note holding
 	 * the timeblock. */
@@ -618,19 +618,25 @@ function baseMeta(
 }
 
 
-export function monthRange(ev: IcsOccurrence, date: number) {
+export function taskRange(ev: IcsOccurrence, date: number) {
 	const range = taskNotesMeta(ev)?.range;
 	return range && date >= range.start && date < range.end ? range : undefined;
 }
 
+export interface TaskRangeBar {
+	first: number;
+	last: number;
+	lane: number;
+	event: IcsOccurrence;
+}
+
 /** One bar per task per visible week. Earlier starts take the upper lanes,
  * and disjoint intervals share a lane. Paths distinguish same-title tasks. */
-export function monthRangeBars(days: number[], events: IcsOccurrence[][]) {
-	type Bar = { first: number; last: number; lane: number; event: IcsOccurrence };
-	const byPath = new Map<string, Bar>();
+export function taskRangeBars(days: number[], events: IcsOccurrence[][]): TaskRangeBar[] {
+	const byPath = new Map<string, TaskRangeBar>();
 	for (const [column, entries] of events.entries()) {
 		for (const ev of entries) {
-			const range = monthRange(ev, days[column]);
+			const range = taskRange(ev, days[column]);
 			if (!range) continue;
 			const meta = taskNotesMeta(ev)!;
 			const existing = byPath.get(meta.path);

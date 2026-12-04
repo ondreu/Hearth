@@ -4,7 +4,7 @@ import {
 	DEFAULT_TASKNOTES_LAYERS,
 	dailyNoteDayKey,
 	isCompletedStatus,
-	monthRangeBars,
+	taskRangeBars,
 	normalizeRecurrence,
 	parseTaskDate,
 	parseSubscriptions,
@@ -392,7 +392,7 @@ describe("taskNotesEvents", () => {
 		];
 		const occurrences = taskNotesEvents(tasks, setup, layers({ dateRange: true }), window.start, window.end);
 		const byDay = eventsByDay(occurrences);
-		const week = (dates: string[]) => monthRangeBars(
+		const week = (dates: string[]) => taskRangeBars(
 			dates.map(day), dates.map((d) => byDay.get(d) ?? []),
 		);
 		const bars = week(["2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07"]);
