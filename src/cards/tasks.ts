@@ -73,6 +73,7 @@ import {
 	cloneTaskMatrix,
 	cssColorToHex,
 	probeColorToHex,
+	defaultTaskMatrix,
 	groupByDeadlineQuadrant,
 	groupByQuadrant,
 	linePriorityValues,
@@ -8243,7 +8244,7 @@ function matrixEditor(ctx: CardEditorContext, containerEl: HTMLElement, cfg: Tas
 export const tasksCard: CardDefinition<"tasks"> = {
 	kind: "tasks",
 	templates: [
-		{ id: "tasks", name: "Tasks", icon: "list-todo", build: () => ({ kind: "tasks", title: "Tasks", tasks: {}, w: 4, h: 4 }) },
+		{ id: "tasks", name: "Tasks", icon: "list-todo", build: () => ({ kind: "tasks", title: "Tasks", tasks: { matrix: defaultTaskMatrix() }, w: 4, h: 4 }) },
 	],
 	render: (view, card, body, component) => renderTasks(view, card, body, component),
 	renderEditor: (container, ctx) => tasksEditor(ctx, container),

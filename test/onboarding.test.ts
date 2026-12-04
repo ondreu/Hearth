@@ -448,6 +448,7 @@ describe("planCards", () => {
 			taskNotesPriorityField: "priority",
 			taskNotesDoneValue: "done",
 			taskNotesDoneStatuses: ["done", "cancelled"],
+			matrix: { urgencyFrom: "deadline" },
 		});
 		expect(tasks?.reason).toBe("tasknotes");
 	});
@@ -463,6 +464,7 @@ describe("planCards", () => {
 			source: "kanban",
 			kanbanFile: "Boards/Work.md",
 			layout: "kanban",
+			matrix: { urgencyFrom: "deadline" },
 		});
 	});
 

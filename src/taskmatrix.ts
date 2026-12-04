@@ -32,6 +32,13 @@ export type MatrixImportanceGroup = "important" | "notImportant";
 /** The importance groups in reading order. */
 export const MATRIX_IMPORTANCE_GROUPS: readonly MatrixImportanceGroup[] = ["important", "notImportant"];
 
+/** The matrix configuration a card created today starts with: urgency from
+ * deadlines. Existing cards never had this key, so they keep the classic
+ * priority-driven matrix until their own setting is changed. */
+export function defaultTaskMatrix(): TaskMatrixConfig {
+	return { urgencyFrom: "deadline" };
+}
+
 /** Days a deadline may be away and still count as urgent when the card does
  * not say otherwise. */
 export const MATRIX_DEFAULT_URGENT_DAYS = 3;

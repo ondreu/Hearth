@@ -240,6 +240,10 @@ priority, and a drop cannot express a date without inventing one. Click a task
 to change its deadline or priority. Quadrant names, colours, axis names and the
 layout of the cross work as before.
 
+New Tasks cards start in this mode. Cards created before it keep the
+priority-driven matrix until their own *Urgency comes from* is changed, so an
+existing board does not rearrange itself.
+
 The matrix needs a priority to read: for the checkbox and Kanban sources,
 *Dates & priorities* has to be on.
 
