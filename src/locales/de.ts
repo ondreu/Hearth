@@ -2903,9 +2903,33 @@ export const de: Translations = {
 			matrixName: "Name",
 			matrixHeading: "Eisenhower-Matrix",
 			matrixDesc:
-				"Aufgaben stehen im Quadranten ihrer Priorität. Wähle, welche Prioritäten " +
-				"jeder Quadrant enthält; eine Aufgabe in einen Quadranten zu ziehen (oder " +
-				"„Verschieben nach…“ im Rechtsklick-Menü) gibt ihr dessen erste – höchste – Priorität.",
+				"Wie die vier Quadranten ihre Aufgaben bekommen und wie Achsen und " +
+				"Quadranten heißen.",
+			matrixUrgencyFrom: "Dringlichkeit kommt von",
+			matrixUrgencyFromDesc:
+				"Priorität — jeder Quadrant enthält eine Gruppe von Prioritäten (die " +
+				"klassische Matrix). Frist — eine Aufgabe ist dringend, wenn ihre Frist " +
+				"nahe ist; die Quadranten kreuzen das mit der Wichtigkeit.",
+			matrixUrgencyFromPriority: "Priorität",
+			matrixUrgencyFromDeadline: "Die Frist",
+			matrixUrgentWithin: "Dringend innerhalb (Tage)",
+			matrixUrgentWithinDesc:
+				"Eine Aufgabe ist dringend, wenn ihre Frist — das Fälligkeitsdatum oder, " +
+				"ohne Fälligkeit, das geplante Datum — heute, bereits vorbei oder " +
+				"höchstens so viele Tage entfernt ist. Aufgaben ohne beides sind nicht dringend.",
+			matrixDeadlineNote:
+				"Mit der Dringlichkeit aus Fristen ist die Matrix schreibgeschützt: der " +
+				"Platz einer Aufgabe folgt aus Datum und Priorität, ein Ablegen müsste " +
+				"eines erfinden. Klicke eine Aufgabe an, um sie zu ändern.",
+			matrixImportance: "Wichtigkeit",
+			matrixImportanceDesc:
+				"Welche Prioritäten als wichtig gelten. Eine Priorität in keiner Gruppe " +
+				"lässt ihre Aufgaben in der Leiste „Nicht zugeordnet“.",
+			matrixImportant: "Wichtig",
+			matrixNotImportant: "Nicht wichtig",
+			matrixQuadrantsDescDeadline:
+				"Name und Farbe jedes Quadranten. Welche Aufgaben hineinkommen, folgt " +
+				"aus den Prioritätsgruppen oben und der Frist.",
 			matrixQuadrant: {
 				do: "Erledigen – dringend & wichtig",
 				schedule: "Planen – wichtig, nicht dringend",
@@ -5600,6 +5624,7 @@ export const de: Translations = {
 			showList: "Als Liste zeigen",
 			showBoard: "Als Board zeigen",
 			matrixFoot: "Pfeile bewegen · Umschalt+Pfeile verschieben die Aufgabe in einen Quadranten · Leertaste hakt ab · Enter öffnet · m Liste",
+			matrixFootDeadline: "Pfeile bewegen · Leertaste hakt ab · Enter öffnet · m Liste",
 			matrixMore: (n: number) => `+ ${n} weitere`,
 			showMatrix: "Als Matrix zeigen",
 			calNothing: "Nichts geplant. Enter öffnet die tägliche Notiz.",

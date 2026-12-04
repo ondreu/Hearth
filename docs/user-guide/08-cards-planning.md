@@ -220,6 +220,30 @@ Schedule, Medium → Delegate, and Low and Lowest → Eliminate. For TaskNotes,
 TaskNotes' own priorities are dealt out the same way, most important first;
 with only three of them, Eliminate takes the tasks without a priority.
 
+#### Urgency from deadlines
+
+*Urgency comes from* switches the cross from priorities to deadlines. In that
+mode a task's urgency is read from its **due date** (or its **scheduled** date
+when it has no due date): it is urgent when that date is today, already past,
+or at most *Urgent within (days)* away — three days by default. A task with
+neither date is never urgent.
+
+Importance still comes from the task's priority, but priorities are split into
+two groups instead of four quadrants: *Important* and *Not important*, each with
+its own row of chips. The defaults follow the priorities already assigned to the
+cross's top and bottom rows, so a card set up in priority mode keeps that
+arrangement. A priority in neither group — or a task without one, when *No
+priority* is in no group — waits in the Unsorted strip.
+
+Dragging is off in this mode: a quadrant is a fact about the task's date and
+priority, and a drop cannot express a date without inventing one. Click a task
+to change its deadline or priority. Quadrant names, colours, axis names and the
+layout of the cross work as before.
+
+New Tasks cards start in this mode. Cards created before it keep the
+priority-driven matrix until their own *Urgency comes from* is changed, so an
+existing board does not rearrange itself.
+
 The matrix needs a priority to read: for the checkbox and Kanban sources,
 *Dates & priorities* has to be on.
 

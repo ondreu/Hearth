@@ -41,6 +41,8 @@ import {
 	type TaskHit,
 	type TaskLoad,
 	keyValues,
+	groupedMatrixTasks,
+	matrixDeadlineMode,
 	matrixNames,
 	matrixReadsPriorities,
 	matrixTaskMenu,
@@ -48,7 +50,7 @@ import {
 	moveTaskToQuadrant,
 	resolvedMatrix,
 } from "../../cards/tasks";
-import { groupByQuadrant, matrixArrangement, matrixWriteValue } from "../../taskmatrix";
+import { matrixArrangement, matrixWriteValue } from "../../taskmatrix";
 import { t } from "../../i18n";
 import { openLink } from "../../opener";
 import { priorityClass } from "../../priority";
@@ -808,7 +810,8 @@ function matrixOutputFor(ctx: TuiContext, cfg: TasksConfig, load: Extract<TaskLo
 	const matrix = resolvedMatrix(view.app, cfg);
 	const names = matrixNames(cfg);
 	const arrangement = matrixArrangement(cfg.matrix);
-	const { quadrants, unsorted } = groupByQuadrant(matrixTasks(cfg, load.hits, today), (h) => h.priority, matrix, cfg.source ?? "checkbox");
+	const deadlineMode = matrixDeadlineMode(cfg);
+	const { quadrants, unsorted } = groupedMatrixTasks(view.app, cfg, matrixTasks(cfg, load.hits, today), today);
 	const gap = 3;
 	const w = Math.max(8, Math.floor((ctx.cols - gap) / 2));
 	const lines: Line[] = [];
@@ -858,7 +861,7 @@ function matrixOutputFor(ctx: TuiContext, cfg: TasksConfig, load: Extract<TaskLo
 						{ text: "● ", style: QUADRANT_STYLE[id] },
 						{ text: asciify(matrix[id].label), style: "bold" },
 						{ text: ` ${quadrants[id].length}`, style: "dim" },
-						...(matrixWriteValue(matrix, id) === undefined ? [{ text: " -", style: "faint" as TuiStyle }] : []),
+						...(deadlineMode ? [] : matrixWriteValue(matrix, id) === undefined ? [{ text: " -", style: "faint" as TuiStyle }] : []),
 					],
 					w,
 				);
@@ -897,7 +900,7 @@ function matrixOutputFor(ctx: TuiContext, cfg: TasksConfig, load: Extract<TaskLo
 	}
 	ctx.state.matrixSpots = spots;
 	const open = spots.filter((s) => !taskChecked(cfg, s.hit, today)).length;
-	return { lines, items, hint: filterHint(cfg, open), foot: t().tui.cards.matrixFoot, sticky: 1 };
+	return { lines, items, hint: filterHint(cfg, open), foot: deadlineMode ? t().tui.cards.matrixFootDeadline : t().tui.cards.matrixFoot, sticky: 1 };
 }
 
 /** The matrix's arrow keys: left/right step to the other column (the task at
@@ -913,6 +916,9 @@ function matrixKey(ctx: TuiContext, cfg: TasksConfig, evt: KeyboardEvent): boole
 	if (!horizontal && !(vertical && evt.shiftKey)) return false;
 	const arrangement = matrixArrangement(cfg.matrix);
 	if (evt.shiftKey) {
+		// Deadline mode: a quadrant is a date fact, not a priority to write,
+		// so there is nowhere for a task to be moved from the keyboard.
+		if (matrixDeadlineMode(cfg)) return true;
 		let col = spot.col;
 		let row = spot.row;
 		if (horizontal) col = evt.key === "ArrowLeft" ? 0 : 1;

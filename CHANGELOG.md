@@ -35,6 +35,16 @@ History begins at 1.5.0. For releases before 1.5.0, see the
   (#508). A date field no task carries is not offered, so the menu follows the
   card's own tasks.
 
+- **The Eisenhower matrix can take urgency from deadlines.** *Urgency comes
+  from* switches the cross from priority groups to two dimensions: priority
+  still decides importance, now split into *Important* and *Not important*
+  chips, while urgency comes from each task's due date — or scheduled date
+  when it has none — being today, overdue, or within a configurable number of
+  days (three by default). Tasks with neither date stay not urgent, and the
+  matrix is read-only in this mode because a drop would have to invent a
+  date (#518). New Tasks cards start this way; existing cards keep the
+  priority-driven matrix until their own setting is changed.
+
 ### Fixed
 
 - **The Tasks card no longer goes blank while the Tasks plugin is still
