@@ -4524,6 +4524,263 @@ button.hearth-kofi-btn:focus-visible {
 	font-size: 11px;
 }
 
+/* Countdown
+ * The styles are layouts, not skins: `big` is a number and its unit, `blocks`
+ * a fixed row of unit cells, `calendar` the target's page, `minimal` one line.
+ * The card body is the size container, so every style answers the card's
+ * height as well as its width. */
+.hearth-card-body.hearth-countdown-host {
+	padding: 0;
+	overflow: hidden;
+	display: flex;
+}
+
+.hearth-countdown {
+	height: 100%;
+	min-height: 0;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 12px var(--hearth-card-pad-x);
+	container-type: size;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	text-align: center;
+	overflow: hidden;
+}
+
+.hearth-cd-label {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.82rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	color: var(--text-muted);
+}
+
+/* Big number: the first unit huge, its unit beside it, the rest under. */
+.hearth-cd-main {
+	display: flex;
+	align-items: baseline;
+	justify-content: center;
+	gap: 0.28em;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.hearth-cd-value {
+	font-size: clamp(1.7rem, min(24cqw, 46cqh), 4.8rem);
+	font-weight: 700;
+	line-height: 0.92;
+	letter-spacing: -0.045em;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-normal);
+}
+
+.hearth-cd-unit {
+	font-size: clamp(0.74rem, 3.4cqw, 1.05rem);
+	font-weight: 500;
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.hearth-cd-rest {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.78rem;
+	color: var(--text-faint);
+}
+
+/* An empty rest line would otherwise paint its Expressive pill on its own. */
+.hearth-cd-rest:empty {
+	display: none;
+}
+
+.hearth-cd-target {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.74rem;
+	color: var(--text-faint);
+}
+
+/* Blocks: one cell per unit of the chosen format, zeros kept so the row does
+ * not change width as the countdown runs. */
+.hearth-cd-blocks {
+	display: flex;
+	align-items: stretch;
+	justify-content: center;
+	gap: 6px;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+}
+
+.hearth-cd-tile {
+	flex: 1 1 0;
+	min-width: 0;
+	max-width: 88px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1px;
+	padding: 6px 4px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	background: var(--background-secondary);
+}
+
+.hearth-cd-tile-num {
+	font-size: clamp(0.9rem, 5cqw, 1.6rem);
+	font-weight: 700;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-normal);
+}
+
+.hearth-cd-tile-unit {
+	font-size: 0.6rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--text-muted);
+}
+
+/* Calendar page: the target's month, day and weekday, on a sheet. */
+.hearth-cd-sheet {
+	width: min(52cqw, 72cqh);
+	min-width: 58px;
+	aspect-ratio: 1 / 1.02;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 10px;
+	background: var(--background-secondary);
+}
+
+.hearth-cd-sheet-month {
+	padding: 2px 0;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-size: 0.62rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-align: center;
+}
+
+.hearth-cd-sheet-day {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: clamp(1.3rem, 9cqw, 2.6rem);
+	font-weight: 700;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-normal);
+}
+
+.hearth-cd-sheet-weekday {
+	padding-bottom: 4px;
+	font-size: 0.6rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	color: var(--text-muted);
+	text-align: center;
+}
+
+/* One line. */
+.hearth-cd-line {
+	max-width: 100%;
+	font-size: clamp(0.95rem, 4.4cqw, 1.35rem);
+	font-weight: 600;
+	line-height: 1.2;
+	color: var(--text-normal);
+}
+
+/* The target is up or past: every style says it in the locale's own words
+ * rather than splitting a value from a unit that only English orders. */
+.hearth-cd-past {
+	display: none;
+}
+
+.hearth-countdown:is(.is-past, .is-now) .hearth-cd-past {
+	display: block;
+	font-size: clamp(1rem, 5cqw, 1.45rem);
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.hearth-countdown:is(.is-past, .is-now) :is(.hearth-cd-main, .hearth-cd-blocks, .hearth-cd-line) {
+	display: none;
+}
+
+/* Empty: a card waiting for its date. */
+.hearth-cd-empty {
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.hearth-cd-empty-hint {
+	max-width: 26ch;
+	font-size: 0.78rem;
+	line-height: 1.35;
+	color: var(--text-faint);
+}
+
+/* A card that steps through its formats on click. */
+.hearth-countdown.is-clickable {
+	cursor: pointer;
+	outline: none;
+}
+
+.hearth-countdown.is-clickable:focus-visible {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: -2px;
+}
+
+/* The card's own size: a short card drops the target line, a shorter one its
+ * label, and a narrow one tightens the blocks rather than clipping them. */
+@container (max-height: 118px) {
+	.hearth-countdown {
+		padding-block: 8px;
+	}
+
+	.hearth-cd-target {
+		display: none;
+	}
+}
+
+@container (max-height: 92px) {
+	.hearth-cd-label {
+		display: none;
+	}
+
+	.hearth-cd-sheet {
+		display: none;
+	}
+}
+
+@container (max-width: 190px) {
+	.hearth-cd-blocks {
+		gap: 4px;
+	}
+
+	.hearth-cd-tile {
+		padding-inline: 2px;
+		border-radius: 6px;
+	}
+}
+
 /* RSS feed card */
 .hearth-rss {
 	display: flex;
@@ -22023,6 +22280,117 @@ body.hearth-snapshot-capturing .hearth-view:not(#hearth-boost) {
 	font-size: 7px;
 	font-weight: 700;
 	opacity: 0.8;
+}
+
+/* ---- Countdown ------------------------------------------------------ */
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-countdown {
+	gap: 5px;
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-label {
+	padding: 3px 12px;
+	border-radius: 999px;
+	background: var(--x-surface-high);
+	color: var(--x-on-container);
+	font-weight: 650;
+}
+
+/* The number and its unit share one tonal blob, Material's heavy tight type. */
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-main {
+	padding: 0.08em 0.34em 0.16em;
+	border-radius: 1.3em;
+	background: var(--x-container);
+	color: var(--x-on-container);
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-value {
+	color: inherit;
+	font-weight: 800;
+	letter-spacing: -0.06em;
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-unit {
+	color: inherit;
+	font-weight: 650;
+	opacity: 0.8;
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-rest,
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-past {
+	padding: 3px 12px;
+	border-radius: 999px;
+	background: var(--x-surface-high);
+	color: var(--x-on-container);
+	font-weight: 650;
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-target {
+	color: var(--text-muted);
+	font-weight: 600;
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-tile {
+	border: 0;
+	border-radius: 1rem;
+	background: var(--x-surface-high);
+	color: var(--x-on-container);
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-tile:first-child {
+	background: var(--x-container);
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-tile-num {
+	color: inherit;
+	font-weight: 800;
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-tile-unit {
+	color: inherit;
+	font-weight: 700;
+	opacity: 0.75;
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-sheet {
+	border: 0;
+	border-radius: 1.15rem;
+	background: var(--x-surface-high);
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-sheet-month {
+	background: var(--x-container);
+	color: var(--x-on-container);
+	font-weight: 800;
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-sheet-day {
+	color: var(--x-on-container);
+	font-weight: 800;
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-sheet-weekday {
+	color: var(--x-on-container);
+	font-weight: 700;
+	opacity: 0.7;
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-line {
+	padding: 4px 14px;
+	border-radius: 999px;
+	background: var(--x-container);
+	color: var(--x-on-container);
+	font-weight: 750;
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-empty {
+	padding: 6px 14px;
+	border-radius: 1rem;
+	background: var(--x-surface-high);
+	color: var(--x-on-container);
+}
+
+:is(.hearth-card.is-expressive, .hearth-x-modal, .hearth-search-wrap.is-expressive) .hearth-cd-empty-hint {
+	color: var(--text-muted);
 }
 
 /* ---- Mini calendar -------------------------------------------------- */

@@ -6,6 +6,7 @@ import { foldSecondViews } from "./cardviews";
 import { DEFAULT_GALLERY_URL, normalizeGalleryUrl } from "./gallery/client";
 import { type PublishedEntry, readGalleryEntries } from "./gallery/published";
 import type { ClipTemplate } from "./clip";
+import type { CountdownConfig } from "./countdown";
 import type { EventNoteConfig } from "./eventnote";
 import type { FolderShow, FolderSort } from "./foldercontents";
 import type { Granularity } from "./periodic";
@@ -33,6 +34,7 @@ export type CardKind =
 	| "links"
 	| "templater"
 	| "clock"
+	| "countdown"
 	| "tasks"
 	| "calendar"
 	| "schedule"
@@ -2140,6 +2142,9 @@ export interface DashboardCard {
 	titleProperty?: string;
 	/** kind === "clock": time/greeting/date display options. */
 	clock?: ClockConfig;
+	/** kind === "countdown": the target moment, its label and how much of the
+	 * remaining time the card spells out. */
+	countdown?: CountdownConfig;
 	/** kind === "tasks": source, folder scope and display options. */
 	tasks?: TasksConfig;
 	/** kind === "calendar": week-number and heatmap display options. */

@@ -83,6 +83,7 @@ describe("CARD_TEMPLATES (add-card menu)", () => {
 			{ id: "schedule", icon: "calendar-range", category: "planning", requires: null, build: { kind: "schedule", title: "Calendar", schedule: {}, w: 8, h: 6 } },
 			{ id: "calendar", icon: "calendar-days", category: "planning", requires: null, build: { kind: "calendar", title: "Calendar", w: 4, h: 4 } },
 			{ id: "clock", icon: "clock", category: "planning", requires: null, build: { kind: "clock", title: "", w: 4, h: 2 } },
+			{ id: "countdown", icon: "hourglass", category: "planning", requires: null, build: { kind: "countdown", title: "", w: 4, h: 2 } },
 
 			// ---- Vault insight ----
 			{ id: "search", icon: "search", category: "vault", requires: null, build: { kind: "search", title: "Query", savedSearch: { query: "" }, w: 4, h: 4 } },
@@ -500,6 +501,7 @@ describe("liveness classification", () => {
 			links: "static",
 			templater: "static",
 			clock: "static",
+			countdown: "static",
 			tasks: "vault",
 			calendar: "vault",
 			schedule: "vault",
