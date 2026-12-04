@@ -73,21 +73,27 @@ import {
 	cloneTaskMatrix,
 	cssColorToHex,
 	probeColorToHex,
+	groupByDeadlineQuadrant,
 	groupByQuadrant,
 	linePriorityValues,
 	MATRIX_AXIS_LABELS,
+	MATRIX_IMPORTANCE_GROUPS,
 	matrixArrangement,
 	matrixAxisLabels,
 	MATRIX_NO_PRIORITY,
 	MATRIX_QUADRANT_FALLBACK_COLORS,
 	MATRIX_QUADRANT_THEME_VARS,
+	type MatrixImportanceGroup,
 	type MatrixPriorityOption,
 	type MatrixSource,
 	matrixMoveNeeded,
+	matrixUrgentDays,
 	matrixWriteValue,
 	type ResolvedTaskMatrix,
+	resolveMatrixImportance,
 	resolveTaskMatrix,
 	TASK_MATRIX_QUADRANTS,
+	toggleMatrixImportance,
 	toggleMatrixPriority,
 	withQuadrantColor,
 	withQuadrantLabel,
@@ -3528,6 +3534,44 @@ export function resolvedMatrix(app: App, cfg: TasksConfig): ResolvedTaskMatrix {
 	return resolveTaskMatrix(cfg.matrix, values, matrixQuadrantLabels(), matrixSource(cfg));
 }
 
+/** Whether the card's matrix takes urgency from deadlines instead of from the
+ * priority each quadrant holds. */
+export function matrixDeadlineMode(cfg: TasksConfig): boolean {
+	return cfg.matrix?.urgencyFrom === "deadline";
+}
+
+/** The card's priority-to-importance mapping, used only in deadline mode. */
+export function matrixImportance(app: App, cfg: TasksConfig): Record<MatrixImportanceGroup, string[]> {
+	return resolveMatrixImportance(cfg.matrix, resolvedMatrix(app, cfg), matrixSource(cfg));
+}
+
+/**
+ * The card's tasks grouped into the matrix, whichever model the card uses:
+ * by priority alone (the classic matrix) or by importance crossed with each
+ * task's deadline. The grid renderer and the terminal draw the same grouping.
+ */
+export function groupedMatrixTasks(
+	app: App,
+	cfg: TasksConfig,
+	hits: readonly TaskHit[],
+	today: string,
+): { quadrants: Record<TaskMatrixQuadrant, TaskHit[]>; unsorted: TaskHit[] } {
+	if (matrixDeadlineMode(cfg)) {
+		const { quadrants, unsorted } = groupByDeadlineQuadrant(
+			hits,
+			(h) => h.priority,
+			(h) => effectiveDate(h),
+			matrixImportance(app, cfg),
+			matrixSource(cfg),
+			today,
+			matrixUrgentDays(cfg.matrix),
+		);
+		return { quadrants, unsorted };
+	}
+	const { quadrants, unsorted } = groupByQuadrant(hits, (h) => h.priority, resolvedMatrix(app, cfg), matrixSource(cfg));
+	return { quadrants, unsorted };
+}
+
 /** Whether a card's tasks carry a priority the matrix can read and write. A
  * Kanban board or a checkbox card read as plain text has no priority marks.
  * Tasks-plugin tasks always parse theirs, but the matrix stays read-only for
@@ -3558,6 +3602,9 @@ export function moveTaskToQuadrant(
 	// Read-only for Tasks-plugin tasks: grouping, not moving. Hearth never
 	// rewrites their lines (that would convert the vault's task format).
 	if (matrixSource(cfg) === "obsidian-tasks") return;
+	// Deadline mode: a quadrant is a date fact crossed with a priority group,
+	// so a drop would have to invent a deadline. The card stays read-only.
+	if (matrixDeadlineMode(cfg)) return;
 	const source = matrixSource(cfg);
 	if (!matrixMoveNeeded(hit.priority, matrix, target, source)) return;
 	const value = target ? matrixWriteValue(matrix, target) : null;
@@ -3582,7 +3629,7 @@ export function matrixTaskMenu(
 	const menu = hearthMenu();
 	const source = matrixSource(cfg);
 	const tm = t().cards.tasks.matrix;
-	if (source !== "obsidian-tasks") {
+	if (source !== "obsidian-tasks" && !matrixDeadlineMode(cfg)) {
 		for (const id of TASK_MATRIX_QUADRANTS) {
 			if (matrixWriteValue(matrix, id) === undefined) continue;
 			const here = !matrixMoveNeeded(hit.priority, matrix, id, source);
@@ -3672,8 +3719,11 @@ function renderTaskMatrix(
 	}
 	const matrix = resolvedMatrix(view.app, cfg);
 	const source = matrixSource(cfg);
-	const readOnlyMatrix = source === "obsidian-tasks";
-	const { quadrants, unsorted } = groupByQuadrant(hits, (h) => h.priority, matrix, source);
+	const deadlineMode = matrixDeadlineMode(cfg);
+	// Read-only for Tasks-plugin tasks (Hearth never rewrites their lines) and
+	// for deadline urgency (a drop would have to invent a date).
+	const readOnlyMatrix = source === "obsidian-tasks" || deadlineMode;
+	const { quadrants, unsorted } = groupedMatrixTasks(view.app, cfg, hits, today);
 	const tm = t().cards.tasks.matrix;
 	const names = matrixNames(cfg);
 	const arrangement = matrixArrangement(cfg.matrix);
@@ -7971,6 +8021,33 @@ function matrixEditor(ctx: CardEditorContext, containerEl: HTMLElement, cfg: Tas
 		const names = matrixNames(cfg);
 		const arrangement = matrixArrangement(cfg.matrix);
 		const byRows = cfg.matrix?.urgency === "rows";
+		const deadlineMode = matrixDeadlineMode(cfg);
+
+		// ---- Where urgency comes from, and how close a deadline makes it urgent.
+		new Setting(body).setName(te.matrixUrgencyFrom).setDesc(te.matrixUrgencyFromDesc).addDropdown((d) =>
+			d
+				.addOption("priority", te.matrixUrgencyFromPriority)
+				.addOption("deadline", te.matrixUrgencyFromDeadline)
+				.setValue(deadlineMode ? "deadline" : "priority")
+				.onChange((v) => commit(set("urgencyFrom", v === "deadline" ? "deadline" : undefined), true)),
+		);
+		if (deadlineMode) {
+			new Setting(body)
+				.setName(te.matrixUrgentWithin)
+				.setDesc(te.matrixUrgentWithinDesc)
+				.addText((txt) => {
+					txt.setValue(String(matrixUrgentDays(cfg.matrix)));
+					txt.inputEl.type = "number";
+					txt.inputEl.min = "0";
+					txt.inputEl.max = "365";
+					txt.inputEl.step = "1";
+					txt.onChange((v) => {
+						const n = Number.parseInt(v.trim(), 10);
+						commit(set("urgentWithinDays", Number.isFinite(n) ? Math.min(365, Math.max(0, n)) : undefined), false);
+					});
+				});
+			body.createDiv({ cls: "setting-item-description hearth-matrix-editor-note", text: te.matrixDeadlineNote });
+		}
 
 		// ---- Layout, with a preview of the cross as it will be drawn.
 		new Setting(body).setName(te.matrixLayout).setHeading();
@@ -8032,8 +8109,50 @@ function matrixEditor(ctx: CardEditorContext, containerEl: HTMLElement, cfg: Tas
 			);
 		}
 
-		// ---- The quadrants: name and priorities.
-		new Setting(body).setName(te.matrixQuadrants).setDesc(te.matrixQuadrantsDesc).setHeading();
+		// ---- Importance groups (deadline mode): which priorities are important.
+		if (deadlineMode) {
+			new Setting(body).setName(te.matrixImportance).setDesc(te.matrixImportanceDesc).setHeading();
+			const importance = matrixImportance(ctx.app, cfg);
+			const currentImportance: Record<MatrixImportanceGroup, string[]> = {
+				important: [...importance.important],
+				notImportant: [...importance.notImportant],
+			};
+			const groupName: Record<MatrixImportanceGroup, string> = {
+				important: te.matrixImportant,
+				notImportant: te.matrixNotImportant,
+			};
+			const writeImportance = (next: Record<MatrixImportanceGroup, string[]>) => {
+				commit(set("importance", { important: next.important, notImportant: next.notImportant }), true);
+			};
+			for (const group of MATRIX_IMPORTANCE_GROUPS) {
+				const row = new Setting(body).setName(groupName[group]);
+				row.settingEl.addClass("hearth-matrix-editor-row", `is-${group}`);
+				const chips = row.settingEl.createDiv("hearth-matrix-editor-chips");
+				for (const option of options) {
+					const on = currentImportance[group].includes(option.value);
+					const chip = chips.createEl("button", {
+						cls: "hearth-matrix-editor-chip",
+						text: option.label,
+						attr: { type: "button", "aria-pressed": on ? "true" : "false" },
+					});
+					chip.toggleClass("is-on", on);
+					const other = MATRIX_IMPORTANCE_GROUPS.find((g) => g !== group && currentImportance[g].includes(option.value));
+					if (other) {
+						chip.addClass("is-elsewhere");
+						chip.setAttribute("title", te.matrixChipElsewhere(groupName[other]));
+					}
+					chip.addEventListener("click", () =>
+						writeImportance(toggleMatrixImportance(currentImportance, group, option.value, values, source)),
+					);
+				}
+			}
+		}
+
+		// ---- The quadrants: name, colour and (in priority mode) priorities.
+		new Setting(body)
+			.setName(te.matrixQuadrants)
+			.setDesc(deadlineMode ? te.matrixQuadrantsDescDeadline : te.matrixQuadrantsDesc)
+			.setHeading();
 		const current = {} as Record<TaskMatrixQuadrant, string[]>;
 		for (const id of TASK_MATRIX_QUADRANTS) current[id] = [...resolved[id].priorities];
 		const writePriorities = (next: Record<TaskMatrixQuadrant, string[]>) => {
@@ -8045,14 +8164,16 @@ function matrixEditor(ctx: CardEditorContext, containerEl: HTMLElement, cfg: Tas
 		for (const id of arrangement.cells) {
 			const row = new Setting(body).setName(te.matrixQuadrant[id]);
 			row.settingEl.addClass("hearth-matrix-editor-row", `is-${id}`);
-			const writeValue = matrixWriteValue(resolved, id);
-			row.setDesc(
-				writeValue === undefined
-					? te.matrixQuadrantEmpty
-					: te.matrixQuadrantWrites(
-							options.find((o) => o.value === (writeValue ?? MATRIX_NO_PRIORITY))?.label ?? String(writeValue),
-						),
-			);
+			if (!deadlineMode) {
+				const writeValue = matrixWriteValue(resolved, id);
+				row.setDesc(
+					writeValue === undefined
+						? te.matrixQuadrantEmpty
+						: te.matrixQuadrantWrites(
+								options.find((o) => o.value === (writeValue ?? MATRIX_NO_PRIORITY))?.label ?? String(writeValue),
+							),
+				);
+			}
 			row.controlEl.createSpan({ cls: "hearth-matrix-editor-label", text: te.matrixName });
 			row.addText((txt) => {
 				txt.setPlaceholder(matrixQuadrantLabels()[id])
@@ -8083,6 +8204,7 @@ function matrixEditor(ctx: CardEditorContext, containerEl: HTMLElement, cfg: Tas
 					.setTooltip(te.matrixQuadrantColourReset)
 					.onClick(() => commit(withQuadrantColor(cfg.matrix, id, undefined), true)),
 			);
+			if (deadlineMode) continue;
 			const chips = row.settingEl.createDiv("hearth-matrix-editor-chips");
 			for (const option of options) {
 				const on = current[id].includes(option.value);

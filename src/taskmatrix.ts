@@ -25,6 +25,17 @@ export const TASK_MATRIX_QUADRANTS: readonly TaskMatrixQuadrant[] = ["do", "sche
  * priority. */
 export const MATRIX_NO_PRIORITY = "none";
 
+/** The two importance groups a deadline-driven matrix splits priorities into:
+ * the top row of the cross and the bottom one. */
+export type MatrixImportanceGroup = "important" | "notImportant";
+
+/** The importance groups in reading order. */
+export const MATRIX_IMPORTANCE_GROUPS: readonly MatrixImportanceGroup[] = ["important", "notImportant"];
+
+/** Days a deadline may be away and still count as urgent when the card does
+ * not say otherwise. */
+export const MATRIX_DEFAULT_URGENT_DAYS = 3;
+
 /** One priority a quadrant can be given: the value written to the task and the
  * name the editor shows. */
 export interface MatrixPriorityOption {
@@ -167,24 +178,163 @@ export function groupByQuadrant<T>(
 	return { quadrants, unsorted };
 }
 
+// ---- Deadline-driven urgency ------------------------------------------------
+
 /**
- * Toggle `value` in quadrant `id`, returning the new per-quadrant lists. A
- * value turned on is taken off every other quadrant, since a priority can only
- * mean one place; the lists keep the order of `options` so the value a drop
- * writes (the first) is always the highest one chosen.
+ * The default importance split, taken from the priority quadrants the card
+ * already has: the top row (Do and Schedule) is important, the bottom row
+ * (Delegate and Eliminate) is not. So a card whose priorities were already
+ * arranged keeps that arrangement when urgency starts coming from deadlines.
  */
-export function toggleMatrixPriority(
-	current: Record<TaskMatrixQuadrant, string[]>,
-	id: TaskMatrixQuadrant,
+export function defaultMatrixImportance(
+	matrix: ResolvedTaskMatrix,
+	source: MatrixSource,
+): Record<MatrixImportanceGroup, string[]> {
+	const out: Record<MatrixImportanceGroup, string[]> = { important: [], notImportant: [] };
+	const claimed = new Set<string>();
+	const take = (group: MatrixImportanceGroup, values: readonly string[]) => {
+		for (const value of values) {
+			const key = matrixPriorityKey(value, source);
+			if (claimed.has(key)) continue;
+			claimed.add(key);
+			out[group].push(value);
+		}
+	};
+	take("important", matrix.do.priorities);
+	take("important", matrix.schedule.priorities);
+	take("notImportant", matrix.delegate.priorities);
+	take("notImportant", matrix.eliminate.priorities);
+	return out;
+}
+
+/**
+ * The card's importance groups with defaults filled in. A group the user has
+ * configured keeps exactly what was chosen, an empty list included; a group
+ * left unset falls back to the priority quadrants' top or bottom row. A value
+ * claimed by both groups belongs to the first, so no task is counted twice.
+ */
+export function resolveMatrixImportance(
+	cfg: TaskMatrixConfig | undefined,
+	matrix: ResolvedTaskMatrix,
+	source: MatrixSource,
+): Record<MatrixImportanceGroup, string[]> {
+	const defaults = defaultMatrixImportance(matrix, source);
+	const out: Record<MatrixImportanceGroup, string[]> = { important: [], notImportant: [] };
+	const claimed = new Set<string>();
+	for (const group of MATRIX_IMPORTANCE_GROUPS) {
+		const list = cfg?.importance?.[group] ?? defaults[group];
+		for (const value of list) {
+			const key = matrixPriorityKey(value, source);
+			if (claimed.has(key)) continue;
+			claimed.add(key);
+			out[group].push(value);
+		}
+	}
+	return out;
+}
+
+/** The importance group a priority value falls in, or null when neither holds
+ * it (the task goes to the unsorted strip). */
+export function matrixImportanceOf(
+	priority: string | undefined | null,
+	importance: Record<MatrixImportanceGroup, string[]>,
+	source: MatrixSource,
+): MatrixImportanceGroup | null {
+	const key = matrixPriorityKey(priority, source);
+	for (const group of MATRIX_IMPORTANCE_GROUPS) {
+		if (importance[group].some((p) => matrixPriorityKey(p, source) === key)) return group;
+	}
+	return null;
+}
+
+/** An ISO date (or datetime) as a whole day number, so two dates compare and
+ * subtract without a time zone. Null when the text does not start with one. */
+function isoDayNumber(value: string | undefined | null): number | null {
+	const m = /^(\d{4})-(\d{2})-(\d{2})/.exec((value ?? "").trim());
+	if (!m) return null;
+	return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86_400_000);
+}
+
+/** The card's urgent-within window, with its default and bounds applied. */
+export function matrixUrgentDays(cfg: TaskMatrixConfig | undefined): number {
+	const raw = cfg?.urgentWithinDays;
+	if (typeof raw !== "number" || !Number.isFinite(raw)) return MATRIX_DEFAULT_URGENT_DAYS;
+	return Math.min(365, Math.max(0, Math.round(raw)));
+}
+
+/**
+ * Whether a deadline makes a task urgent: it is due today, already past, or at
+ * most `days` away. A task without a readable deadline is never urgent — no
+ * date means no time pressure.
+ */
+export function matrixDeadlineUrgent(
+	deadline: string | undefined | null,
+	today: string,
+	days: number,
+): boolean {
+	const due = isoDayNumber(deadline);
+	const now = isoDayNumber(today);
+	if (due === null || now === null) return false;
+	return due - now <= Math.max(0, Math.round(days));
+}
+
+/** The quadrant a task falls in when urgency comes from its deadline:
+ * importance from its priority group, urgency from due (or scheduled) date.
+ * Null puts it in the unsorted strip because no group claims its priority. */
+export function matrixQuadrantForDeadline(
+	priority: string | undefined | null,
+	deadline: string | undefined | null,
+	importance: Record<MatrixImportanceGroup, string[]>,
+	source: MatrixSource,
+	today: string,
+	days: number,
+): TaskMatrixQuadrant | null {
+	const group = matrixImportanceOf(priority, importance, source);
+	if (!group) return null;
+	const urgent = matrixDeadlineUrgent(deadline, today, days);
+	if (group === "important") return urgent ? "do" : "schedule";
+	return urgent ? "delegate" : "eliminate";
+}
+
+/** Group tasks by importance (priority) and urgency (deadline), keeping their
+ * order. Tasks whose priority no group claims go to the unsorted strip. */
+export function groupByDeadlineQuadrant<T>(
+	items: readonly T[],
+	priorityOf: (item: T) => string | undefined | null,
+	deadlineOf: (item: T) => string | undefined | null,
+	importance: Record<MatrixImportanceGroup, string[]>,
+	source: MatrixSource,
+	today: string,
+	days: number,
+): { quadrants: Record<TaskMatrixQuadrant, T[]>; unsorted: T[] } {
+	const quadrants: Record<TaskMatrixQuadrant, T[]> = { do: [], schedule: [], delegate: [], eliminate: [] };
+	const unsorted: T[] = [];
+	for (const item of items) {
+		const id = matrixQuadrantForDeadline(priorityOf(item), deadlineOf(item), importance, source, today, days);
+		(id ? quadrants[id] : unsorted).push(item);
+	}
+	return { quadrants, unsorted };
+}
+
+/**
+ * Toggle `value` in group `id`, returning the new per-group lists. A value
+ * turned on is taken off every other group, since a priority can only mean one
+ * place; the lists keep the order of `options` so the value a drop writes (the
+ * first) is always the highest one chosen.
+ */
+function toggleMatrixValue<G extends string>(
+	current: Record<G, string[]>,
+	groups: readonly G[],
+	id: G,
 	value: string,
 	options: readonly string[],
 	source: MatrixSource,
-): Record<TaskMatrixQuadrant, string[]> {
+): Record<G, string[]> {
 	const key = matrixPriorityKey(value, source);
 	const has = (list: string[]) => list.some((p) => matrixPriorityKey(p, source) === key);
 	const turningOn = !has(current[id]);
-	const next = {} as Record<TaskMatrixQuadrant, string[]>;
-	for (const q of TASK_MATRIX_QUADRANTS) {
+	const next = {} as Record<G, string[]>;
+	for (const q of groups) {
 		const without = current[q].filter((p) => matrixPriorityKey(p, source) !== key);
 		next[q] = q === id && turningOn ? [...without, value] : without;
 	}
@@ -192,8 +342,30 @@ export function toggleMatrixPriority(
 		const i = options.findIndex((o) => matrixPriorityKey(o, source) === matrixPriorityKey(p, source));
 		return i < 0 ? options.length : i;
 	};
-	for (const q of TASK_MATRIX_QUADRANTS) next[q].sort((a, b) => rank(a) - rank(b));
+	for (const q of groups) next[q].sort((a, b) => rank(a) - rank(b));
 	return next;
+}
+
+/** Toggle a priority in a quadrant, returning the new per-quadrant lists. */
+export function toggleMatrixPriority(
+	current: Record<TaskMatrixQuadrant, string[]>,
+	id: TaskMatrixQuadrant,
+	value: string,
+	options: readonly string[],
+	source: MatrixSource,
+): Record<TaskMatrixQuadrant, string[]> {
+	return toggleMatrixValue(current, TASK_MATRIX_QUADRANTS, id, value, options, source);
+}
+
+/** Toggle a priority in an importance group, returning the new group lists. */
+export function toggleMatrixImportance(
+	current: Record<MatrixImportanceGroup, string[]>,
+	id: MatrixImportanceGroup,
+	value: string,
+	options: readonly string[],
+	source: MatrixSource,
+): Record<MatrixImportanceGroup, string[]> {
+	return toggleMatrixValue(current, MATRIX_IMPORTANCE_GROUPS, id, value, options, source);
 }
 
 // ---- Where the quadrants sit ---------------------------------------------------
@@ -391,6 +563,22 @@ export function sanitizeTaskMatrix(raw: unknown): TaskMatrixConfig | undefined {
 	const r = raw as Record<string, unknown>;
 	const out: TaskMatrixConfig = {};
 	if (typeof r.showUnsorted === "boolean") out.showUnsorted = r.showUnsorted;
+	if (r.urgencyFrom === "priority" || r.urgencyFrom === "deadline") out.urgencyFrom = r.urgencyFrom;
+	if (typeof r.urgentWithinDays === "number" && Number.isFinite(r.urgentWithinDays)) {
+		out.urgentWithinDays = Math.min(365, Math.max(0, Math.round(r.urgentWithinDays)));
+	}
+	if (r.importance && typeof r.importance === "object") {
+		const importance: NonNullable<TaskMatrixConfig["importance"]> = {};
+		for (const group of MATRIX_IMPORTANCE_GROUPS) {
+			const list = (r.importance as Record<string, unknown>)[group];
+			if (Array.isArray(list)) {
+				importance[group] = list
+					.filter((p): p is string => typeof p === "string" && p.trim() !== "")
+					.map((p) => p.trim());
+			}
+		}
+		if (Object.keys(importance).length) out.importance = importance;
+	}
 	if (r.urgency === "columns" || r.urgency === "rows") out.urgency = r.urgency;
 	if (typeof r.urgentFirst === "boolean") out.urgentFirst = r.urgentFirst;
 	if (typeof r.importantFirst === "boolean") out.importantFirst = r.importantFirst;
@@ -432,6 +620,13 @@ export function cloneTaskMatrix(cfg: TaskMatrixConfig | undefined): TaskMatrixCo
 	if (!cfg) return undefined;
 	const out: TaskMatrixConfig = { ...cfg };
 	if (cfg.axisLabels) out.axisLabels = { ...cfg.axisLabels };
+	if (cfg.importance) {
+		out.importance = {};
+		for (const group of MATRIX_IMPORTANCE_GROUPS) {
+			const list = cfg.importance[group];
+			if (list) out.importance[group] = [...list];
+		}
+	}
 	if (cfg.quadrants) {
 		out.quadrants = {};
 		for (const id of TASK_MATRIX_QUADRANTS) {

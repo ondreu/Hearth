@@ -2891,9 +2891,33 @@ export const en = {
 			matrixName: "Name",
 			matrixHeading: "Eisenhower matrix",
 			matrixDesc:
-				"Tasks sit in the quadrant of their priority. Choose which priorities " +
-				"each quadrant holds; dragging a task into a quadrant (or “Move to…” in " +
-				"its right-click menu) gives it that quadrant's first — highest — priority.",
+				"How the four quadrants get their tasks, and what the axes and the " +
+				"quadrants are called.",
+			matrixUrgencyFrom: "Urgency comes from",
+			matrixUrgencyFromDesc:
+				"Priority — each quadrant holds a group of priorities (the classic " +
+				"matrix). Deadline — a task is urgent when its deadline is near, and " +
+				"the quadrants cross that with importance.",
+			matrixUrgencyFromPriority: "Priority",
+			matrixUrgencyFromDeadline: "The deadline",
+			matrixUrgentWithin: "Urgent within (days)",
+			matrixUrgentWithinDesc:
+				"A task is urgent when its deadline — the due date, or the scheduled " +
+				"date when there is no due date — is today, already past, or at most " +
+				"this many days away. Tasks with neither date are not urgent.",
+			matrixDeadlineNote:
+				"With urgency from deadlines the matrix is read-only: a task's place " +
+				"follows from its date and priority, so a drop would have to invent one. " +
+				"Click a task to change them.",
+			matrixImportance: "Importance",
+			matrixImportanceDesc:
+				"Which priorities count as important. A priority in neither group " +
+				"leaves its tasks in the unsorted strip.",
+			matrixImportant: "Important",
+			matrixNotImportant: "Not important",
+			matrixQuadrantsDescDeadline:
+				"Each quadrant's name and colour. Which tasks land in it follows from " +
+				"the priority groups above and the deadline.",
 			matrixQuadrant: {
 				do: "Do — urgent & important",
 				schedule: "Schedule — important, not urgent",
@@ -5607,6 +5631,7 @@ export const en = {
 			showList: "Show as a list",
 			showBoard: "Show as a board",
 			matrixFoot: "arrows move · shift+arrows move the task to a quadrant · space ticks · enter opens · m list",
+			matrixFootDeadline: "arrows move · space ticks · enter opens · m list",
 			matrixMore: (n: number) => `+ ${n} more`,
 			showMatrix: "Show as a matrix",
 			calNothing: "Nothing planned. Enter opens the daily note.",

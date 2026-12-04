@@ -2843,9 +2843,33 @@ export const fr: Translations = {
 			matrixName: "Nom",
 			matrixHeading: "Matrice d'Eisenhower",
 			matrixDesc:
-				"Les tâches se rangent dans le quadrant de leur priorité. Choisissez les " +
-				"priorités de chaque quadrant ; glisser une tâche dans un quadrant (ou " +
-				"« Déplacer vers… » dans son menu contextuel) lui donne sa première — la plus haute — priorité.",
+				"Comment les quatre quadrants reçoivent leurs tâches, et le nom des " +
+				"axes et des quadrants.",
+			matrixUrgencyFrom: "L'urgence vient de",
+			matrixUrgencyFromDesc:
+				"Priorité — chaque quadrant contient un groupe de priorités (la matrice " +
+				"classique). Échéance — une tâche est urgente quand son échéance est " +
+				"proche ; les quadrants croisent cela avec l'importance.",
+			matrixUrgencyFromPriority: "Priorité",
+			matrixUrgencyFromDeadline: "L'échéance",
+			matrixUrgentWithin: "Urgent d'ici (jours)",
+			matrixUrgentWithinDesc:
+				"Une tâche est urgente quand son échéance — la date d'échéance, ou la " +
+				"date planifiée à défaut — est aujourd'hui, déjà passée, ou à au plus " +
+				"ce nombre de jours. Les tâches sans aucune des deux ne sont pas urgentes.",
+			matrixDeadlineNote:
+				"Avec l'urgence venue des échéances, la matrice est en lecture seule : " +
+				"la place d'une tâche découle de sa date et de sa priorité, un dépôt " +
+				"devrait en inventer une. Cliquez sur une tâche pour les modifier.",
+			matrixImportance: "Importance",
+			matrixImportanceDesc:
+				"Les priorités considérées comme importantes. Une priorité dans aucun " +
+				"groupe laisse ses tâches dans la bande non classée.",
+			matrixImportant: "Important",
+			matrixNotImportant: "Pas important",
+			matrixQuadrantsDescDeadline:
+				"Le nom et la couleur de chaque quadrant. Les tâches qui y arrivent " +
+				"découlent des groupes de priorités ci-dessus et de l'échéance.",
 			matrixQuadrant: {
 				do: "Faire — urgent et important",
 				schedule: "Planifier — important, pas urgent",
@@ -5491,6 +5515,7 @@ export const fr: Translations = {
 			showList: "Afficher en liste",
 			showBoard: "Afficher en Kanban",
 			matrixFoot: "flèches déplacent · maj+flèches déplacent la tâche vers un quadrant · espace coche · entrée ouvre · m liste",
+			matrixFootDeadline: "flèches déplacent · espace coche · entrée ouvre · m liste",
 			matrixMore: (n: number) => `+ ${n} de plus`,
 			showMatrix: "Afficher en matrice",
 			calNothing: "Rien de prévu. Entrée ouvre la note quotidienne.",

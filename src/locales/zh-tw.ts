@@ -2603,9 +2603,27 @@ export const zhTW: Translations = {
 			matrixQuadrantsDesc: "每個象限的名稱，以及會把任務放入其中的優先順序。也可以在卡片上按兩下名稱來修改。",
 			matrixName: "名稱",
 			matrixHeading: "艾森豪矩陣",
-			matrixDesc:
-				"任務依優先順序落入對應象限。為每個象限選擇所含的優先順序；把任務拖曳到某個象限" +
-				"（或在右鍵選單中選擇「移動到…」）會為它設定該象限的第一個（最高）優先順序。",
+			matrixDesc: "四個象限如何取得任務，以及兩條軸和各象限的名稱。",
+			matrixUrgencyFrom: "緊急度來源",
+			matrixUrgencyFromDesc:
+				"優先順序——每個象限包含一組優先順序（經典矩陣）。截止日期——任務的截止" +
+				"日期接近時即為緊急，象限再與重要性交叉。",
+			matrixUrgencyFromPriority: "優先順序",
+			matrixUrgencyFromDeadline: "截止日期",
+			matrixUrgentWithin: "緊急範圍（天）",
+			matrixUrgentWithinDesc:
+				"當任務的截止日期——到期日，若沒有到期日則用排定日期——是今天、已經過去或" +
+				"距今不超過這麼多天時，任務即為緊急。兩個日期都沒有的任務不算緊急。",
+			matrixDeadlineNote:
+				"緊急度來自截止日期時，矩陣為唯讀：任務的位置由日期和優先順序決定，拖放" +
+				"就得憑空造一個日期。點選任務即可修改。",
+			matrixImportance: "重要性",
+			matrixImportanceDesc:
+				"哪些優先順序算作重要。不屬於任何一組的優先順序，其任務會留在未分類欄。",
+			matrixImportant: "重要",
+			matrixNotImportant: "不重要",
+			matrixQuadrantsDescDeadline:
+				"各象限的名稱和顏色。哪些任務進入其中，由上面的優先順序分組和截止日期決定。",
 			matrixQuadrant: {
 				do: "立即做——緊急且重要",
 				schedule: "排程——重要但不緊急",
@@ -5144,6 +5162,7 @@ export const zhTW: Translations = {
 			showList: "以清單顯示",
 			showBoard: "以看板顯示",
 			matrixFoot: "方向鍵移動 · Shift+方向鍵把任務移到象限 · 空白鍵勾選 · Enter 開啟 · m 清單",
+			matrixFootDeadline: "方向鍵移動 · 空白鍵勾選 · Enter 開啟 · m 清單",
 			matrixMore: (n: number) => `+ 還有 ${n} 項`,
 			showMatrix: "以矩陣顯示",
 			calNothing: "暫無安排。按 Enter 開啟日記。",
