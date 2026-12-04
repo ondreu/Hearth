@@ -835,6 +835,10 @@ function sanitizeFieldKeys(value: unknown): TaskFieldKey[] {
 		if (!source) continue;
 		const key: TaskFieldKey = { source };
 		if (r.isDate === true) key.isDate = true;
+		const emptyLabel = str(r.emptyLabel)?.trim();
+		if (emptyLabel) key.emptyLabel = emptyLabel;
+		const emptyColor = str(r.emptyColor)?.trim();
+		if (emptyColor) key.emptyColor = emptyColor;
 		const values = sanitizeValueMaps(r.values);
 		if (values) key.values = values;
 		out.push(key);

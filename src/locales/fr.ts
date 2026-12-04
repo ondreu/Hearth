@@ -2860,6 +2860,9 @@ export const fr: Translations = {
 				"Une bande sous la matrice avec les tâches qu'aucun quadrant ne contient. " +
 				"Y déposer une tâche efface sa priorité.",
 			matrixReset: "Rétablir la matrice par défaut",
+			matrixQuadrantColour: "Couleur",
+			matrixQuadrantColourDesc: "La couleur de ce quadrant sur la carte. Vide suit le thème.",
+			matrixQuadrantColourReset: "Revenir à la couleur du thème",
 			noteFromTask: "Notes à partir des tâches",
 			noteFromTaskDesc:
 				"Ce que créent le bouton « Créer une note » d'une tâche et « Convertir en " +
@@ -2969,6 +2972,11 @@ export const fr: Translations = {
 				"Afficher un libellé plus joli et une couleur pour chaque valeur. Les valeurs non associées " +
 				"s'affichent quand même, telles quelles.",
 			fieldMapEmpty: "Aucune valeur associée pour l'instant.",
+			fieldEmptyTitle: "Si vide",
+			fieldEmptyDesc:
+				"Affiché quand la tâche n'a aucune valeur pour cette clé — par exemple une " +
+				"pastille « Normal » sur une priorité non définie. Seulement quand le champ entier n'a rien dessiné.",
+			fieldEmptyPlaceholder: "Libellé à afficher, p. ex. Normal",
 			fieldDateKey: "Affiché comme date",
 			fieldIsDate: "Traiter comme une date",
 			fieldIsDateDesc:
@@ -2995,6 +3003,8 @@ export const fr: Translations = {
 			fieldValuesFound: (n: number) => `Depuis vos notes (${n})`,
 			fieldRemoveMapping: "Retirer la valeur",
 			fieldPickValue: "Valeurs prises par cette clé ailleurs dans votre coffre",
+			fieldLineValuesHint:
+				"Ces valeurs sont lues sur les lignes de tâches — saisissez-les pour associer un libellé ou une couleur.",
 			fieldColor: "Couleur",
 			fieldColorCustom: "Couleur personnalisée",
 			fieldColorClear: "Aucune couleur",
@@ -3017,6 +3027,14 @@ export const fr: Translations = {
 				due: "Date d'échéance",
 				doneDate: "Date d'achèvement",
 				description: "Description",
+				note: "Note",
+				tags: "Tags",
+				id: "ID de tâche",
+				dependsOn: "Dépend de",
+				onCompletion: "À l'achèvement",
+				createdDate: "Créée",
+				cancelledDate: "Annulée",
+				recurrence: "Récurrence",
 			},
 			showCompleted: "Afficher les terminées",
 			showCompletedKanbanDesc:

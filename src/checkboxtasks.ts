@@ -17,8 +17,9 @@ import { type TaskNotesMeta } from "./tasknotes";
 
 
 /** Every Tasks-plugin metadata emoji marker, used to strip metadata from a
- * task's display text and to find where one field's value ends. */
-export const TASK_EMOJI_CLASS = "📅⏳🛫🔁✅❌➕⏫🔼🔽🔺⏬";
+ * task's display text and to find where one field's value ends. Includes 🆔 ⛔
+ * 🏁 so an id never swallows the markers after it (and vice versa). */
+export const TASK_EMOJI_CLASS = "📅⏳🛫🔁✅❌➕⏫🔼🔽🔺⏬🆔⛔🏁";
 
 
 /** Read the value of a Tasks-plugin emoji field from a checkbox line, e.g.
@@ -33,6 +34,18 @@ export function readEmojiField(text: string, emoji: string): string | null {
 	if (next >= 0) rest = rest.slice(0, next);
 	const value = rest.trim();
 	return value || null;
+}
+
+
+/** Read a Tasks-plugin metadata field the way the plugin means it: the emoji
+ * value up to the next marker, cut at the first `#` — a trailing hashtag is
+ * a tag, not metadata (`🆔 abc #home` is the id `abc`). Null when the marker
+ * is absent, or nothing but a tag follows it. */
+export function readMetadataField(text: string, marker: string): string | null {
+	const value = readEmojiField(text, marker);
+	if (!value) return null;
+	const cut = value.split("#")[0].trim();
+	return cut || null;
 }
 
 
@@ -102,6 +115,15 @@ export function fencedLineMask(lines: string[]): boolean[] {
 }
 
 
+/** Split a comma-separated id list (the ⛔ depends-on field) into trimmed ids. */
+export function splitTaskIds(value: string | null): string[] {
+	if (!value) return [];
+	return value
+		.split(",")
+		.map((id) => id.trim())
+		.filter(Boolean);
+}
+
 /** One dated checkbox task, as read from a note line. */
 export interface CheckboxTask {
 	path: string;
@@ -124,6 +146,16 @@ export interface CheckboxTask {
 	recurrence: string | null;
 	/** Raw priority emoji, when present. */
 	priority: string;
+	/** Task id (🆔), when present. */
+	id: string | null;
+	/** Task ids this one depends on (⛔, comma-separated), one entry per id. */
+	dependsOn: string[];
+	/** What happens on completion (🏁 keep/delete), when present. */
+	onCompletion: string | null;
+	/** Created date (➕), or null when absent/unparseable. */
+	createdDate: string | null;
+	/** Cancelled date (❌), or null when absent/unparseable. */
+	cancelledDate: string | null;
 }
 
 
@@ -149,6 +181,13 @@ export function parseCheckboxTask(path: string, line: number, text: string): Che
 		const expr = readEmojiField(raw, emoji);
 		return expr ? parseNaturalDate(expr) : null;
 	};
+	// The line-metadata dates: a trailing hashtag is a tag, not part of the
+	// date (`➕ 2026-01-01 #home` was created on 2026-01-01). Due, scheduled
+	// and done keep their long-standing read; recurrence keeps its own quirk.
+	const metaDate = (emoji: string): string | null => {
+		const expr = readMetadataField(raw, emoji);
+		return expr ? parseNaturalDate(expr) : null;
+	};
 	const due = date("📅");
 	const scheduled = date("⏳");
 	if (!due && !scheduled) return null;
@@ -165,6 +204,11 @@ export function parseCheckboxTask(path: string, line: number, text: string): Che
 		doneDate: date("✅"),
 		recurrence: readEmojiField(raw, "🔁"),
 		priority: readPriorityEmoji(raw) ?? "",
+		id: readMetadataField(raw, "🆔"),
+		dependsOn: splitTaskIds(readMetadataField(raw, "⛔")),
+		onCompletion: readMetadataField(raw, "🏁"),
+		createdDate: metaDate("➕"),
+		cancelledDate: metaDate("❌"),
 	};
 }
 

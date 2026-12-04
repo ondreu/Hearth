@@ -298,6 +298,13 @@ export interface TaskFieldKey {
 	 * frontmatter property has to say so, since Hearth can't know a property
 	 * holds a date rather than text that looks like one. */
 	isDate?: boolean;
+	/** Shown when the task has no value for this key at all — e.g. a "Normal"
+	 * chip on a priority nobody set. The first key of a field that names one
+	 * wins; a field whose style is hidden or ambient, or a description key,
+	 * never draws it. */
+	emptyLabel?: string;
+	/** Colour for the empty label's chip, as a value mapping's colour. */
+	emptyColor?: string;
 }
 
 /**
@@ -500,8 +507,10 @@ export interface TasksConfig {
 	 * path ("Notes/Tasks" with or without ".md"). When empty (the default),
 	 * new tasks go to today's daily note instead. */
 	tasksPluginNote?: string;
-	/** Obsidian-tasks source: pin new tasks to today's daily note even when
-	 * `tasksPluginNote` names a note. Stored only when true. */
+	/** Obsidian-tasks source: where new tasks go. True pins them to today's
+	 * daily note, false to the note `tasksPluginNote` names (even while its
+	 * path is still empty, so the field stays editable). Unset keeps the
+	 * legacy rule: the named note when set, else the daily note. */
 	tasksPluginDailyNote?: boolean;
 }
 
@@ -509,10 +518,14 @@ export interface TasksConfig {
  * important (schedule), urgent (delegate), neither (eliminate). */
 export type TaskMatrixQuadrant = "do" | "schedule" | "delegate" | "eliminate";
 
-/** One quadrant's own settings. Both are optional: an unset label uses the
- * built-in name, unset priorities the default assignment. */
+/** One quadrant's own settings. All are optional: an unset label uses the
+ * built-in name, unset priorities the default assignment, and an unset
+ * colour the theme's lane colour. */
 export interface TaskMatrixQuadrantConfig {
 	label?: string;
+	/** The quadrant's own colour on the card: any CSS colour value, as
+	 * written by the settings colour picker (`#rrggbb`). */
+	color?: string;
 	/** The priority values that land a task here, highest first; the first is
 	 * written onto a task dropped into the quadrant. "none" stands for a task
 	 * without a priority. An empty list leaves the quadrant empty. */

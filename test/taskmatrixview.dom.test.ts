@@ -78,6 +78,9 @@ describe("renderTaskMatrixFrame", () => {
 		expect(quads[3].classList.contains("is-locked")).toBe(true);
 		expect(host.querySelector(".hearth-matrix-unsorted .item")?.textContent).toBe("loose");
 		expect(Array.from(host.querySelectorAll(".hearth-matrix-item")).every((e) => e.getAttribute("draggable") === "true")).toBe(true);
+		// The English shim keeps the CJK upright-glyph override off here; the
+		// on-state is covered by test/taskmatrixview.cjk.dom.test.ts.
+		expect(host.querySelector(".hearth-matrix.is-cjk-axis")).toBeNull();
 	});
 
 	it("lays the quadrants out in the order it is given", () => {
@@ -155,5 +158,15 @@ describe("renderTaskMatrixFrame", () => {
 		host.querySelector<HTMLElement>(".hearth-matrix-item")?.dispatchEvent(dragEvent("dragstart", store));
 		(host.querySelector(".hearth-matrix-q.is-eliminate") as HTMLElement).dispatchEvent(dragEvent("drop", store));
 		expect(drops).toEqual([]);
+	});
+
+	it("tints a quadrant with its own colour and leaves the rest on the theme", () => {
+		const host = document.body.createDiv();
+		const f = frame([]);
+		f.quadrants.do.color = "#ff0000";
+		renderTaskMatrixFrame(host, f);
+		const quads = Array.from(host.querySelectorAll<HTMLElement>(".hearth-matrix-q"));
+		expect(quads[0].style.getPropertyValue("--hearth-matrix-q")).toBe("#ff0000");
+		for (const q of quads.slice(1)) expect(q.style.getPropertyValue("--hearth-matrix-q")).toBe("");
 	});
 });

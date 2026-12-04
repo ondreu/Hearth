@@ -2618,6 +2618,9 @@ export const zhTW: Translations = {
 			matrixShowUnsorted: "顯示未分類任務",
 			matrixShowUnsortedDesc: "矩陣下方的一欄，列出沒有象限包含的任務。把任務拖曳到這裡會清除其優先順序。",
 			matrixReset: "將矩陣恢復為預設設定",
+			matrixQuadrantColour: "顏色",
+			matrixQuadrantColourDesc: "此象限在卡片上的顏色。留空則跟隨主題。",
+			matrixQuadrantColourReset: "恢復主題顏色",
 			noteFromTask: "由任務建立筆記",
 			noteFromTaskDesc:
 				"任務的「建立筆記」按鈕和右鍵「轉換為筆記」會產生：以任務命名、位於此資料夾、" +
@@ -2717,6 +2720,10 @@ export const zhTW: Translations = {
 			fieldMapHint:
 				"為每個值指定更好看的標籤和顏色。未對應的值仍會依原樣顯示。",
 			fieldMapEmpty: "尚未對應任何值。",
+			fieldEmptyTitle: "無值時顯示",
+			fieldEmptyDesc:
+				"當任務在此鍵上沒有任何值時顯示——例如在未設定優先順序的欄位上顯示「普通」徽章。僅在整個欄位未繪製任何內容時顯示。",
+			fieldEmptyPlaceholder: "要顯示的標籤，例如「普通」",
 			fieldDateKey: "作為日期顯示",
 			fieldIsDate: "視為日期",
 			fieldIsDateDesc:
@@ -2742,6 +2749,7 @@ export const zhTW: Translations = {
 			fieldValuesFound: (n: number) => `來自您的筆記（${n}）`,
 			fieldRemoveMapping: "移除值",
 			fieldPickValue: "此鍵在 Obsidian 儲存庫其他位置取過的值",
+			fieldLineValuesHint: "這些值來自任務行——請手動輸入以對應標籤或顏色。",
 			fieldColor: "顏色",
 			fieldColorCustom: "自訂顏色",
 			fieldColorClear: "無顏色",
@@ -2764,6 +2772,14 @@ export const zhTW: Translations = {
 				due: "到期日",
 				doneDate: "完成日期",
 				description: "描述",
+				note: "筆記",
+				tags: "標籤",
+				id: "任務 ID",
+				dependsOn: "依賴於",
+				onCompletion: "完成時",
+				createdDate: "建立日期",
+				cancelledDate: "取消日期",
+				recurrence: "重複",
 			},
 			showCompleted: "顯示已完成",
 			showCompletedKanbanDesc: "在看板上，已完成的任務始終出現在「已完成」欄中。",

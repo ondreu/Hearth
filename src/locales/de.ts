@@ -2920,6 +2920,9 @@ export const de: Translations = {
 				"Eine Leiste unter der Matrix mit den Aufgaben, die kein Quadrant enthält. " +
 				"Eine dort abgelegte Aufgabe verliert ihre Priorität.",
 			matrixReset: "Matrix auf Standard zurücksetzen",
+			matrixQuadrantColour: "Farbe",
+			matrixQuadrantColourDesc: "Die Farbe dieses Quadranten auf der Karte. Leer folgt dem Theme.",
+			matrixQuadrantColourReset: "Zurück zur Theme-Farbe",
 			noteFromTask: "Notizen aus Aufgaben",
 			noteFromTaskDesc:
 				"Was die Schaltfläche „Notiz erstellen“ einer Aufgabe und „In Notiz " +
@@ -3029,6 +3032,11 @@ export const de: Translations = {
 				"Zeige für jeden Wert ein schöneres Label und eine Farbe. Werte, die du nicht zuordnest, " +
 				"erscheinen trotzdem, als sie selbst.",
 			fieldMapEmpty: "Noch keine Werte zugeordnet.",
+			fieldEmptyTitle: "Wenn leer",
+			fieldEmptyDesc:
+				"Gezeigt, wenn die Aufgabe für diesen Schlüssel keinen Wert hat — zum Beispiel " +
+				"ein „Normal“-Chip bei einer nicht gesetzten Priorität. Nur wenn das ganze Feld nichts gezeichnet hat.",
+			fieldEmptyPlaceholder: "Anzuzeigende Bezeichnung, z. B. Normal",
 			fieldDateKey: "Als Datum gezeigt",
 			fieldIsDate: "Als Datum behandeln",
 			fieldIsDateDesc:
@@ -3055,6 +3063,8 @@ export const de: Translations = {
 			fieldValuesFound: (n: number) => `Aus deinen Notizen (${n})`,
 			fieldRemoveMapping: "Wert entfernen",
 			fieldPickValue: "Werte, die dieser Schlüssel anderswo in deinem Vault annimmt",
+			fieldLineValuesHint:
+				"Diese Werte stammen aus Aufgabenzeilen — tippe sie ein, um Bezeichnung oder Farbe zuzuordnen.",
 			fieldColor: "Farbe",
 			fieldColorCustom: "Eigene Farbe",
 			fieldColorClear: "Keine Farbe",
@@ -3077,6 +3087,14 @@ export const de: Translations = {
 				due: "Fälligkeitsdatum",
 				doneDate: "Erledigt-Datum",
 				description: "Beschreibung",
+				note: "Notiz",
+				tags: "Tags",
+				id: "Task-ID",
+				dependsOn: "Hängt ab von",
+				onCompletion: "Bei Abschluss",
+				createdDate: "Erstellt",
+				cancelledDate: "Abgebrochen",
+				recurrence: "Wiederholung",
 			},
 			showCompleted: "Abgeschlossene anzeigen",
 			showCompletedKanbanDesc:

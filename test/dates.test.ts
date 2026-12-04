@@ -257,8 +257,50 @@ describe("formatRelativeDate", () => {
 		expect(formatRelativeDate("2026-07-08")).toBe("Last Wednesday"); // -7
 	});
 
-	it('falls back to compact "D MMM" beyond two weeks', () => {
-		expect(formatRelativeDate("2026-08-15")).toBe("15 Aug");
+	it("falls back to the locale's own order beyond two weeks (year when it differs)", () => {
+		expect(formatRelativeDate("2026-08-15")).toBe("Aug 15");
+		expect(formatRelativeDate("2027-01-05")).toBe("Jan 5, 2027");
+		expect(formatRelativeDate("2025-08-15")).toBe("Aug 15, 2025");
+	});
+
+	it("orders the fallback per locale (zh-cn puts the year first)", () => {
+		// Both dates must carry the year for this assertion, so freeze outside
+		// both years; the surrounding describe freezes at 2026-07-15.
+		freezeAt("2025-07-15");
+		const prev = moment.locale();
+		moment.locale("zh-cn");
+		try {
+			expect(formatRelativeDate("2026-08-15")).toBe("2026年8月15日");
+			expect(formatRelativeDate("2027-01-05")).toBe("2027年1月5日");
+		} finally {
+			moment.locale(prev);
+		}
+	});
+
+	it("renders the same-year zh-cn form without a year", () => {
+		const prev = moment.locale();
+		moment.locale("zh-cn");
+		try {
+			expect(formatRelativeDate("2026-08-15")).toBe("8月15日");
+		} finally {
+			moment.locale(prev);
+		}
+	});
+
+	it("applies the year rule across New Year in both directions", () => {
+		// +46 / -48 days: well outside the ±13-day relative window, so the
+		// absolute fallback runs and the year appears only when it differs.
+		freezeAt("2026-12-31");
+		expect(formatRelativeDate("2027-02-15")).toBe("Feb 15, 2027");
+		freezeAt("2027-01-02");
+		expect(formatRelativeDate("2026-11-15")).toBe("Nov 15, 2026");
+	});
+
+
+	it("keeps the year when it isn't this year", () => {
+		expect(formatRelativeDate("2027-01-05")).toBe("Jan 5, 2027");
+		expect(formatRelativeDate("2025-08-15")).toBe("Aug 15, 2025");
+		expect(formatRelativeDate("2026-08-15")).toBe("Aug 15");
 	});
 
 	it("strips a time component before comparing", () => {

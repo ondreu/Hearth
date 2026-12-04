@@ -1,4 +1,5 @@
 import type { TaskMatrixQuadrant } from "./types";
+import { detectLanguage, isCjkLanguage } from "./i18n";
 
 /**
  * The Eisenhower matrix's frame: the cross of four quadrants under their axis
@@ -14,9 +15,11 @@ import type { TaskMatrixQuadrant } from "./types";
 const DRAG_TYPE = "application/hearth-matrix-task";
 
 export interface TaskMatrixFrame<T> {
-	quadrants: Record<TaskMatrixQuadrant, { label: string; items: T[]; droppable: boolean }>;
+	quadrants: Record<TaskMatrixQuadrant, { label: string; items: T[]; droppable: boolean; color?: string }>;
 	/** The quadrants in reading order: top-left, top-right, bottom-left,
-	 * bottom-right (see `matrixArrangement`). */
+	 * bottom-right (see `matrixArrangement`). A quadrant's `color` sets the
+	 * `--hearth-matrix-q` variable on its element; without one the theme's
+	 * lane colour shows, exactly as before. */
 	cells: readonly TaskMatrixQuadrant[];
 	/** The axis ends heading the columns (left, right) and the rows (top,
 	 * bottom), each with the id it is styled by. */
@@ -100,6 +103,9 @@ export function renderTaskMatrixFrame<T>(container: HTMLElement, frame: TaskMatr
 	// The host is the size container the narrow-card rules query.
 	const root = container.createDiv("hearth-matrix-host").createDiv("hearth-matrix");
 	root.toggleClass("has-unsorted", frame.unsorted !== null);
+	// Under a CJK UI language the side labels read top-to-bottom as is — the
+	// 180° turn stays off via the is-cjk-axis override in styles.css.
+	root.toggleClass("is-cjk-axis", isCjkLanguage(detectLanguage()));
 
 	const drawItems = (host: HTMLElement, items: T[]) => {
 		for (const item of items) {
@@ -133,6 +139,7 @@ export function renderTaskMatrixFrame<T>(container: HTMLElement, frame: TaskMatr
 	for (const id of frame.cells) {
 		const q = frame.quadrants[id];
 		const cell = grid.createDiv(`hearth-matrix-q is-${id}`);
+		if (q.color) cell.style.setProperty("--hearth-matrix-q", q.color);
 		cell.toggleClass("is-locked", !q.droppable);
 		cell.dataset.quadrant = id;
 		const head = cell.createDiv("hearth-matrix-q-head");
