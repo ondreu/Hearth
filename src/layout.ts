@@ -1,6 +1,14 @@
 import { sanitizeTaskMatrix } from "./taskmatrix";
 import { sanitizeTaskTabRows } from "./tasktabs";
 import {
+	COUNTDOWN_FORMATS,
+	COUNTDOWN_STYLES,
+	type CountdownConfig,
+	type CountdownFormat,
+	type CountdownStyle,
+	normalizeCountdownTarget,
+} from "./countdown";
+import {
 	type BackgroundConfig,
 	type BackgroundKind,
 	BOARD_DENSITIES,
@@ -562,6 +570,9 @@ export function sanitizeCard(raw: unknown, index: number, asView = false): Dashb
 	if (r.clock && typeof r.clock === "object") {
 		card.clock = sanitizeClock(r.clock as Record<string, unknown>);
 	}
+	if (r.countdown && typeof r.countdown === "object") {
+		card.countdown = sanitizeCountdown(r.countdown as Record<string, unknown>);
+	}
 	if (r.tasks && typeof r.tasks === "object") {
 		card.tasks = sanitizeTasks(r.tasks as Record<string, unknown>);
 	}
@@ -708,6 +719,18 @@ function sanitizeClock(r: Record<string, unknown>): ClockConfig {
 		clock.dateMode = r.dateMode as NonNullable<ClockConfig["dateMode"]>;
 	}
 	return clock;
+}
+
+function sanitizeCountdown(r: Record<string, unknown>): CountdownConfig {
+	const cfg: CountdownConfig = {};
+	const target = normalizeCountdownTarget(r.target);
+	if (target) cfg.target = target;
+	if (typeof r.label === "string") cfg.label = r.label.slice(0, 200);
+	if (COUNTDOWN_STYLES.includes(r.style as CountdownStyle)) cfg.style = r.style as CountdownStyle;
+	if (COUNTDOWN_FORMATS.includes(r.format as CountdownFormat)) cfg.format = r.format as CountdownFormat;
+	if (typeof r.showTarget === "boolean") cfg.showTarget = r.showTarget;
+	if (typeof r.clickSwitch === "boolean") cfg.clickSwitch = r.clickSwitch;
+	return cfg;
 }
 
 /** Keep only the strings from an unknown array (dropping non-strings). */

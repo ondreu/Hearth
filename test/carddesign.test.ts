@@ -26,6 +26,7 @@ describe("which kinds draw an Expressive design", () => {
 				"calculator",
 				"calendar",
 				"clock",
+				"countdown",
 				"favorites",
 				"folder",
 				"git",

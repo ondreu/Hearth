@@ -54,6 +54,7 @@ possible effects, in the order the tiers apply them, is:
 | Transitions, hover lifts, shadows and animations are off | Reduced |
 | No frosted-glass blur behind cards | Reduced |
 | Clock cards drop seconds and the sweeping second hand | Reduced |
+| Countdown cards drop seconds | Reduced |
 | Slideshow cards hold one picture instead of rotating | Reduced |
 | The background is a flat colour — no image, GIF, opacity layer or blur | Minimal |
 | Cards are opaque rather than translucent | Minimal |

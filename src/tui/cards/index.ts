@@ -8,6 +8,7 @@ import type { TuiRenderer } from "../card";
 import { calculatorTui } from "./calculator";
 import { calendarTui, scheduleTui } from "./calendar";
 import { clockTui } from "./clock";
+import { countdownTui } from "./countdown";
 import { favoritesTui, recentTui } from "./files";
 import { bookmarksTui, folderTui } from "./folder";
 import { gitTui } from "./git";
@@ -30,6 +31,7 @@ export const TUI_RENDERERS: Partial<Record<CardKind, TuiRenderer>> = {
 	calculator: calculatorTui,
 	calendar: calendarTui,
 	clock: clockTui,
+	countdown: countdownTui,
 	daily: dailyTui,
 	dataview: dataviewTui,
 	embed: embedTui,
