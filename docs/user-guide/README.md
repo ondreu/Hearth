@@ -47,7 +47,7 @@ configured from inside the view itself or from **Settings → Hearth**.
 ### The card reference
 
 7. [Cards for notes and files](07-cards-notes-and-files.md)
-8. [Cards for planning: tasks, calendars and clocks](08-cards-planning.md)
+8. [Cards for planning: tasks, calendars, clocks and countdowns](08-cards-planning.md)
 9. [Cards for vault insight, tools and fun](09-cards-vault-tools-and-fun.md)
 10. [Integration cards: Dataview, Templater, Git, Jira, Operon and more](10-cards-integrations.md)
 

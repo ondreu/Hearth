@@ -1890,6 +1890,7 @@ export const fr: Translations = {
 			links: "Liens / lanceur",
 			templater: "Nouvelle note depuis un modèle",
 			clock: "Horloge et accueil",
+			countdown: "Compte à rebours",
 			tasks: "Tâches",
 			calendar: "Mini-calendrier",
 			schedule: "Calendrier",
@@ -2843,9 +2844,33 @@ export const fr: Translations = {
 			matrixName: "Nom",
 			matrixHeading: "Matrice d'Eisenhower",
 			matrixDesc:
-				"Les tâches se rangent dans le quadrant de leur priorité. Choisissez les " +
-				"priorités de chaque quadrant ; glisser une tâche dans un quadrant (ou " +
-				"« Déplacer vers… » dans son menu contextuel) lui donne sa première — la plus haute — priorité.",
+				"Comment les quatre quadrants reçoivent leurs tâches, et le nom des " +
+				"axes et des quadrants.",
+			matrixUrgencyFrom: "L'urgence vient de",
+			matrixUrgencyFromDesc:
+				"Priorité — chaque quadrant contient un groupe de priorités (la matrice " +
+				"classique). Échéance — une tâche est urgente quand son échéance est " +
+				"proche ; les quadrants croisent cela avec l'importance.",
+			matrixUrgencyFromPriority: "Priorité",
+			matrixUrgencyFromDeadline: "L'échéance",
+			matrixUrgentWithin: "Urgent d'ici (jours)",
+			matrixUrgentWithinDesc:
+				"Une tâche est urgente quand son échéance — la date d'échéance, ou la " +
+				"date planifiée à défaut — est aujourd'hui, déjà passée, ou à au plus " +
+				"ce nombre de jours. Les tâches sans aucune des deux ne sont pas urgentes.",
+			matrixDeadlineNote:
+				"Avec l'urgence venue des échéances, la matrice est en lecture seule : " +
+				"la place d'une tâche découle de sa date et de sa priorité, un dépôt " +
+				"devrait en inventer une. Cliquez sur une tâche pour les modifier.",
+			matrixImportance: "Importance",
+			matrixImportanceDesc:
+				"Les priorités considérées comme importantes. Une priorité dans aucun " +
+				"groupe laisse ses tâches dans la bande non classée.",
+			matrixImportant: "Important",
+			matrixNotImportant: "Pas important",
+			matrixQuadrantsDescDeadline:
+				"Le nom et la couleur de chaque quadrant. Les tâches qui y arrivent " +
+				"découlent des groupes de priorités ci-dessus et de l'échéance.",
 			matrixQuadrant: {
 				do: "Faire — urgent et important",
 				schedule: "Planifier — important, pas urgent",
@@ -3110,6 +3135,31 @@ export const fr: Translations = {
 			customFormat: "Format de date personnalisé",
 			customFormatDesc: "Un format moment.js, ex. ddd D MMM ou DD/MM/YYYY.",
 			customFormatPlaceholder: "ddd D MMM",
+		},
+		countdown: {
+			label: "Libellé",
+			labelDesc: "Affiché au-dessus du compte à rebours, centré. Laisser vide pour aucun — le titre de la carte reste séparé.",
+			labelPlaceholder: "Anniversaire de Laura",
+			target: "Date et heure cibles",
+			targetDesc: "Compte à rebours jusqu'à ce moment, dans l'heure locale de votre appareil.",
+			clearTarget: "Effacer",
+			clearTargetDesc: "Retirer la date et afficher l'état vide de la carte.",
+			style: "Style",
+			styleDesc: "Ce autour de quoi la carte est construite : le nombre, une rangée de blocs d'unités, la page de calendrier de la cible ou une seule ligne.",
+			styleBig: "Grand nombre",
+			styleBlocks: "Blocs",
+			styleCalendar: "Page de calendrier",
+			styleMinimal: "Une ligne",
+			format: "Affiche",
+			formatDesc: "Quelle part du temps restant est écrite. Les secondes demandent du mouvement ; les niveaux Réduit et Minimal les retirent.",
+			formatAuto: "La plus grande unité (9 mois, 14 jours, 10 heures)",
+			formatMonthsDays: "Mois et jours",
+			formatDaysHours: "Jours et heures",
+			formatDaysHoursMinutes: "Jours, heures et minutes",
+			formatFull: "Jours, heures, minutes et secondes",
+			showTarget: "Afficher la date cible",
+			clickSwitch: "Cliquer pour changer le format",
+			clickSwitchDesc: "Un clic sur la carte fait défiler les cinq formats. Le réglage de la carte reste inchangé ; le choix est oublié quand le tableau est reconstruit.",
 		},
 		calculator: {
 			angleUnit: "Unité d'angle",
@@ -4750,6 +4800,21 @@ export const fr: Translations = {
 		] as string[][],
 	},
 
+	// ---- Countdown -----------------------------------------------------
+	countdown: {
+		now: "Maintenant",
+		ago: (text: string) => `il y a ${text}`,
+		year: (n: number) => (n === 1 ? "an" : "ans"),
+		month: (_n: number) => "mois",
+		day: (n: number) => (n === 1 ? "jour" : "jours"),
+		hour: (n: number) => (n === 1 ? "heure" : "heures"),
+		minute: (n: number) => (n === 1 ? "minute" : "minutes"),
+		second: (n: number) => (n === 1 ? "seconde" : "secondes"),
+		short: { year: "a", month: "mois", day: "j", hour: "h", minute: "min", second: "s" },
+		noTarget: "Pas encore de date",
+		noTargetHint: "Choisissez la date et l'heure dans les réglages de cette carte.",
+	},
+
 	// ---- Card templates (Add card menu) --------------------------------
 	templates: {
 		music: "Musique",
@@ -4772,6 +4837,7 @@ export const fr: Translations = {
 		links: "Liens / lanceur",
 		templater: "Nouvelle note depuis un modèle",
 		clock: "Horloge et accueil",
+		countdown: "Compte à rebours",
 		tasks: "Tâches",
 		calendar: "Mini-calendrier",
 		schedule: "Calendrier",
@@ -4824,6 +4890,7 @@ export const fr: Translations = {
 		links: "Un lanceur de liens, notes, commandes et dossiers",
 		templater: "Des boutons qui créent une note depuis un modèle Templater, dans le dossier choisi",
 		clock: "L'heure, la date et un message d'accueil",
+		countdown: "Un compte à rebours en direct jusqu'à une date et une heure choisies",
 		tasks: "Les cases à cocher de votre coffre, en liste ou en tableau",
 		calendar: "Un mois d'un coup d'œil, avec vos notes",
 		schedule: "Mois, semaine, jour et liste, avec vos événements",
@@ -5491,6 +5558,7 @@ export const fr: Translations = {
 			showList: "Afficher en liste",
 			showBoard: "Afficher en Kanban",
 			matrixFoot: "flèches déplacent · maj+flèches déplacent la tâche vers un quadrant · espace coche · entrée ouvre · m liste",
+			matrixFootDeadline: "flèches déplacent · espace coche · entrée ouvre · m liste",
 			matrixMore: (n: number) => `+ ${n} de plus`,
 			showMatrix: "Afficher en matrice",
 			calNothing: "Rien de prévu. Entrée ouvre la note quotidienne.",

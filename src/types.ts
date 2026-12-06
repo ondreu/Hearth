@@ -6,6 +6,7 @@ import { foldSecondViews } from "./cardviews";
 import { DEFAULT_GALLERY_URL, normalizeGalleryUrl } from "./gallery/client";
 import { type PublishedEntry, readGalleryEntries } from "./gallery/published";
 import type { ClipTemplate } from "./clip";
+import type { CountdownConfig } from "./countdown";
 import type { EventNoteConfig } from "./eventnote";
 import type { FolderShow, FolderSort } from "./foldercontents";
 import type { Granularity } from "./periodic";
@@ -33,6 +34,7 @@ export type CardKind =
 	| "links"
 	| "templater"
 	| "clock"
+	| "countdown"
 	| "tasks"
 	| "calendar"
 	| "schedule"
@@ -539,6 +541,19 @@ export type TaskMatrixAxisLabel = "urgent" | "notUrgent" | "important" | "notImp
 
 export interface TaskMatrixConfig {
 	quadrants?: Partial<Record<TaskMatrixQuadrant, TaskMatrixQuadrantConfig>>;
+	/** Where urgency comes from: the task's priority (unset, the classic
+	 * matrix) or its deadline (`"deadline"`). With a deadline, the four
+	 * quadrants cross importance (the priority groups below) with urgency
+	 * computed from the due date, falling back to the scheduled date. */
+	urgencyFrom?: "priority" | "deadline";
+	/** Deadline mode: how many days away a deadline may be and still count as
+	 * urgent. Overdue tasks are always urgent; tasks with no deadline never
+	 * are. Default 3. */
+	urgentWithinDays?: number;
+	/** Deadline mode: which priorities count as important. A priority in
+	 * neither group leaves its tasks in the unsorted strip. Unset falls back
+	 * to the priorities already assigned to the top and bottom rows. */
+	importance?: Partial<Record<"important" | "notImportant", string[]>>;
 	/** Show the strip of tasks no quadrant claims under the cross. Default on. */
 	showUnsorted?: boolean;
 	/** Which way urgency runs: across the columns (default, the classic
@@ -2127,6 +2142,9 @@ export interface DashboardCard {
 	titleProperty?: string;
 	/** kind === "clock": time/greeting/date display options. */
 	clock?: ClockConfig;
+	/** kind === "countdown": the target moment, its label and how much of the
+	 * remaining time the card spells out. */
+	countdown?: CountdownConfig;
 	/** kind === "tasks": source, folder scope and display options. */
 	tasks?: TasksConfig;
 	/** kind === "calendar": week-number and heatmap display options. */

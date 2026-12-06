@@ -15,6 +15,18 @@ History begins at 1.5.0. For releases before 1.5.0, see the
 
 ### Added
 
+- **A Countdown card** (#524). One card, one date and time: the time left is
+  drawn as a big number with its unit ("14 days", "9 months"), a row of unit
+  blocks, the target's calendar page, or a single line — each in Classic,
+  Expressive and terminal mode. *Shows* picks how much is spelled out: the
+  biggest unit, months and days, days and hours, days, hours and minutes, or
+  all of them with seconds. Months are calendar months rather than thirty-day
+  blocks, leading zero units are dropped ("6 hours", not "0 days, 6 hours"),
+  and after the date the card counts up ("3 days ago", "Now"). A click can
+  step through the formats without changing the card's setting. Seconds need
+  motion, so they go from the Reduced performance tier down, and the card
+  stops ticking on Minimal like the web and RSS cards.
+
 - **The Tasks card can show rows of filter tabs.** Each row is built from one
   facet the card's tasks carry — tags, projects, contexts, priority or status —
   with *auto* tabs or a fixed list, optional **All** and **Other**, counts per tab,
@@ -34,6 +46,16 @@ History begins at 1.5.0. For releases before 1.5.0, see the
   date, so a task with a deadline comes before one that is only scheduled
   (#508). A date field no task carries is not offered, so the menu follows the
   card's own tasks.
+
+- **The Eisenhower matrix can take urgency from deadlines.** *Urgency comes
+  from* switches the cross from priority groups to two dimensions: priority
+  still decides importance, now split into *Important* and *Not important*
+  chips, while urgency comes from each task's due date — or scheduled date
+  when it has none — being today, overdue, or within a configurable number of
+  days (three by default). Tasks with neither date stay not urgent, and the
+  matrix is read-only in this mode because a drop would have to invent a
+  date (#518). New Tasks cards start this way; existing cards keep the
+  priority-driven matrix until their own setting is changed.
 
 ### Fixed
 

@@ -54,6 +54,7 @@ import {
 } from "../types";
 import { parseSkyValue } from "../sky";
 import { templateDisplayName } from "../templater";
+import { defaultTaskMatrix } from "../taskmatrix";
 import { t } from "../i18n";
 import type { SetupDetection, SetupIntegrationId } from "./detect";
 import { taskNotesImport } from "./detect";
@@ -741,12 +742,13 @@ function planTasksConfig(
 			...(imported.doneStatuses.length
 				? { taskNotesDoneStatuses: imported.doneStatuses }
 				: {}),
+			matrix: defaultTaskMatrix(),
 		};
 	}
 	if (accepted(answers, "kanban") && detection.kanbanPath) {
-		return { source: "kanban", kanbanFile: detection.kanbanPath, layout: "kanban" };
+		return { source: "kanban", kanbanFile: detection.kanbanPath, layout: "kanban", matrix: defaultTaskMatrix() };
 	}
-	return {};
+	return { matrix: defaultTaskMatrix() };
 }
 
 /** A readable title for an embedded base: its file name without the extension. */

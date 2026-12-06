@@ -22,6 +22,7 @@ import { folderCard } from "./folder";
 import { linksCard } from "./links";
 import { templaterCard } from "./templater";
 import { clockCard } from "./clock";
+import { countdownCard } from "./countdown";
 import { tasksCard } from "./tasks";
 import { calendarCard } from "./calendar";
 import { scheduleCard } from "./schedule";
@@ -75,6 +76,7 @@ export const CARD_DEFINITIONS: { [K in CardKind]: CardDefinition<K> } = {
 	links: linksCard,
 	templater: templaterCard,
 	clock: clockCard,
+	countdown: countdownCard,
 	tasks: tasksCard,
 	calendar: calendarCard,
 	schedule: scheduleCard,
@@ -137,7 +139,7 @@ export const TEMPLATE_MENU_GROUPS: { category: CardCategory; templates: string[]
 		category: "notes",
 		templates: ["note", "daily", "periodic", "journal", "image", "slideshow", "slideshow-notes", "canvas", "excalidraw", "base", "recent", "folder", "favorites", "bookmarks"],
 	},
-	{ category: "planning", templates: ["tasks", "schedule", "calendar", "clock"] },
+	{ category: "planning", templates: ["tasks", "schedule", "calendar", "clock", "countdown"] },
 	{ category: "vault", templates: ["search", "searchbar", "stats", "heatmap"] },
 	{ category: "tools", templates: ["links", "text", "calculator", "web"] },
 	{ category: "integrations", templates: ["templater", "dataview", "datacore", "git", "jira", "rss", "weather", "market", "tension", "music-stereo", "operon-tasks", "operon-board", "operon-agenda", "operon-timer", "leaf", "graph", "taskchute", "taskchute-overview", "taskchute-heatmap"] },

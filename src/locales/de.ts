@@ -1949,6 +1949,7 @@ export const de: Translations = {
 			links: "Links / Zentrale",
 			templater: "Neue Notiz aus Vorlage",
 			clock: "Uhr & Begrüßung",
+			countdown: "Countdown",
 			tasks: "Aufgaben",
 			calendar: "Mini-Kalender",
 			schedule: "Kalender",
@@ -2903,9 +2904,33 @@ export const de: Translations = {
 			matrixName: "Name",
 			matrixHeading: "Eisenhower-Matrix",
 			matrixDesc:
-				"Aufgaben stehen im Quadranten ihrer Priorität. Wähle, welche Prioritäten " +
-				"jeder Quadrant enthält; eine Aufgabe in einen Quadranten zu ziehen (oder " +
-				"„Verschieben nach…“ im Rechtsklick-Menü) gibt ihr dessen erste – höchste – Priorität.",
+				"Wie die vier Quadranten ihre Aufgaben bekommen und wie Achsen und " +
+				"Quadranten heißen.",
+			matrixUrgencyFrom: "Dringlichkeit kommt von",
+			matrixUrgencyFromDesc:
+				"Priorität — jeder Quadrant enthält eine Gruppe von Prioritäten (die " +
+				"klassische Matrix). Frist — eine Aufgabe ist dringend, wenn ihre Frist " +
+				"nahe ist; die Quadranten kreuzen das mit der Wichtigkeit.",
+			matrixUrgencyFromPriority: "Priorität",
+			matrixUrgencyFromDeadline: "Die Frist",
+			matrixUrgentWithin: "Dringend innerhalb (Tage)",
+			matrixUrgentWithinDesc:
+				"Eine Aufgabe ist dringend, wenn ihre Frist — das Fälligkeitsdatum oder, " +
+				"ohne Fälligkeit, das geplante Datum — heute, bereits vorbei oder " +
+				"höchstens so viele Tage entfernt ist. Aufgaben ohne beides sind nicht dringend.",
+			matrixDeadlineNote:
+				"Mit der Dringlichkeit aus Fristen ist die Matrix schreibgeschützt: der " +
+				"Platz einer Aufgabe folgt aus Datum und Priorität, ein Ablegen müsste " +
+				"eines erfinden. Klicke eine Aufgabe an, um sie zu ändern.",
+			matrixImportance: "Wichtigkeit",
+			matrixImportanceDesc:
+				"Welche Prioritäten als wichtig gelten. Eine Priorität in keiner Gruppe " +
+				"lässt ihre Aufgaben in der Leiste „Nicht zugeordnet“.",
+			matrixImportant: "Wichtig",
+			matrixNotImportant: "Nicht wichtig",
+			matrixQuadrantsDescDeadline:
+				"Name und Farbe jedes Quadranten. Welche Aufgaben hineinkommen, folgt " +
+				"aus den Prioritätsgruppen oben und der Frist.",
 			matrixQuadrant: {
 				do: "Erledigen – dringend & wichtig",
 				schedule: "Planen – wichtig, nicht dringend",
@@ -3169,6 +3194,31 @@ export const de: Translations = {
 			customFormat: "Eigenes Datumsformat",
 			customFormatDesc: "Ein moment.js-Format, z. B. ddd D MMM oder YYYY/MM/DD.",
 			customFormatPlaceholder: "ddd D MMM",
+		},
+		countdown: {
+			label: "Beschriftung",
+			labelDesc: "Steht mittig über dem Countdown. Leer lassen für keine — der Kartentitel oben bleibt getrennt.",
+			labelPlaceholder: "Lauras Geburtstag",
+			target: "Zieltermin",
+			targetDesc: "Zählt bis zu diesem Zeitpunkt in der lokalen Zeit deines Geräts herunter.",
+			clearTarget: "Löschen",
+			clearTargetDesc: "Das Datum entfernen und den leeren Zustand der Karte zeigen.",
+			style: "Stil",
+			styleDesc: "Worum die Karte gebaut ist: die Zahl, eine Reihe von Einheitenblöcken, die Kalenderseite des Ziels oder eine einzelne Zeile.",
+			styleBig: "Große Zahl",
+			styleBlocks: "Blöcke",
+			styleCalendar: "Kalenderseite",
+			styleMinimal: "Eine Zeile",
+			format: "Zeigt",
+			formatDesc: "Wie viel der verbleibenden Zeit ausgeschrieben wird. Sekunden brauchen Bewegung, daher entfallen sie auf den Stufen Reduziert und Minimal.",
+			formatAuto: "Die größte Einheit (9 Monate, 14 Tage, 10 Stunden)",
+			formatMonthsDays: "Monate und Tage",
+			formatDaysHours: "Tage und Stunden",
+			formatDaysHoursMinutes: "Tage, Stunden und Minuten",
+			formatFull: "Tage, Stunden, Minuten und Sekunden",
+			showTarget: "Zieldatum anzeigen",
+			clickSwitch: "Klicken wechselt das Format",
+			clickSwitchDesc: "Ein Klick auf die Karte schaltet durch die fünf Formate. Die Einstellung bleibt unverändert; die Wahl gilt bis zum Neuaufbau des Boards.",
 		},
 		calculator: {
 			angleUnit: "Winkeleinheit",
@@ -4817,6 +4867,21 @@ export const de: Translations = {
 		] as string[][],
 	},
 
+	// ---- Countdown -----------------------------------------------------
+	countdown: {
+		now: "Jetzt",
+		ago: (text: string) => `vor ${text}`,
+		year: (n: number) => (n === 1 ? "Jahr" : "Jahre"),
+		month: (n: number) => (n === 1 ? "Monat" : "Monate"),
+		day: (n: number) => (n === 1 ? "Tag" : "Tage"),
+		hour: (n: number) => (n === 1 ? "Stunde" : "Stunden"),
+		minute: (n: number) => (n === 1 ? "Minute" : "Minuten"),
+		second: (n: number) => (n === 1 ? "Sekunde" : "Sekunden"),
+		short: { year: "J", month: "Mon", day: "T", hour: "Std", minute: "Min", second: "Sek" },
+		noTarget: "Noch kein Datum",
+		noTargetHint: "Datum und Uhrzeit in den Einstellungen dieser Karte wählen.",
+	},
+
 	// ---- Kartenvorlagen (Menü Karte hinzufügen) --------------------------------
 	templates: {
 		music: "Musik",
@@ -4839,6 +4904,7 @@ export const de: Translations = {
 		links: "Links / Zentrale",
 		templater: "Neue Notiz aus Vorlage",
 		clock: "Uhr & Begrüßung",
+		countdown: "Countdown",
 		tasks: "Aufgaben",
 		calendar: "Minikalender",
 		schedule: "Kalender",
@@ -4894,6 +4960,7 @@ export const de: Translations = {
 		links: "Eine Zentrale für Links, Notizen, Befehle und Ordner",
 		templater: "Schaltflächen, die aus einer Templater-Vorlage eine Notiz in einem Ordner deiner Wahl erstellen",
 		clock: "Uhrzeit, Datum und Begrüßung",
+		countdown: "Ein laufender Countdown bis zu einem Datum und einer Uhrzeit deiner Wahl",
 		tasks: "Kontrollkästchen aus deinem Vault, als Liste oder Board",
 		calendar: "Ein Monat im Überblick, mit deinen Notizen darauf",
 		schedule: "Monat, Woche, Tag und Liste, mit deinen Terminen darin",
@@ -5600,6 +5667,7 @@ export const de: Translations = {
 			showList: "Als Liste zeigen",
 			showBoard: "Als Board zeigen",
 			matrixFoot: "Pfeile bewegen · Umschalt+Pfeile verschieben die Aufgabe in einen Quadranten · Leertaste hakt ab · Enter öffnet · m Liste",
+			matrixFootDeadline: "Pfeile bewegen · Leertaste hakt ab · Enter öffnet · m Liste",
 			matrixMore: (n: number) => `+ ${n} weitere`,
 			showMatrix: "Als Matrix zeigen",
 			calNothing: "Nichts geplant. Enter öffnet die tägliche Notiz.",

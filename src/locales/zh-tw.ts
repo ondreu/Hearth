@@ -1764,6 +1764,7 @@ export const zhTW: Translations = {
 			links: "連結／啟動台",
 			templater: "從範本新增筆記",
 			clock: "時鐘與問候",
+			countdown: "倒數計時",
 			tasks: "任務",
 			calendar: "迷你行事曆",
 			schedule: "行事曆",
@@ -2603,9 +2604,27 @@ export const zhTW: Translations = {
 			matrixQuadrantsDesc: "每個象限的名稱，以及會把任務放入其中的優先順序。也可以在卡片上按兩下名稱來修改。",
 			matrixName: "名稱",
 			matrixHeading: "艾森豪矩陣",
-			matrixDesc:
-				"任務依優先順序落入對應象限。為每個象限選擇所含的優先順序；把任務拖曳到某個象限" +
-				"（或在右鍵選單中選擇「移動到…」）會為它設定該象限的第一個（最高）優先順序。",
+			matrixDesc: "四個象限如何取得任務，以及兩條軸和各象限的名稱。",
+			matrixUrgencyFrom: "緊急度來源",
+			matrixUrgencyFromDesc:
+				"優先順序——每個象限包含一組優先順序（經典矩陣）。截止日期——任務的截止" +
+				"日期接近時即為緊急，象限再與重要性交叉。",
+			matrixUrgencyFromPriority: "優先順序",
+			matrixUrgencyFromDeadline: "截止日期",
+			matrixUrgentWithin: "緊急範圍（天）",
+			matrixUrgentWithinDesc:
+				"當任務的截止日期——到期日，若沒有到期日則用排定日期——是今天、已經過去或" +
+				"距今不超過這麼多天時，任務即為緊急。兩個日期都沒有的任務不算緊急。",
+			matrixDeadlineNote:
+				"緊急度來自截止日期時，矩陣為唯讀：任務的位置由日期和優先順序決定，拖放" +
+				"就得憑空造一個日期。點選任務即可修改。",
+			matrixImportance: "重要性",
+			matrixImportanceDesc:
+				"哪些優先順序算作重要。不屬於任何一組的優先順序，其任務會留在未分類欄。",
+			matrixImportant: "重要",
+			matrixNotImportant: "不重要",
+			matrixQuadrantsDescDeadline:
+				"各象限的名稱和顏色。哪些任務進入其中，由上面的優先順序分組和截止日期決定。",
 			matrixQuadrant: {
 				do: "立即做——緊急且重要",
 				schedule: "排程——重要但不緊急",
@@ -2848,6 +2867,31 @@ export const zhTW: Translations = {
 			customFormat: "自訂日期格式",
 			customFormatDesc: "moment.js 格式，例如 ddd D MMM 或 YYYY/MM/DD。",
 			customFormatPlaceholder: "ddd D MMM",
+		},
+		countdown: {
+			label: "標籤",
+			labelDesc: "在倒數計時上方置中顯示。留空則不顯示——卡片本身的標題另在其上。",
+			labelPlaceholder: "勞拉的生日",
+			target: "目標日期和時間",
+			targetDesc: "倒數到這個時刻，依您裝置的本地時間計算。",
+			clearTarget: "清除",
+			clearTargetDesc: "移除日期，顯示卡片的空白狀態。",
+			style: "樣式",
+			styleDesc: "卡片圍繞什麼來畫：數字、一排單位方塊、目標的行事曆頁，或單獨一行。",
+			styleBig: "大數字",
+			styleBlocks: "方塊",
+			styleCalendar: "行事曆頁",
+			styleMinimal: "一行",
+			format: "顯示",
+			formatDesc: "寫出多少剩餘時間。秒需要動效，因此「降低」和「最小」效能等級會去掉秒。",
+			formatAuto: "最大的單位（9 個月、14 天、10 小時）",
+			formatMonthsDays: "月和天",
+			formatDaysHours: "天和小時",
+			formatDaysHoursMinutes: "天、小時和分鐘",
+			formatFull: "天、小時、分鐘和秒",
+			showTarget: "顯示目標日期",
+			clickSwitch: "點擊切換格式",
+			clickSwitchDesc: "點擊卡片會在五種格式之間切換。卡片本身的設定保持不變；重新建構看板後恢復原設定。",
 		},
 		calculator: {
 			angleUnit: "角度單位",
@@ -4443,6 +4487,21 @@ export const zhTW: Translations = {
 		] as string[][],
 	},
 
+	// ---- Countdown -----------------------------------------------------
+	countdown: {
+		now: "現在",
+		ago: (text: string) => `${text}前`,
+		year: (_n: number) => "年",
+		month: (_n: number) => "個月",
+		day: (_n: number) => "天",
+		hour: (_n: number) => "小時",
+		minute: (_n: number) => "分鐘",
+		second: (_n: number) => "秒",
+		short: { year: "年", month: "月", day: "天", hour: "時", minute: "分", second: "秒" },
+		noTarget: "還沒有日期",
+		noTargetHint: "在這張卡片的設定中選擇日期和時間。",
+	},
+
 	// ---- Card templates (Add card menu) --------------------------------
 	templates: {
 		"slideshow-notes": "筆記投影片",
@@ -4468,6 +4527,7 @@ export const zhTW: Translations = {
 		links: "連結／啟動台",
 		templater: "從範本新增筆記",
 		clock: "時鐘與問候",
+		countdown: "倒數計時",
 		tasks: "任務",
 		calendar: "迷你行事曆",
 		schedule: "行事曆",
@@ -4523,6 +4583,7 @@ export const zhTW: Translations = {
 		links: "連結、筆記、命令與資料夾的啟動台",
 		templater: "從 Templater 範本在您指定的資料夾中建立筆記的按鈕",
 		clock: "時間、日期與一句問候",
+		countdown: "到你選擇的一個日期和時間的即時倒數",
 		tasks: "來自 Obsidian 儲存庫的核取方塊，以清單或看板呈現",
 		calendar: "一個月一目瞭然，並顯示您的筆記",
 		schedule: "月、週、日和清單檢視，並顯示您的活動",
@@ -5144,6 +5205,7 @@ export const zhTW: Translations = {
 			showList: "以清單顯示",
 			showBoard: "以看板顯示",
 			matrixFoot: "方向鍵移動 · Shift+方向鍵把任務移到象限 · 空白鍵勾選 · Enter 開啟 · m 清單",
+			matrixFootDeadline: "方向鍵移動 · 空白鍵勾選 · Enter 開啟 · m 清單",
 			matrixMore: (n: number) => `+ 還有 ${n} 項`,
 			showMatrix: "以矩陣顯示",
 			calNothing: "暫無安排。按 Enter 開啟日記。",

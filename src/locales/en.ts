@@ -1944,6 +1944,7 @@ export const en = {
 			links: "Links / launchpad",
 			templater: "New note from template",
 			clock: "Clock & greeting",
+			countdown: "Countdown",
 			tasks: "Tasks",
 			calendar: "Mini calendar",
 			schedule: "Calendar",
@@ -2891,9 +2892,33 @@ export const en = {
 			matrixName: "Name",
 			matrixHeading: "Eisenhower matrix",
 			matrixDesc:
-				"Tasks sit in the quadrant of their priority. Choose which priorities " +
-				"each quadrant holds; dragging a task into a quadrant (or “Move to…” in " +
-				"its right-click menu) gives it that quadrant's first — highest — priority.",
+				"How the four quadrants get their tasks, and what the axes and the " +
+				"quadrants are called.",
+			matrixUrgencyFrom: "Urgency comes from",
+			matrixUrgencyFromDesc:
+				"Priority — each quadrant holds a group of priorities (the classic " +
+				"matrix). Deadline — a task is urgent when its deadline is near, and " +
+				"the quadrants cross that with importance.",
+			matrixUrgencyFromPriority: "Priority",
+			matrixUrgencyFromDeadline: "The deadline",
+			matrixUrgentWithin: "Urgent within (days)",
+			matrixUrgentWithinDesc:
+				"A task is urgent when its deadline — the due date, or the scheduled " +
+				"date when there is no due date — is today, already past, or at most " +
+				"this many days away. Tasks with neither date are not urgent.",
+			matrixDeadlineNote:
+				"With urgency from deadlines the matrix is read-only: a task's place " +
+				"follows from its date and priority, so a drop would have to invent one. " +
+				"Click a task to change them.",
+			matrixImportance: "Importance",
+			matrixImportanceDesc:
+				"Which priorities count as important. A priority in neither group " +
+				"leaves its tasks in the unsorted strip.",
+			matrixImportant: "Important",
+			matrixNotImportant: "Not important",
+			matrixQuadrantsDescDeadline:
+				"Each quadrant's name and colour. Which tasks land in it follows from " +
+				"the priority groups above and the deadline.",
 			matrixQuadrant: {
 				do: "Do — urgent & important",
 				schedule: "Schedule — important, not urgent",
@@ -3156,6 +3181,31 @@ export const en = {
 			customFormat: "Custom date format",
 			customFormatDesc: "A moment.js format, e.g. ddd D MMM or YYYY/MM/DD.",
 			customFormatPlaceholder: "ddd D MMM",
+		},
+		countdown: {
+			label: "Label",
+			labelDesc: "Shown above the countdown, centred. Leave empty for none — the card's own header title is separate.",
+			labelPlaceholder: "Laura's birthday",
+			target: "Target date and time",
+			targetDesc: "Counts down to this moment, in your device's local time.",
+			clearTarget: "Clear",
+			clearTargetDesc: "Remove the date and show the card's empty state.",
+			style: "Style",
+			styleDesc: "What the card is built around: the number, a row of unit blocks, the target's calendar page, or a single line.",
+			styleBig: "Big number",
+			styleBlocks: "Blocks",
+			styleCalendar: "Calendar page",
+			styleMinimal: "One line",
+			format: "Shows",
+			formatDesc: "How much of the remaining time is spelled out. Seconds need motion, so the Reduced and Minimal performance tiers drop them.",
+			formatAuto: "The biggest unit (9 months, 14 days, 10 hours)",
+			formatMonthsDays: "Months and days",
+			formatDaysHours: "Days and hours",
+			formatDaysHoursMinutes: "Days, hours and minutes",
+			formatFull: "Days, hours, minutes and seconds",
+			showTarget: "Show the target date",
+			clickSwitch: "Click to switch the format",
+			clickSwitchDesc: "Clicking the card steps through the five formats. The card's setting is left as it is, and the choice resets when the board is rebuilt.",
 		},
 		calculator: {
 			angleUnit: "Angle unit",
@@ -4822,6 +4872,22 @@ export const en = {
 		] as string[][],
 	},
 
+	// ---- Countdown -----------------------------------------------------
+	countdown: {
+		now: "Now",
+		ago: (text: string) => `${text} ago`,
+		year: (n: number): string => (n === 1 ? "year" : "years"),
+		month: (n: number): string => (n === 1 ? "month" : "months"),
+		day: (n: number): string => (n === 1 ? "day" : "days"),
+		hour: (n: number): string => (n === 1 ? "hour" : "hours"),
+		minute: (n: number): string => (n === 1 ? "minute" : "minutes"),
+		second: (n: number): string => (n === 1 ? "second" : "seconds"),
+		/** Short forms for the Blocks style. */
+		short: { year: "y", month: "mo", day: "d", hour: "h", minute: "min", second: "s" },
+		noTarget: "No date yet",
+		noTargetHint: "Pick the date and time in this card's settings.",
+	},
+
 	// ---- Card templates (Add card menu) --------------------------------
 	templates: {
 		music: "Music",
@@ -4844,6 +4910,7 @@ export const en = {
 		links: "Links / launchpad",
 		templater: "New note from template",
 		clock: "Clock & greeting",
+		countdown: "Countdown",
 		tasks: "Tasks",
 		calendar: "Mini calendar",
 		schedule: "Calendar",
@@ -4899,6 +4966,7 @@ export const en = {
 		links: "A launchpad for links, notes, commands and folders",
 		templater: "Buttons that make a note from a Templater template, in a folder you pick",
 		clock: "The time, the date and a greeting",
+		countdown: "A live countdown to a date and time you pick",
 		tasks: "Checkboxes from your vault, as a list or a board",
 		calendar: "A month at a glance, with your notes on it",
 		schedule: "Month, week, day and list, with your events on them",
@@ -5607,6 +5675,7 @@ export const en = {
 			showList: "Show as a list",
 			showBoard: "Show as a board",
 			matrixFoot: "arrows move · shift+arrows move the task to a quadrant · space ticks · enter opens · m list",
+			matrixFootDeadline: "arrows move · space ticks · enter opens · m list",
 			matrixMore: (n: number) => `+ ${n} more`,
 			showMatrix: "Show as a matrix",
 			calNothing: "Nothing planned. Enter opens the daily note.",

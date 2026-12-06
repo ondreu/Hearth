@@ -1,9 +1,9 @@
-# 8. Cards for planning: tasks, calendars and clocks
+# 8. Cards for planning: tasks, calendars, clocks and countdowns
 
 This chapter documents the Hearth cards in the **Planning** category of the Add
-card picker: **Tasks**, **Calendar**, **Mini calendar**, and **Clock &
-greeting**. These are the largest and most configurable cards Hearth has, and
-the Tasks card in particular repays reading in full.
+card picker: **Tasks**, **Calendar**, **Mini calendar**, **Clock & greeting**
+and **Countdown**. These are the largest and most configurable cards Hearth
+has, and the Tasks card in particular repays reading in full.
 
 Cards are added with **Arrange → Add card** in Hearth's Home view and configured
 from each card's own gear button while arranging; see
@@ -219,6 +219,30 @@ The defaults, for checkbox and Kanban tasks, are Highest → Do, High →
 Schedule, Medium → Delegate, and Low and Lowest → Eliminate. For TaskNotes,
 TaskNotes' own priorities are dealt out the same way, most important first;
 with only three of them, Eliminate takes the tasks without a priority.
+
+#### Urgency from deadlines
+
+*Urgency comes from* switches the cross from priorities to deadlines. In that
+mode a task's urgency is read from its **due date** (or its **scheduled** date
+when it has no due date): it is urgent when that date is today, already past,
+or at most *Urgent within (days)* away — three days by default. A task with
+neither date is never urgent.
+
+Importance still comes from the task's priority, but priorities are split into
+two groups instead of four quadrants: *Important* and *Not important*, each with
+its own row of chips. The defaults follow the priorities already assigned to the
+cross's top and bottom rows, so a card set up in priority mode keeps that
+arrangement. A priority in neither group — or a task without one, when *No
+priority* is in no group — waits in the Unsorted strip.
+
+Dragging is off in this mode: a quadrant is a fact about the task's date and
+priority, and a drop cannot express a date without inventing one. Click a task
+to change its deadline or priority. Quadrant names, colours, axis names and the
+layout of the cross work as before.
+
+New Tasks cards start in this mode. Cards created before it keep the
+priority-driven matrix until their own *Urgency comes from* is changed, so an
+existing board does not rearrange itself.
 
 The matrix needs a priority to read: for the checkbox and Kanban sources,
 *Dates & priorities* has to be on.
@@ -676,3 +700,42 @@ Every face has a Classic and an Expressive look, following the card's *Design*
 On the **Reduced** and **Minimal** performance tiers, clock cards drop seconds,
 the sweeping second hand and the flip tiles' turn; see
 [chapter 12](12-performance.md).
+
+---
+
+## The Countdown card
+
+**What it shows:** a live countdown to a date and time you pick — "14 days",
+"9 months, 12 days", or down to the second for the last day.
+
+**Requires:** nothing.
+
+### Options
+
+| Setting | Meaning |
+| --- | --- |
+| *Label* | The title shown above the countdown, centred. Leave it empty for none — the card's own header title is separate |
+| *Target date and time* | The moment counted down to, in your device's local time. *Clear* removes it and the card asks for a date again |
+| *Style* | **Big number** (the first unit huge), **Blocks** (one cell per unit), **Calendar page** (the target's month and day) or **One line** |
+| *Shows* | How much is spelled out: the biggest unit (9 months, 14 days, 10 hours); months and days; days and hours; days, hours and minutes; or all of them with seconds |
+| *Show the target date* | The date under the countdown. Off leaves only the countdown |
+| *Click to switch the format* | A click steps through the five formats without changing the setting, until the board is rebuilt |
+
+A single unit is the biggest one that still says something: months from two
+months up, days under that, then hours, minutes and seconds. Leading zero units
+are dropped — six hours left reads "6 hours", not "0 days, 6 hours" — and a
+span under the format's smallest unit steps one rung finer, so half an hour
+reads "30 minutes" rather than "0 hours". Months are calendar months, not
+thirty-day blocks. Once the target passes, every style counts up in words:
+"3 days ago"; on the moment itself the card reads "Now".
+
+Seconds are motion: from the **Reduced** performance tier down the card drops
+them (a "days, hours, minutes, seconds" format reads days, hours and minutes),
+and on **Minimal** it stops ticking altogether, like the web and RSS cards — the
+countdown is then correct whenever the board is drawn. The Blocks style pads
+hours, minutes and seconds to two digits, so its cells keep their width as the
+countdown runs.
+
+Every style has a Classic and an Expressive look, following the card's *Design*
+(see [chapter 11](11-appearance.md#card-design-classic-or-expressive)), and its
+own text form in terminal mode.

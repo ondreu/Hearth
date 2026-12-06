@@ -1747,6 +1747,7 @@ export const zh: Translations = {
 			links: "链接 / 启动台",
 			templater: "从模板新建笔记",
 			clock: "时钟与问候",
+			countdown: "倒计时",
 			tasks: "任务",
 			calendar: "迷你日历",
 			schedule: "日历",
@@ -2585,9 +2586,27 @@ export const zh: Translations = {
 			matrixQuadrantsDesc: "每个象限的名称，以及会把任务放入其中的优先级。也可以在卡片上双击名称来修改。",
 			matrixName: "名称",
 			matrixHeading: "艾森豪威尔矩阵",
-			matrixDesc:
-				"任务按优先级落入对应象限。为每个象限选择所含的优先级；把任务拖入某个象限" +
-				"（或在右键菜单中选择“移动到…”）会为它设置该象限的第一个（最高）优先级。",
+			matrixDesc: "四个象限如何获得任务，以及两条轴和各象限的名称。",
+			matrixUrgencyFrom: "紧急度来源",
+			matrixUrgencyFromDesc:
+				"优先级——每个象限包含一组优先级（经典矩阵）。截止日期——任务的截止日期" +
+				"临近时即为紧急，象限再与重要性交叉。",
+			matrixUrgencyFromPriority: "优先级",
+			matrixUrgencyFromDeadline: "截止日期",
+			matrixUrgentWithin: "紧急范围（天）",
+			matrixUrgentWithinDesc:
+				"当任务的截止日期——到期日，若没有到期日则用计划日期——是今天、已经过去或" +
+				"距今不超过这么多天时，任务即为紧急。两个日期都没有的任务不算紧急。",
+			matrixDeadlineNote:
+				"紧急度来自截止日期时，矩阵为只读：任务的位置由日期和优先级决定，拖放就得" +
+				"凭空造一个日期。点击任务即可修改。",
+			matrixImportance: "重要性",
+			matrixImportanceDesc:
+				"哪些优先级算作重要。不属于任何一组的优先级，其任务会留在未分类栏。",
+			matrixImportant: "重要",
+			matrixNotImportant: "不重要",
+			matrixQuadrantsDescDeadline:
+				"各象限的名称和颜色。哪些任务进入其中，由上面的优先级分组和截止日期决定。",
 			matrixQuadrant: {
 				do: "立即做——紧急且重要",
 				schedule: "计划——重要但不紧急",
@@ -2830,6 +2849,31 @@ export const zh: Translations = {
 			customFormat: "自定义日期格式",
 			customFormatDesc: "moment.js 格式，例如 ddd D MMM 或 YYYY/MM/DD。",
 			customFormatPlaceholder: "ddd D MMM",
+		},
+		countdown: {
+			label: "标签",
+			labelDesc: "在倒计时上方居中显示。留空则不显示——卡片自身的标题另在其上。",
+			labelPlaceholder: "劳拉的生日",
+			target: "目标日期和时间",
+			targetDesc: "倒数到这个时刻，按您设备的本地时间计算。",
+			clearTarget: "清除",
+			clearTargetDesc: "移除日期，显示卡片的空白状态。",
+			style: "样式",
+			styleDesc: "卡片围绕什么来画：数字、一排单位块、目标的日历页，或单独一行。",
+			styleBig: "大数字",
+			styleBlocks: "方块",
+			styleCalendar: "日历页",
+			styleMinimal: "一行",
+			format: "显示",
+			formatDesc: "写出多少剩余时间。秒需要动效，因此“降低”和“最小”性能档会去掉秒。",
+			formatAuto: "最大的单位（9 个月、14 天、10 小时）",
+			formatMonthsDays: "月和天",
+			formatDaysHours: "天和小时",
+			formatDaysHoursMinutes: "天、小时和分钟",
+			formatFull: "天、小时、分钟和秒",
+			showTarget: "显示目标日期",
+			clickSwitch: "点击切换格式",
+			clickSwitchDesc: "点击卡片会在五种格式之间切换。卡片自身的设置保持不变；重新构建看板后恢复原设置。",
 		},
 		calculator: {
 			angleUnit: "角度单位",
@@ -4433,6 +4477,21 @@ export const zh: Translations = {
 		] as string[][],
 	},
 
+	// ---- Countdown -----------------------------------------------------
+	countdown: {
+		now: "现在",
+		ago: (text: string) => `${text}前`,
+		year: (_n: number) => "年",
+		month: (_n: number) => "个月",
+		day: (_n: number) => "天",
+		hour: (_n: number) => "小时",
+		minute: (_n: number) => "分钟",
+		second: (_n: number) => "秒",
+		short: { year: "年", month: "月", day: "天", hour: "时", minute: "分", second: "秒" },
+		noTarget: "还没有日期",
+		noTargetHint: "在这张卡片的设置中选择日期和时间。",
+	},
+
 	// ---- Card templates (Add card menu) --------------------------------
 	templates: {
 		music: "音乐",
@@ -4455,6 +4514,7 @@ export const zh: Translations = {
 		links: "链接 / 启动台",
 		templater: "从模板新建笔记",
 		clock: "时钟与问候",
+		countdown: "倒计时",
 		tasks: "任务",
 		calendar: "迷你日历",
 		schedule: "日历",
@@ -4510,6 +4570,7 @@ export const zh: Translations = {
 		links: "链接、笔记、命令与文件夹的启动台",
 		templater: "从 Templater 模板在您指定的文件夹中创建笔记的按钮",
 		clock: "时间、日期与一句问候",
+		countdown: "到你选择的一个日期和时间的实时倒计时",
 		tasks: "来自仓库的复选框，以列表或看板呈现",
 		calendar: "一个月一目了然，并显示您的笔记",
 		schedule: "月、周、日和列表视图，并显示您的事件",
@@ -5134,6 +5195,7 @@ export const zh: Translations = {
 			showList: "以列表显示",
 			showBoard: "以看板显示",
 			matrixFoot: "方向键移动 · Shift+方向键把任务移到象限 · 空格勾选 · Enter 打开 · m 列表",
+			matrixFootDeadline: "方向键移动 · 空格勾选 · Enter 打开 · m 列表",
 			matrixMore: (n: number) => `+ 还有 ${n} 项`,
 			showMatrix: "以矩阵显示",
 			calNothing: "暂无安排。按 Enter 打开日记。",

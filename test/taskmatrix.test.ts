@@ -3,17 +3,26 @@ import {
 	cssColorToHex,
 	probeColorToHex,
 	defaultMatrixPriorities,
+	defaultMatrixImportance,
+	groupByDeadlineQuadrant,
 	groupByQuadrant,
 	linePriorityValues,
 	matrixArrangement,
 	matrixAxisLabels,
+	matrixDeadlineUrgent,
+	matrixImportanceOf,
+	matrixQuadrantForDeadline,
+	matrixUrgentDays,
+	MATRIX_DEFAULT_URGENT_DAYS,
 	MATRIX_NO_PRIORITY,
 	matrixMoveNeeded,
 	matrixPriorityKey,
 	matrixQuadrantFor,
 	matrixWriteValue,
+	resolveMatrixImportance,
 	resolveTaskMatrix,
 	sanitizeTaskMatrix,
+	toggleMatrixImportance,
 	toggleMatrixPriority,
 	withQuadrantColor,
 	withQuadrantLabel,
@@ -185,6 +194,124 @@ describe("sanitizeTaskMatrix", () => {
 		expect(sanitizeTaskMatrix({ quadrants: { do: { color: "var(--my-brand)" } } })).toEqual({
 			quadrants: { do: { color: "var(--my-brand)" } },
 		});
+	});
+});
+
+describe("deadline-driven urgency", () => {
+	const matrix = resolveTaskMatrix(undefined, linePriorityValues(), LABELS, "checkbox");
+	const importance = resolveMatrixImportance(undefined, matrix, "checkbox");
+
+	it("defaults importance to the priority rows the matrix already has", () => {
+		expect(defaultMatrixImportance(matrix, "checkbox")).toEqual({
+			important: ["highest", "high"],
+			notImportant: ["medium", "low", "lowest"],
+		});
+		expect(importance).toEqual(defaultMatrixImportance(matrix, "checkbox"));
+	});
+
+	it("keeps a configured group and falls back for the other", () => {
+		expect(
+			resolveMatrixImportance({ importance: { important: ["medium"] } }, matrix, "checkbox"),
+		).toEqual({ important: ["medium"], notImportant: ["low", "lowest"] });
+	});
+
+	it("gives a priority claimed by both groups to the first only", () => {
+		expect(
+			resolveMatrixImportance(
+				{ importance: { important: ["high"], notImportant: ["high", "low"] } },
+				matrix,
+				"checkbox",
+			),
+		).toEqual({ important: ["high"], notImportant: ["low"] });
+	});
+
+	it("toggles a priority between the two groups", () => {
+		const next = toggleMatrixImportance(importance, "notImportant", "high", linePriorityValues(), "checkbox");
+		expect(next.important).toEqual(["highest"]);
+		expect(next.notImportant).toEqual(["high", "medium", "low", "lowest"]);
+		expect(matrixImportanceOf("high", next, "checkbox")).toBe("notImportant");
+		expect(matrixImportanceOf("banana", next, "checkbox")).toBeNull();
+	});
+
+	it("counts overdue, today and the last day of the window as urgent", () => {
+		expect(matrixDeadlineUrgent("2026-12-03", "2026-12-04", 3)).toBe(true);
+		expect(matrixDeadlineUrgent("2026-12-04", "2026-12-04", 3)).toBe(true);
+		expect(matrixDeadlineUrgent("2026-12-07", "2026-12-04", 3)).toBe(true);
+		expect(matrixDeadlineUrgent("2026-12-08", "2026-12-04", 3)).toBe(false);
+	});
+
+	it("treats a missing or unreadable deadline as not urgent", () => {
+		expect(matrixDeadlineUrgent(null, "2026-12-04", 3)).toBe(false);
+		expect(matrixDeadlineUrgent(undefined, "2026-12-04", 3)).toBe(false);
+		expect(matrixDeadlineUrgent("someday", "2026-12-04", 3)).toBe(false);
+		expect(matrixDeadlineUrgent("2026-12-04T10:00", "2026-12-04", 0)).toBe(true);
+	});
+
+	it("clamps the stored window and falls back to the default", () => {
+		expect(matrixUrgentDays(undefined)).toBe(MATRIX_DEFAULT_URGENT_DAYS);
+		expect(matrixUrgentDays({ urgentWithinDays: 7 })).toBe(7);
+		expect(matrixUrgentDays({ urgentWithinDays: -5 })).toBe(0);
+		expect(matrixUrgentDays({ urgentWithinDays: 900 })).toBe(365);
+		expect(matrixUrgentDays({ urgentWithinDays: 2.6 })).toBe(3);
+	});
+
+	it("crosses importance with urgency into the four quadrants", () => {
+		const today = "2026-12-04";
+		expect(matrixQuadrantForDeadline("highest", "2026-12-05", importance, "checkbox", today, 3)).toBe("do");
+		expect(matrixQuadrantForDeadline("highest", "2027-02-01", importance, "checkbox", today, 3)).toBe("schedule");
+		expect(matrixQuadrantForDeadline("medium", "2026-12-05", importance, "checkbox", today, 3)).toBe("delegate");
+		expect(matrixQuadrantForDeadline("medium", "2027-02-01", importance, "checkbox", today, 3)).toBe("eliminate");
+		expect(matrixQuadrantForDeadline("medium", null, importance, "checkbox", today, 3)).toBe("eliminate");
+		expect(matrixQuadrantForDeadline("banana", "2026-12-05", importance, "checkbox", today, 3)).toBeNull();
+		expect(matrixQuadrantForDeadline(undefined, "2026-12-05", importance, "checkbox", today, 3)).toBeNull();
+	});
+
+	it("sends an unprioritized task to the group that claims no priority", () => {
+		const mapped = resolveMatrixImportance(
+			{ importance: { important: ["highest"], notImportant: ["none"] } },
+			matrix,
+			"checkbox",
+		);
+		expect(matrixQuadrantForDeadline(undefined, null, mapped, "checkbox", "2026-12-04", 3)).toBe("eliminate");
+		expect(matrixQuadrantForDeadline(undefined, "2026-12-04", mapped, "checkbox", "2026-12-04", 3)).toBe("delegate");
+	});
+
+	it("groups tasks in order, unclaimed priorities in the unsorted strip", () => {
+		const items = [
+			{ p: "highest", d: "2026-12-04" },
+			{ p: "highest", d: "2027-01-01" },
+			{ p: "medium", d: "2027-01-01" },
+			{ p: "banana", d: "2026-12-04" },
+		];
+		const { quadrants, unsorted } = groupByDeadlineQuadrant(
+			items,
+			(i) => i.p,
+			(i) => i.d,
+			importance,
+			"checkbox",
+			"2026-12-04",
+			3,
+		);
+		expect(quadrants.do).toEqual([items[0]]);
+		expect(quadrants.schedule).toEqual([items[1]]);
+		expect(quadrants.eliminate).toEqual([items[2]]);
+		expect(unsorted).toEqual([items[3]]);
+	});
+
+	it("keeps the deadline settings through sanitizing, within bounds", () => {
+		expect(
+			sanitizeTaskMatrix({
+				urgencyFrom: "deadline",
+				urgentWithinDays: 7.6,
+				importance: { important: ["high", "  "], notImportant: ["low", 3] },
+			}),
+		).toEqual({
+			urgencyFrom: "deadline",
+			urgentWithinDays: 8,
+			importance: { important: ["high"], notImportant: ["low"] },
+		});
+		expect(sanitizeTaskMatrix({ urgencyFrom: "someday", urgentWithinDays: -2 })).toEqual({ urgentWithinDays: 0 });
+		expect(sanitizeTaskMatrix({ importance: {} })).toBeUndefined();
 	});
 });
 
