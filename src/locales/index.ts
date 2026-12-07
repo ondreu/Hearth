@@ -2,6 +2,7 @@ import { de } from "./de";
 import { en } from "./en";
 import { ko } from "./ko";
 import { fr } from "./fr";
+import { ru } from "./ru";
 import { zh } from "./zh";
 import { zhTW } from "./zh-tw";
 
@@ -25,6 +26,7 @@ export const LOCALES: Record<string, Translations> = {
 	ko,
 	de,
 	fr,
+	ru,
 	zh,
 	"zh-tw": zhTW,
 };
