@@ -1764,6 +1764,7 @@ export const zhTW: Translations = {
 			favorites: "我的最愛",
 			text: "文字／便箋",
 			recent: "最近檔案",
+			"recent-modified": "最近修改",
 			folder: "資料夾內容",
 			links: "連結／啟動台",
 			templater: "從範本新增筆記",
@@ -2023,6 +2024,28 @@ export const zhTW: Translations = {
 			count: "檔案數量",
 			countDesc: (max: number) =>
 				`列出多少個最近開啟的檔案——最多 ${max} 個，這也是 Hearth 最近檔案記錄的上限。`,
+			types: "檔案類型",
+			typesDesc: "只列出所選類型的檔案。可任意組合；不選則顯示所有類型。",
+		},
+		recentModified: {
+			display: "顯示方式",
+			displayDesc: "緊湊的清單列，或圖示位於名稱上方的圖磚網格。",
+			displayList: "清單",
+			displayTiles: "圖磚",
+			titleAdvanced: "進階",
+			titleAdvancedDesc:
+				"用 Frontmatter 屬性代替檔名來命名筆記——例如 aliases，或你的 Obsidian 儲存庫專門用作標題的 title。" +
+				"沒有該屬性的筆記仍顯示檔名；關閉時顯示檔名。",
+			titleProperty: "從屬性取得標題",
+			titlePropertyDesc:
+				"用該屬性的第一個非空值作為筆記名稱。屬性名稱不區分大小寫；沒有該屬性的筆記依檔名顯示。",
+			titlePropertyPlaceholder: "aliases",
+			fit: "符合卡片高度",
+			fitDesc:
+				"依卡片高度能容納的數量列出檔案，而不是固定數量。調整卡片大小會改變顯示數量。",
+			count: "檔案數量",
+			countDesc: (max: number) =>
+				`列出最近修改的檔案數量 — 最多 ${max} 個。`,
 			types: "檔案類型",
 			typesDesc: "只列出所選類型的檔案。可任意組合；不選則顯示所有類型。",
 		},
@@ -3651,6 +3674,7 @@ export const zhTW: Translations = {
 			bookmarksEmpty: "還沒有書籤",
 			favoritesEmpty: "請在設定中新增我的最愛",
 			recentEmpty: "沒有最近檔案",
+			recentModifiedEmpty: "尚無檔案被修改",
 			folderEmpty: "此資料夾為空",
 			folderMissing: (path: string) =>
 				path ? `找不到資料夾「${path}」` : "請在卡片設定中選擇資料夾",
@@ -4527,6 +4551,7 @@ export const zhTW: Translations = {
 		bookmarks: "書籤",
 		favorites: "我的最愛",
 		recent: "最近檔案",
+		"recent-modified": "最近修改",
 		folder: "資料夾",
 		links: "連結／啟動台",
 		templater: "從範本新增筆記",
@@ -4583,6 +4608,7 @@ export const zhTW: Translations = {
 		bookmarks: "您的 Obsidian 書籤，一鍵可達",
 		favorites: "您在 Hearth 中加上星號的筆記",
 		recent: "您最近開啟的檔案",
+		"recent-modified": "您最近修改的檔案",
 		folder: "資料夾下一層的內容，並可繼續展開瀏覽",
 		links: "連結、筆記、命令與資料夾的啟動台",
 		templater: "從 Templater 範本在您指定的資料夾中建立筆記的按鈕",

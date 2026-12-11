@@ -41,6 +41,8 @@ History begins at 1.5.0. For releases before 1.5.0, see the
 
 - **Tasks metadata can be shown as custom-field chips.** *(#523)* Note (the file the task lives in, clickable to open it), Tags, Task ID, Depends on, On completion, Created, Cancelled and Recurrence join the existing field keys, read off the task line for checkbox and Obsidian Tasks cards; the Obsidian Tasks source stays display-only and is never rewritten. Every key can also say what it shows *when empty* — a Priority field set to `Normal` gives unmarked tasks a Normal chip, so the badge is configuration rather than hardcoded.
 
+- **A Recently modified card.** *(#531)* The Recent files card lists what you *opened*, so opening an old note to read or copy something pushes your current work out of it. The new card is the same card with the source swapped: every file in the vault, newest-modified first, with the same number/fit-to-height, file-type filter and list-or-tiles settings. Saving or creating a note re-sorts it right away (renaming one just updates the row's name), so the top of the list is where you left off. For one folder by modification time, the Folder card's *Date modified* order already does that — this card reads the whole vault.
+
 ### Fixed
 
 - **The tab title setting that #217 described now exists.** *(#530)* The merged commit shipped the tab and title icons but never the tab title, so the tab always read "Home". Appearance → Home gains a *Tab title* field: empty (or whitespace-only) keeps the localized default, a value replaces it on every open Hearth tab at once, and the setting travels through layout export/import. One title for all dashboards — the view type is shared, so a per-board title would need leaf state.
