@@ -923,6 +923,10 @@ export const zhTW: Translations = {
 				"標題旁繪製的標誌。可以是 Lucide 圖示 ID（用 🔍 按鈕瀏覽圖示集）、" +
 				"表情符號或一兩個字元、Obsidian 儲存庫中圖片的路徑（📷 按鈕），或網路圖片的網址。" +
 				"留空則使用 Hearth 水晶圖示。每個儀表板都可以在自己的設定中覆寫此項。",
+			tabTitle: "分頁標題",
+			tabTitleDesc:
+				"Hearth 分頁上顯示的文字。留空則使用預設值，該預設值取決於 Obsidian 的語言。" +
+				"所有儀表板共用同一個標題。",
 			tabIcon: "分頁圖示",
 			tabIconDesc:
 				"用於 Hearth 分頁標題列和側邊欄按鈕的 Lucide 圖示，取代 Hearth 水晶圖示。" +

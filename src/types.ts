@@ -2783,6 +2783,11 @@ export interface HomeSettings {
 	 * a value is. Each dashboard can override it — see
 	 * {@link DashboardHeaderConfig.titleIcon}. */
 	titleIcon: string;
+	/** Text on Hearth's tab header ("Home" by default) instead of the localized
+	 * view name. Empty (or whitespace-only) = the localized default. One title
+	 * for every dashboard — the view type is shared, so a per-board title would
+	 * need leaf state to tell boards apart. */
+	tabTitle: string;
 	/** A Lucide icon id used for Hearth's tab header and ribbon button instead of
 	 * the Hearth crystal. Empty = the crystal. */
 	tabIcon: string;
@@ -3193,6 +3198,8 @@ export const DEFAULT_SETTINGS: HomeSettings = {
 	showTitle: true,
 	// Empty => the Hearth crystal icon is shown as the brand mark.
 	titleIcon: "",
+	// Empty => the localized view name ("Home") is the tab title.
+	tabTitle: "",
 	// Empty => the Hearth crystal is the tab and ribbon icon.
 	tabIcon: "",
 	themeColorTarget: "none",

@@ -999,6 +999,10 @@ export const en = {
 				"characters, the vault path of an image (📷 button), or the URL of an " +
 				"image on the web. Leave it empty for the Hearth crystal. Each " +
 				"dashboard can override it in its own settings.",
+			tabTitle: "Tab title",
+			tabTitleDesc:
+				"The text on Hearth's tab. Leave empty for the default, " +
+				"which depends on Obsidian's language. One title for every dashboard.",
 			tabIcon: "Tab icon",
 			tabIconDesc:
 				"A Lucide icon for Hearth's tab header and ribbon button, in place of " +

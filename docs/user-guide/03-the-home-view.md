@@ -183,7 +183,7 @@ This table is a map of the rest of the guide.
 
 | Part of the view | Configured from |
 | --- | --- |
-| Title, title icon, tab icon, content width | Settings → Hearth → Appearance, with per-board overrides in Dashboard settings → Header |
+| Title, title icon, tab title and icon, content width | Settings → Hearth → Appearance, with per-board overrides in Dashboard settings → Header |
 | Search field, filter chips, action button | Settings → Hearth → Search, with per-board overrides in Dashboard settings → Header |
 | Background and banner | Settings → Hearth → Appearance → Background, with per-board overrides in Dashboard settings → Background |
 | Grid, spacing, card surface, chrome visibility | Settings → Hearth → Dashboard, with per-board overrides in Dashboard settings → Layout and → Style |

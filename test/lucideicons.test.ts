@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bareIconName, pickIconId } from "../src/lucide";
-import { HEARTH_ICON_ID, HEARTH_ICON_THEMED_ID, tabIconIdFor } from "../src/icon";
+import { HEARTH_ICON_ID, HEARTH_ICON_THEMED_ID, tabIconIdFor, tabTitleFor } from "../src/icon";
 
 /**
  * Lucide icons reach Hearth from three directions — a picker, a hand-typed id
@@ -66,5 +66,25 @@ describe("tabIconIdFor", () => {
 		// through — which is exactly the behaviour a user with a valid id sees.
 		expect(tabIconIdFor("none", "flame")).toBe("flame");
 		expect(tabIconIdFor("icon", " layout-dashboard ")).toBe("layout-dashboard");
+	});
+});
+
+describe("tabTitleFor", () => {
+	it("falls back to the localized default when unset or whitespace-only", () => {
+		expect(tabTitleFor("", "Home")).toBe("Home");
+		expect(tabTitleFor("   ", "Home")).toBe("Home");
+		expect(tabTitleFor(undefined, "Home")).toBe("Home");
+	});
+
+	it("uses the custom title, trimmed, when one is set", () => {
+		expect(tabTitleFor("Dashboard", "Home")).toBe("Dashboard");
+		expect(tabTitleFor("  Dashboard  ", "Home")).toBe("Dashboard");
+	});
+
+	it("falls back — never throws — on a non-string from a hand-edited data.json", () => {
+		// getDisplayText() is called by Obsidian itself; a corrupt value must
+		// degrade to the default rather than break tab creation.
+		expect(tabTitleFor(42 as unknown as string, "Home")).toBe("Home");
+		expect(tabTitleFor(null as unknown as string, "Home")).toBe("Home");
 	});
 });
