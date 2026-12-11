@@ -1944,6 +1944,7 @@ export const en = {
 			favorites: "Favorites",
 			text: "Text / jot-down",
 			recent: "Recent files",
+			"recent-modified": "Recently modified",
 			folder: "Folder contents",
 			links: "Links / launchpad",
 			templater: "New note from template",
@@ -2236,6 +2237,31 @@ export const en = {
 			countDesc: (max: number) =>
 				`How many recently-opened files to list — at most ${max}, which is as ` +
 				`far back as Hearth's recent-file history goes.`,
+			types: "File types",
+			typesDesc: "Only list files of the selected types. Pick any combination; none selected shows every type.",
+		},
+		recentModified: {
+			display: "Display",
+			displayDesc: "A compact list of rows, or a grid of tiles with the icon above the name.",
+			displayList: "List",
+			displayTiles: "Tiles",
+			titleAdvanced: "Advanced",
+			titleAdvancedDesc:
+				"Name notes by a frontmatter property instead of the file name — aliases, " +
+				"or a title your vault keeps for the purpose. Notes without it keep their " +
+				"file name. Off shows file names.",
+			titleProperty: "Title from a property",
+			titlePropertyDesc:
+				"A property whose first non-blank entry names the note. Names are matched " +
+				"regardless of case; a note without it is listed under its file name.",
+			titlePropertyPlaceholder: "aliases",
+			fit: "Fit to card height",
+			fitDesc:
+				"List as many files as the card is tall enough to show, instead of a " +
+				"fixed number. Resizing the card changes how many appear.",
+			count: "Number of files",
+			countDesc: (max: number) =>
+				`How many recently-modified files to list — at most ${max}.`,
 			types: "File types",
 			typesDesc: "Only list files of the selected types. Pick any combination; none selected shows every type.",
 		},
@@ -3978,6 +4004,7 @@ export const en = {
 			bookmarksEmpty: "No bookmarks yet",
 			favoritesEmpty: "Add favorites in settings",
 			recentEmpty: "No recent files",
+			recentModifiedEmpty: "No files have been modified yet",
 			folderEmpty: "This folder is empty",
 			folderMissing: (path: string) =>
 				path ? `No folder at "${path}"` : "Pick a folder in card settings",
@@ -4910,6 +4937,7 @@ export const en = {
 		bookmarks: "Bookmarks",
 		favorites: "Favorites",
 		recent: "Recent files",
+		"recent-modified": "Recently modified",
 		folder: "Folder",
 		links: "Links / launchpad",
 		templater: "New note from template",
@@ -4966,6 +4994,7 @@ export const en = {
 		bookmarks: "Your Obsidian bookmarks, one click away",
 		favorites: "The notes you starred in Hearth",
 		recent: "The files you opened most recently",
+		"recent-modified": "The files you changed most recently",
 		folder: "What is in a folder, one level down, with a browser behind it",
 		links: "A launchpad for links, notes, commands and folders",
 		templater: "Buttons that make a note from a Templater template, in a folder you pick",

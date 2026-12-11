@@ -1747,6 +1747,7 @@ export const zh: Translations = {
 			favorites: "收藏",
 			text: "文本 / 速记",
 			recent: "最近文件",
+			"recent-modified": "最近修改",
 			folder: "文件夹内容",
 			links: "链接 / 启动台",
 			templater: "从模板新建笔记",
@@ -2005,6 +2006,28 @@ export const zh: Translations = {
 			count: "文件数量",
 			countDesc: (max: number) =>
 				`列出多少个最近打开的文件 — 最多 ${max} 个，这也是 Hearth 最近文件历史的上限。`,
+			types: "文件类型",
+			typesDesc: "只列出所选类型的文件。可任意组合；不选则显示所有类型。",
+		},
+		recentModified: {
+			display: "显示方式",
+			displayDesc: "紧凑的列表行，或图标位于名称上方的磁贴网格。",
+			displayList: "列表",
+			displayTiles: "磁贴",
+			titleAdvanced: "高级",
+			titleAdvancedDesc:
+				"用 Frontmatter 属性代替文件名来命名笔记——例如 aliases，或你的库专门用作标题的 title。" +
+				"没有该属性的笔记仍显示文件名；关闭时显示文件名。",
+			titleProperty: "从属性获取标题",
+			titlePropertyDesc:
+				"用该属性的第一个非空值作为笔记名称。属性名不区分大小写；没有该属性的笔记按文件名显示。",
+			titlePropertyPlaceholder: "aliases",
+			fit: "适应卡片高度",
+			fitDesc:
+				"按卡片高度能容纳的数量列出文件，而不是固定数量。调整卡片大小会改变显示数量。",
+			count: "文件数量",
+			countDesc: (max: number) =>
+				`列出最近修改的文件数量 — 最多 ${max} 个。`,
 			types: "文件类型",
 			typesDesc: "只列出所选类型的文件。可任意组合；不选则显示所有类型。",
 		},
@@ -3638,6 +3661,7 @@ export const zh: Translations = {
 			bookmarksEmpty: "还没有书签",
 			favoritesEmpty: "请在设置中添加收藏",
 			recentEmpty: "没有最近文件",
+			recentModifiedEmpty: "尚未有文件被修改",
 			folderEmpty: "此文件夹为空",
 			folderMissing: (path: string) =>
 				path ? `找不到文件夹“${path}”` : "请在卡片设置中选择文件夹",
@@ -4514,6 +4538,7 @@ export const zh: Translations = {
 		bookmarks: "书签",
 		favorites: "收藏",
 		recent: "最近文件",
+		"recent-modified": "最近修改",
 		folder: "文件夹",
 		links: "链接 / 启动台",
 		templater: "从模板新建笔记",
@@ -4570,6 +4595,7 @@ export const zh: Translations = {
 		bookmarks: "您的 Obsidian 书签，一键可达",
 		favorites: "您在 Hearth 中标星的笔记",
 		recent: "您最近打开的文件",
+		"recent-modified": "您最近修改的文件",
 		folder: "文件夹下一层的内容，并可继续展开浏览",
 		links: "链接、笔记、命令与文件夹的启动台",
 		templater: "从 Templater 模板在您指定的文件夹中创建笔记的按钮",

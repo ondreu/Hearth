@@ -6,9 +6,9 @@ Home view, press **Add card**, and pick it — and every card is configured from
 its own gear button while arranging. See [chapter 6](06-arranging-cards.md) for
 the mechanics.
 
-The thirteen cards in this category are: Embedded note, Daily note, Periodic
+The fourteen cards in this category are: Embedded note, Daily note, Periodic
 note, Journal note, Embedded image, Slideshow, Embedded canvas, Excalidraw
-drawing, Embedded base, Recent files, Folder, Favorites and Bookmarks.
+drawing, Embedded base, Recent files, Recently modified, Folder, Favorites and Bookmarks.
 
 ---
 
@@ -381,6 +381,42 @@ case. Anything without a value stays listed by its file name, so turning this on
 never hides a note. With [Front Matter Title](14-integrations.md) on, a note the
 card doesn't retitle is listed by the title the file explorer shows — the same
 order the Folder card follows.
+
+---
+
+## Recently modified
+
+**What it shows:** the files whose contents changed most recently, newest
+first — whole vault, not just what you opened.
+
+**Requires:** nothing.
+
+This is the Recent files card with the source swapped: instead of your open
+history it reads each file's last-modified time, so opening an old note just
+to read or copy something doesn't push it to the top. Saving a note or
+creating one re-sorts the list right away (renaming one just updates the
+row's name), which makes it the card for
+"pick up where I left off": work on the top, history below it.
+
+### Options
+
+The options are the Recent files card's, with the same names and meanings —
+only the *Number of files* ceiling differs, and there only in what it
+measures:
+
+| Setting | Meaning |
+| --- | --- |
+| *Fit to card height* | List as many files as the card is tall enough to show, instead of a fixed number. Resizing the card then changes how many appear |
+| *Number of files* | How many recently-modified files to list, when not fitting to height. The ceiling (50) is a display limit, not a history limit — every file in the vault is a candidate |
+| *File types* | Only list files of the selected types. Pick any combination; selecting none shows every type |
+| *Advanced → Title from a property* | Name each note by a frontmatter property instead of its file name — `aliases`, or a `title` your vault keeps for the purpose. A note without it keeps its file name |
+
+If you use Iconic or Iconize, each file shows its own icon here. See
+[chapter 14](14-integrations.md).
+
+To list one folder by modification time instead, use the Folder card with its
+*Date modified (newest first)* order — that one stays within a single folder,
+this card reads the whole vault.
 
 ---
 

@@ -30,6 +30,7 @@ export type CardKind =
 	| "favorites"
 	| "text"
 	| "recent"
+	| "recent-modified"
 	| "folder"
 	| "links"
 	| "templater"
@@ -866,7 +867,7 @@ export function calendarChips(cfg: CalendarChipConfig | undefined): ResolvedChip
 }
 
 
-/** How a favourites or recent-files card draws its files. */
+/** How a favourites, recent-files or recently-modified card draws its files. */
 export type FileView = "list" | "tiles";
 
 /** Per-card configuration for a "search" (query) card. */
@@ -2078,16 +2079,19 @@ export interface DashboardCard {
 	links?: LinkItem[];
 	/** kind === "templater": the new-note-from-template tiles. */
 	templater?: TemplaterConfig;
-	/** kind === "recent": how many recent files to show. Clamped to what Hearth's
-	 * own recent-file history can hold (see RECENT_HISTORY_MAX); ignored when
-	 * `recentAuto` is on. */
+	/** kind === "recent" | "recent-modified": how many files to show. For
+	 * recent files it is clamped to what Hearth's own recent-file history can
+	 * hold (see RECENT_HISTORY_MAX); for recently-modified it is clamped the
+	 * same way, as a display ceiling — the vault itself can be far larger.
+	 * Ignored when `recentAuto` is on. */
 	count?: number;
-	/** kind === "recent": show as many files as fit the card's height instead of
-	 * a fixed count. Undefined/false is the fixed-count behaviour. */
+	/** kind === "recent" | "recent-modified": show as many files as fit the
+	 * card's height instead of a fixed count. Undefined/false is the
+	 * fixed-count behaviour. */
 	recentAuto?: boolean;
-	/** kind === "recent": file-type group ids (see FILE_TYPE_GROUPS) to include.
-	 * Any combination of the search filter's types; undefined or empty means all
-	 * types are shown. */
+	/** kind === "recent" | "recent-modified": file-type group ids (see
+	 * FILE_TYPE_GROUPS) to include. Any combination of the search filter's
+	 * types; undefined or empty means all types are shown. */
 	recentTypes?: string[];
 	/** kind === "folder": which folder the card lists, how it is ordered and
 	 * how it is drawn. */
@@ -2112,7 +2116,7 @@ export interface DashboardCard {
 	 */
 	favorites?: string[];
 	/**
-	 * kind === "favorites" | "recent": how the card draws its files — "list" is
+	 * kind === "favorites" | "recent" | "recent-modified": how the card draws its files — "list" is
 	 * a row per file with the icon beside the name, "tiles" a grid of cards with
 	 * the icon above it.
 	 *
@@ -2123,7 +2127,7 @@ export interface DashboardCard {
 	 */
 	fileView?: FileView;
 	/**
-	 * kind === "favorites" | "recent": the frontmatter property a note's row is
+	 * kind === "favorites" | "recent" | "recent-modified": the frontmatter property a note's row is
 	 * named from, instead of its file name (#399) — `aliases`, or a `title` the
 	 * vault keeps for the purpose.
 	 *
