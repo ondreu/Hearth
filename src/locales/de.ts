@@ -1010,6 +1010,10 @@ export const de: Translations = {
 				"Zeichen, der Vault-Pfad eines Bildes (📷-Schaltfläche) oder die URL eines " +
 				"Bildes aus dem Web. Leer lassen für den Hearth-Kristall. Jedes " +
 				"Dashboard kann es in seinen eigenen Einstellungen überschreiben.",
+			tabTitle: "Tab-Titel",
+			tabTitleDesc:
+				"Der Text auf Hearths Tab. Leer lassen für den Standard, der von der Sprache " +
+				"Obsidian abhängt. Ein Titel für jedes Dashboard.",
 			tabIcon: "Tab-Symbol",
 			tabIconDesc:
 				"Ein Lucide-Symbol für Hearths Tab-Kopf und Menüband-Schaltfläche anstelle " +

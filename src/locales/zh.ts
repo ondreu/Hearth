@@ -923,6 +923,10 @@ export const zh: Translations = {
 				"标题旁绘制的标识。可以是 Lucide 图标 id（用 🔍 按钮浏览图标集）、" +
 				"表情或一两个字符、仓库中图片的路径（📷 按钮），或网络图片的网址。" +
 				"留空则使用 Hearth 水晶图标。每个面板都可以在自己的设置中覆盖此项。",
+			tabTitle: "标签页标题",
+			tabTitleDesc:
+				"Hearth 标签页上显示的文字。留空则使用默认值，该默认值取决于 Obsidian 的语言。" +
+				"所有面板共用同一个标题。",
 			tabIcon: "标签页图标",
 			tabIconDesc:
 				"用于 Hearth 标签页标题栏和侧边栏按钮的 Lucide 图标，取代 Hearth 水晶图标。" +

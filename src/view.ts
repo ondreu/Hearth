@@ -50,7 +50,7 @@ import {
 	renderCards,
 	terminalModeActive,
 } from "./types";
-import { tabIconIdFor } from "./icon";
+import { tabIconIdFor, tabTitleFor } from "./icon";
 import { hearthLeafIsNavigable } from "./opener";
 import { t } from "./i18n";
 import { stateDesign } from "./uidesign";
@@ -188,7 +188,7 @@ export class HomeView extends ItemView {
 			const card = paneCard(this.plugin.settings, this.cardPaneId);
 			if (card) return card.title?.trim() || t().editors.kinds[card.kind];
 		}
-		return t().view.displayName;
+		return tabTitleFor(this.plugin.settings.tabTitle, t().view.displayName);
 	}
 
 	/**

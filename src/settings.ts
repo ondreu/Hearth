@@ -81,6 +81,7 @@ type NumericSettingKey =
  * value. */
 type StringSettingKey =
 	| "title"
+	| "tabTitle"
 	| "searchPlaceholder"
 	| "backgroundValue"
 	| "lowPowerBackgroundColor"
@@ -737,11 +738,17 @@ export class HomeSettingTab extends PluginSettingTab {
 
 	/** Add a reset (rotate-ccw) extra button to a text Setting that restores the
 	 * factory default from DEFAULT_SETTINGS. Used for fields whose default string
-	 * would be troublesome to reconstruct if overwritten. */
+	 * would be troublesome to reconstruct if overwritten.
+	 *
+	 * `afterReset` runs once the default is saved — for fields whose visible
+	 * effect lives outside the board body `save()` re-renders (the tab title is
+	 * Obsidian chrome), where `txt.setValue` alone would leave the display
+	 * stale: setValue doesn't fire the field's onChange. */
 	private addTextReset(
 		setting: Setting,
 		txt: TextComponent,
 		key: StringSettingKey,
+		afterReset?: () => void,
 	): void {
 		setting.addExtraButton((b) =>
 			b
@@ -752,6 +759,7 @@ export class HomeSettingTab extends PluginSettingTab {
 					(this.plugin.settings as unknown as Record<string, string>)[key] = def;
 					txt.setValue(def);
 					this.save();
+					afterReset?.();
 				}),
 		);
 	}
@@ -810,6 +818,24 @@ export class HomeSettingTab extends PluginSettingTab {
 				s.disableExternalCalls,
 			);
 		}
+
+		const tabTitle = new Setting(containerEl)
+			.setName(t().settings.appearance.tabTitle)
+			.setDesc(t().settings.appearance.tabTitleDesc);
+		tabTitle.addText((txt) => {
+			// The placeholder shows the localized default the empty value falls
+			// back to, so the empty state reads as a choice, not a blank.
+			txt.setPlaceholder(t().view.displayName);
+			txt.setValue(s.tabTitle).onChange(async (v) => {
+				s.tabTitle = v;
+				this.save();
+				// Same live path as the tab icon: the header is redrawn from memory.
+				this.plugin.refreshBrandIcons();
+			});
+			this.addTextReset(tabTitle, txt, "tabTitle", () =>
+				this.plugin.refreshBrandIcons(),
+			);
+		});
 
 		addIconPicker(
 			new Setting(containerEl)

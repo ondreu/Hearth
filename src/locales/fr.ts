@@ -962,6 +962,10 @@ export const fr: Translations = {
 				"caractères, le chemin d'une image du coffre (bouton 📷), ou l'URL d'une " +
 				"image sur le web. Laissez vide pour le cristal Hearth. Chaque " +
 				"tableau peut le remplacer dans ses propres paramètres.",
+			tabTitle: "Titre de l'onglet",
+			tabTitleDesc:
+				"Le texte sur l'onglet de Hearth. Laissez vide pour la valeur par défaut, " +
+				"qui dépend de la langue d'Obsidian. Un seul titre pour tous les tableaux.",
 			tabIcon: "Icône de l'onglet",
 			tabIconDesc:
 				"Une icône Lucide pour l'en-tête d'onglet et le bouton du ruban de Hearth, à la place " +

@@ -43,6 +43,8 @@ History begins at 1.5.0. For releases before 1.5.0, see the
 
 ### Fixed
 
+- **The tab title setting that #217 described now exists.** *(#530)* The merged commit shipped the tab and title icons but never the tab title, so the tab always read "Home". Appearance → Home gains a *Tab title* field: empty (or whitespace-only) keeps the localized default, a value replaces it on every open Hearth tab at once, and the setting travels through layout export/import. One title for all dashboards — the view type is shared, so a per-board title would need leaf state.
+
 - **Tasks 7.4 metadata no longer leaks into the task title.** *(#519)* The `🆔`, `⛔` and `🏁` markers and their values were not recognised, so they stayed in the visible text and `readEmojiField` stopped at them; they are now stripped like every other Tasks marker.
 
 - **Task dates now read in the locale's order.** *(#519, #521)* The absolute fallback beyond the surrounding weeks used to be a hardcoded day-then-month order (and dropped the year outside the current one): a Chinese task due 2027-01-05 read as this year's "5 1月". It is now formatted with `Intl.DateTimeFormat` in the Obsidian locale — `2027年1月5日` / `Aug 15`, `Jan 5, 2027` across the year boundary — with formatters cached per locale.

@@ -51,3 +51,16 @@ export function tabIconIdFor(
 ): string {
 	return resolveIconId(custom) ?? hearthIconIdFor(target);
 }
+
+/**
+ * The text on Hearth's tab: the user's custom tab title when one is set, or
+ * the localized default name of the view otherwise. Whitespace-only counts as
+ * unset, so the tab can never end up nameless — a blank tab is much harder to
+ * spot (and to undo) than one showing the default.
+ */
+export function tabTitleFor(custom: string | undefined, fallback: string): string {
+	// `typeof` first: a hand-edited data.json can hold a non-string here, and
+	// getDisplayText() must never throw on the way to a tab header.
+	const trimmed = typeof custom === "string" ? custom.trim() : "";
+	return trimmed ? trimmed : fallback;
+}

@@ -251,6 +251,7 @@ export function exportSettingsPayload(s: HomeSettings): Record<string, unknown> 
 		title: s.title,
 		showTitle: s.showTitle,
 		titleIcon: s.titleIcon,
+		tabTitle: s.tabTitle,
 		tabIcon: s.tabIcon,
 		themeColorTarget: s.themeColorTarget,
 		showSearch: s.showSearch,
@@ -2299,6 +2300,8 @@ export function applySettings(s: HomeSettings, data: Record<string, unknown>): v
 	const titleIcon =
 		str(data.titleIcon) ?? (hadLegacyIcon ? legacyTitleIcon(data) : undefined);
 	if (titleIcon !== undefined) s.titleIcon = titleIcon.trim();
+	const tabTitle = str(data.tabTitle);
+	if (tabTitle !== undefined) s.tabTitle = tabTitle.trim();
 	const tabIcon = str(data.tabIcon);
 	if (tabIcon !== undefined) s.tabIcon = tabIcon.trim();
 	if (

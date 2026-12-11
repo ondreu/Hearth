@@ -242,6 +242,7 @@ Per dashboard: *Dashboard settings → Header*.
 | *Show title* | Display the big title and its icon at the top |
 | *Title* | The heading text. The default is `Obsidian` |
 | *Title icon* | The mark drawn next to the title |
+| *Tab title* | The text on Hearth's tab. Empty shows the default ("Home" in English), which follows Obsidian's language. One title for every dashboard |
 | *Tab icon* | A Lucide icon for Hearth's tab header and ribbon button, in place of the Hearth crystal |
 | *Follow theme icon color* | Draw the crystal icon and/or the title text in your theme's icon colour instead of the default purple crystal and normal text. Four choices: **Off**, **Icon**, **Title**, **Icon and title** |
 
