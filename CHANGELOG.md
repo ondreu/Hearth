@@ -11,7 +11,7 @@ preceding beta series.
 History begins at 1.5.0. For releases before 1.5.0, see the
 [GitHub Releases](https://github.com/ondreu/Hearth/releases) page.
 
-## [3.11.0]
+## [3.12.0]
 
 ### Added
 
@@ -26,6 +26,34 @@ History begins at 1.5.0. For releases before 1.5.0, see the
   step through the formats without changing the card's setting. Seconds need
   motion, so they go from the Reduced performance tier down, and the card
   stops ticking on Minimal like the web and RSS cards.
+
+- **The Eisenhower matrix can take urgency from deadlines.** *Urgency comes
+  from* switches the cross from priority groups to two dimensions: priority
+  still decides importance, now split into *Important* and *Not important*
+  chips, while urgency comes from each task's due date — or scheduled date
+  when it has none — being today, overdue, or within a configurable number of
+  days (three by default). Tasks with neither date stay not urgent, and the
+  matrix is read-only in this mode because a drop would have to invent a
+  date (#518). New Tasks cards start this way; existing cards keep the
+  priority-driven matrix until their own setting is changed.
+
+- **Each quadrant of the Eisenhower matrix can have its own colour.** *(#522)* The matrix settings gain a colour picker and a reset per quadrant: the lane tint, dot and count follow it in the classic and Expressive variants, and the settings preview is tinted live while the picker is dragged. A quadrant left unset keeps the theme's lane colour, and a theme change still recolours those.
+
+- **Tasks metadata can be shown as custom-field chips.** *(#523)* Note (the file the task lives in, clickable to open it), Tags, Task ID, Depends on, On completion, Created, Cancelled and Recurrence join the existing field keys, read off the task line for checkbox and Obsidian Tasks cards; the Obsidian Tasks source stays display-only and is never rewritten. Every key can also say what it shows *when empty* — a Priority field set to `Normal` gives unmarked tasks a Normal chip, so the badge is configuration rather than hardcoded.
+
+### Fixed
+
+- **Tasks 7.4 metadata no longer leaks into the task title.** *(#519)* The `🆔`, `⛔` and `🏁` markers and their values were not recognised, so they stayed in the visible text and `readEmojiField` stopped at them; they are now stripped like every other Tasks marker.
+
+- **Task dates now read in the locale's order.** *(#519, #521)* The absolute fallback beyond the surrounding weeks used to be a hardcoded day-then-month order (and dropped the year outside the current one): a Chinese task due 2027-01-05 read as this year's "5 1月". It is now formatted with `Intl.DateTimeFormat` in the Obsidian locale — `2027年1月5日` / `Aug 15`, `Jan 5, 2027` across the year boundary — with formatters cached per locale.
+
+- **The matrix side-axis labels are no longer upside down for CJK.** *(#519)* The vertical side labels rotated 180° to read bottom-to-top in Latin, which turned Chinese, Japanese and Korean glyphs upside down; a CJK UI language now drops only the rotation (card, Expressive variant and settings preview) and Latin is unchanged.
+
+- **The "A specific note" destination for new tasks works again.** *(#519)* Picking the note destination with no path yet used to recompute back to "Today's daily note" and never render the path field. The choice is now stored explicitly, the field appears immediately, creating with an empty path reports the "no target" notice instead of silently using the daily note, and legacy configs keep working.
+
+## [3.11.0]
+
+### Added
 
 - **The Tasks card can show rows of filter tabs.** Each row is built from one
   facet the card's tasks carry — tags, projects, contexts, priority or status —
@@ -46,16 +74,6 @@ History begins at 1.5.0. For releases before 1.5.0, see the
   date, so a task with a deadline comes before one that is only scheduled
   (#508). A date field no task carries is not offered, so the menu follows the
   card's own tasks.
-
-- **The Eisenhower matrix can take urgency from deadlines.** *Urgency comes
-  from* switches the cross from priority groups to two dimensions: priority
-  still decides importance, now split into *Important* and *Not important*
-  chips, while urgency comes from each task's due date — or scheduled date
-  when it has none — being today, overdue, or within a configurable number of
-  days (three by default). Tasks with neither date stay not urgent, and the
-  matrix is read-only in this mode because a drop would have to invent a
-  date (#518). New Tasks cards start this way; existing cards keep the
-  priority-driven matrix until their own setting is changed.
 
 ### Fixed
 
