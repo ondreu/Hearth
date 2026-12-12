@@ -36,7 +36,7 @@
 		"vitest": "^5.1.2"
 	},
 	"dependencies": {
-		"@noble/ed25519": "^3.2.0",
+		"@noble/ed25519": "^3.3.0",
 		"@noble/hashes": "^2.4.0"
 	}
 }
