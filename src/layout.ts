@@ -1050,6 +1050,8 @@ function sanitizeCalendarSources(
 	}
 	const eventNote = sanitizeEventNote(r.eventNote);
 	if (eventNote) cfg.eventNote = eventNote;
+	if (typeof r.tasksCardId === "string" && r.tasksCardId) cfg.tasksCardId = r.tasksCardId;
+	if (r.tasksCardRange === true) cfg.tasksCardRange = true;
 	const taskNotes = sanitizeTaskNotesSource(r.taskNotes);
 	if (taskNotes) cfg.taskNotes = taskNotes;
 	const chips = sanitizeCalendarChips(r.chips);
@@ -1149,6 +1151,7 @@ function sanitizeTaskNotesSource(raw: unknown): TaskNotesSourceConfig | undefine
 		"enabled",
 		"scheduled",
 		"due",
+		"dateRange",
 		"recurring",
 		"timeblocks",
 		"completed",

@@ -369,10 +369,23 @@ describe("taskNotesEvents", () => {
 			[task({ scheduled: "2026-07-30T09:00", due: "2026-08-02T18:00" })],
 			setup, layers({ dateRange: true }), day("2026-07-01"), window.end,
 		);
-		expect(occ.map((o) => [taskNotesMeta(o)?.dayKey, taskNotesMeta(o)?.kind, o.allDay])).toEqual([
-			["2026-07-30", "scheduled", false], ["2026-07-31", "scheduled", true],
-			["2026-08-01", "scheduled", true], ["2026-08-02", "due", false],
-		]);
+		expect(occ).toHaveLength(1);
+		expect(occ[0]).toMatchObject({
+			start: day("2026-07-30") + 9 * 3600000, end: day("2026-08-02") + 18 * 3600000, allDay: false,
+		});
+		expect([...eventsByDay(occ).keys()]).toEqual(["2026-07-30", "2026-07-31", "2026-08-01", "2026-08-02"]);
+	});
+
+	it("does not occupy the next date at midnight and keeps distinct tasks in one file", () => {
+		const tasks = [1, 2].map((cardLine) => task({
+			cardLine, scheduled: "2026-08-01T08:00", due: "2026-08-03T00:00",
+		}));
+		const occ = taskNotesEvents(tasks, setup, layers({ dateRange: true }), window.start, window.end);
+		const byDay = eventsByDay(occ);
+		expect([...byDay.keys()]).toEqual(["2026-08-01", "2026-08-02"]);
+		const bars = taskRangeBars([...byDay.keys()].map(day), [...byDay.values()]);
+		expect(bars.map((bar) => bar.lane)).toEqual([0, 1]);
+		expect(bars[0].event.end).toEqual(day("2026-08-03"));
 	});
 
 	it("covers a window inside a long task without expanding its entire duration", () => {

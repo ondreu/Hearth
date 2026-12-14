@@ -655,6 +655,9 @@ export interface IcsSource {
  * other.
  */
 export interface CalendarSourcesConfig {
+	/** Optional Tasks card to use in place of the standalone task sources. */
+	tasksCardId?: string;
+	tasksCardRange?: boolean;
 	/** External ICS calendars overlaid on the card. */
 	sources?: IcsSource[];
 	/** Auto-refresh interval for external calendars, in minutes. 0 (or omitted →

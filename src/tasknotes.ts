@@ -363,6 +363,8 @@ export function isCompletedStatus(setup: TaskNotesSetup, value: string): boolean
 
 /** A TaskNotes task, as read from one note's frontmatter. */
 export interface TaskNotesTask {
+	/** Tasks card line, for tasks that share a note. */
+	cardLine?: number;
 	path: string;
 	title: string;
 	status: string;
@@ -455,9 +457,10 @@ export type TaskNotesEntryKind = "scheduled" | "due" | "timeblock";
 /** The TaskNotes payload carried on an occurrence, so the calendar card can
  * style the entry, open the right note and complete the right occurrence. */
 export interface TaskNotesMeta {
+	cardLine?: number;
 	kind: TaskNotesEntryKind;
 	/** Full one-off task interval for a continuous calendar bar. End is exclusive. */
-	range?: { start: number; end: number; color: string };
+	range?: { start: number; end: number; color: string; timed?: boolean };
 	/** The note the entry lives in: the task note, or the daily note holding
 	 * the timeblock. */
 	path: string;
@@ -601,6 +604,7 @@ function baseMeta(
 ): TaskNotesMeta {
 	return {
 		kind,
+		...(task.cardLine !== undefined ? { cardLine: task.cardLine } : {}),
 		path: task.path,
 		title: task.title,
 		status: task.status,
@@ -620,7 +624,7 @@ function baseMeta(
 
 export function taskRange(ev: IcsOccurrence, date: number) {
 	const range = taskNotesMeta(ev)?.range;
-	return range && date >= range.start && date < range.end ? range : undefined;
+	return range && nextLocalDay(range.start) < range.end && date >= range.start && date < range.end ? range : undefined;
 }
 
 export interface TaskRangeBar {
@@ -639,11 +643,16 @@ export function taskRangeBars(days: number[], events: IcsOccurrence[][]): TaskRa
 			const range = taskRange(ev, days[column]);
 			if (!range) continue;
 			const meta = taskNotesMeta(ev)!;
-			const existing = byPath.get(meta.path);
+			const key = JSON.stringify([ev.sourceId, meta.path, meta.cardLine]);
+			const existing = byPath.get(key);
 			if (existing) existing.last = column;
-			else byPath.set(meta.path, {
+			else byPath.set(key, {
 				first: column, last: column, lane: 0,
-				event: { ...ev, start: range.start, end: range.end, allDay: true, meta: { ...meta, color: range.color } },
+				event: {
+					...ev,
+					...(!range.timed ? { start: range.start, end: range.end, allDay: true } : {}),
+					meta: { ...meta, color: range.color },
+				},
 			});
 		}
 	}
@@ -705,6 +714,7 @@ export function taskNotesEvents(
 		// anchor date is drawn, exactly as a one-off would be.
 		const rule = opts.recurring ? rrule : null;
 
+		const key = task.cardLine === undefined ? task.path : task.path + ":" + task.cardLine;
 		const due = opts.due && task.due ? parseTaskDate(task.due) : null;
 		let range: TaskNotesMeta["range"];
 		if (opts.scheduled && task.scheduled) {
@@ -712,18 +722,28 @@ export function taskNotesEvents(
 			if (at) {
 				const minutes = task.timeEstimate ?? setup.defaultTimeEstimate;
 				const meta = baseMeta(setup, task, opts, "scheduled");
-				if (opts.dateRange && due && !task.recurrence && nextLocalDay(at.ms) <= due.ms) {
+				const timed = opts.dateRange && due !== null && !task.recurrence &&
+					!at.allDay && !due.allDay && due.ms > at.ms;
+				if (timed) {
+					// A pair of explicit times is one interval. A due time at
+					// midnight does not occupy the following day.
+					if (due.ms <= windowStart || at.ms >= windowEnd) continue;
+					meta.range = {
+						start: new Date(at.ms).setHours(0, 0, 0, 0), end: nextLocalDay(due.ms - 1),
+						color: meta.color, timed: true,
+					};
+				} else if (opts.dateRange && due && !task.recurrence && nextLocalDay(at.ms) <= due.ms) {
 					range = { start: new Date(at.ms).setHours(0, 0, 0, 0), end: nextLocalDay(due.ms), color: meta.color };
 					meta.range = range;
 				}
 				const scheduled: IcsEvent = {
-					uid: `tasknotes:${task.path}:scheduled`,
+					uid: `tasknotes:${key}:scheduled`,
 					summary: task.title,
 					location: "",
 					description: "",
 					url: "",
 					start: at.ms,
-					end: at.allDay
+					end: timed ? due.ms : at.allDay
 						? nextLocalDay(at.ms)
 						: minutes > 0
 							? at.ms + minutes * 60_000
@@ -734,6 +754,7 @@ export function taskNotesEvents(
 					meta,
 				};
 				events.push(scheduled);
+				if (timed) continue;
 				if (range && due) {
 					addTaskRangeDays(events, scheduled, due.ms, windowStart, windowEnd);
 				}
@@ -749,7 +770,7 @@ export function taskNotesEvents(
 				const meta = baseMeta(setup, task, opts, "due");
 				if (range) meta.range = range;
 				events.push({
-					uid: `tasknotes:${task.path}:due`,
+					uid: `tasknotes:${key}:due`,
 					summary: task.title,
 					location: "",
 					description: "",

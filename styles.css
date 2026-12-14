@@ -8474,6 +8474,80 @@ button.hearth-kofi-btn:focus-visible {
 	min-height: 28px;
 }
 
+/* A day remains one click target, even when two tasks overlap. */
+.hearth-calendar-day.has-ranges {
+	position: relative;
+	padding-bottom: 14px;
+	min-height: 42px;
+}
+
+.hearth-calendar-day.has-ranges .hearth-calendar-dots {
+	position: absolute;
+	top: calc(50% + 4px);
+}
+
+.hearth-calendar-day.has-ranges.is-today::before {
+	margin-top: -7px;
+}
+
+.hearth-calendar-stripe {
+	position: absolute;
+	pointer-events: none;
+	left: -1px;
+	right: -1px;
+	top: calc(50% + 10px + var(--lane) * 5px);
+	height: 3px;
+	background: var(--ev-color, var(--interactive-accent));
+	border-radius: 0;
+}
+
+.hearth-calendar-stripe.is-start {
+	left: 12%;
+	border-radius: 3px 0 0 3px;
+}
+
+.hearth-calendar-stripe.is-end {
+	right: 12%;
+	border-radius: 0 3px 3px 0;
+}
+
+.hearth-calendar-stripe.is-done {
+	opacity: 0.45;
+}
+
+/* Keep both dated endpoints legible even in a narrow continuation. */
+.hearth-sched-alldaycols > .hearth-sched-chip.hearth-sched-rangebar.has-interval {
+	height: auto;
+	min-height: 19px;
+	flex-wrap: wrap;
+	gap: 0 10px;
+	padding-block: 2px;
+}
+
+.hearth-sched-rangebar.has-interval .hearth-sched-chiptitle {
+	flex: 1 1 7em;
+	min-width: 0;
+}
+
+.hearth-sched-interval {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.45em;
+	font-variant-numeric: tabular-nums;
+	font-weight: 500;
+	line-height: 1.4;
+}
+
+.hearth-sched-block.is-task-interval {
+	overflow: clip;
+}
+
+.hearth-sched-interval-label {
+	position: sticky;
+	top: 2px;
+	min-width: 0;
+}
+
 .hearth-calendar-day:hover {
 	background: var(--background-modifier-hover);
 }
