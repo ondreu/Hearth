@@ -2,7 +2,14 @@ import type { Component } from "obsidian";
 import type { BoardHost } from "./cardhost";
 import { setIcon } from "./glyphs";
 import { cardDefinition } from "./cards";
-import { activeViewIndex, cardViews, resolveViewSwitcher, type ResolvedViewSwitcher } from "./cardviews";
+import {
+	activeViewIndex,
+	cardViews,
+	resolveViewSwitcher,
+	usesHeaderTabs,
+	type ResolvedViewSwitcher,
+	type SwitcherHeader,
+} from "./cardviews";
 import { t } from "./i18n";
 import { hearthMenu } from "./uidesign";
 import { showMenuFor } from "./filemenu";
@@ -67,8 +74,8 @@ export interface ViewSwitcherHost {
 	card: DashboardCard;
 	cardEl: HTMLElement;
 	head: HTMLElement;
-	/** Whether the card shows a header for a header switcher to sit in. */
-	titled: boolean;
+	/** What the card gives a header switcher to sit in. */
+	header: SwitcherHeader;
 	/** Show view `index`. */
 	select: (index: number) => void;
 }
@@ -88,13 +95,21 @@ export function mountViewSwitcher(host: ViewSwitcherHost): ViewSwitcherHandle | 
 	const { view, card, cardEl, head } = host;
 	const views = cardViews(card);
 	if (views.length < 2) return null;
-	const settings = resolveViewSwitcher(card, host.titled);
+	const settings = resolveViewSwitcher(card, host.header);
 	if (settings.placement === "hidden") return { settings, update: () => {} };
 
-	const el =
-		settings.placement === "header"
-			? head.createDiv("hearth-view-switch is-header")
-			: cardEl.createDiv(`hearth-view-switch is-floating is-${settings.placement}`);
+	const { placement } = settings;
+	let el: HTMLElement;
+	if (usesHeaderTabs(placement)) {
+		// The tab row sits in the card's header and changes how the header
+		// reads: beside the title, or in its place.
+		el = head.createDiv(`hearth-view-switch is-${placement}`);
+		head.addClass(`has-${placement}`);
+	} else if (placement === "header") {
+		el = head.createDiv("hearth-view-switch is-header");
+	} else {
+		el = cardEl.createDiv(`hearth-view-switch is-floating is-${placement}`);
+	}
 	el.addClass(`is-style-${settings.style}`);
 	el.toggleClass("is-reveal-hover", settings.reveal === "hover");
 	// Nothing on the switcher may start a card drag, or reach the card's own

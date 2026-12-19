@@ -8,6 +8,7 @@ import {
 	resolveViewSwitcher,
 	rotateSeconds,
 	setActiveViewIndex,
+	usesHeaderTabs,
 	VIEW_ROTATE_MAX,
 	VIEW_SWITCHER_LABELS,
 	VIEW_SWITCHER_NARROW,
@@ -288,7 +289,7 @@ function renderSwitcherSettings(containerEl: HTMLElement, host: ViewsEditorHost)
 	const { card } = host;
 	const cfg = card.viewSwitcher ?? {};
 	const titled = !!(card.title ?? "").trim();
-	const resolved = resolveViewSwitcher(card, titled);
+	const resolved = resolveViewSwitcher(card, titled ? "titled" : "untitled");
 
 	new Setting(containerEl).setName(strings.switcher).setHeading();
 
@@ -323,14 +324,19 @@ function renderSwitcherSettings(containerEl: HTMLElement, host: ViewsEditorHost)
 		const note = new Setting(containerEl).setDesc(strings.hiddenNote);
 		note.settingEl.addClass("hearth-setting-note");
 	} else {
-		dropdown(
-			strings.style,
-			strings.styleDesc,
-			VIEW_SWITCHER_STYLES,
-			strings.styles,
-			resolved.style,
-			(v) => setSwitcher(host, { style: v === "tabs" ? undefined : v }),
-		);
+		// Folder tabs in the header are the look the placement asks for; the
+		// style row would only offer choices they do not take.
+		const folderTabs = usesHeaderTabs(resolved.placement);
+		if (!folderTabs) {
+			dropdown(
+				strings.style,
+				strings.styleDesc,
+				VIEW_SWITCHER_STYLES,
+				strings.styles,
+				resolved.style,
+				(v) => setSwitcher(host, { style: v === "tabs" ? undefined : v }),
+			);
+		}
 		// Only tabs have a choice to make: icons are icons, dots are dots, and
 		// the drop-down always names the view beside its icon.
 		if (resolved.style === "tabs") {
@@ -344,7 +350,7 @@ function renderSwitcherSettings(containerEl: HTMLElement, host: ViewsEditorHost)
 			);
 		}
 		// A header switcher always shows; only a floating one can hide.
-		if (resolved.placement !== "header") {
+		if (resolved.placement !== "header" && !folderTabs) {
 			dropdown(
 				strings.reveal,
 				strings.revealDesc,

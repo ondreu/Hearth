@@ -338,9 +338,10 @@ export function renderDashboard(
 				if (!stacked && el.dataset.blur !== blurBefore) applyEdgeMerging(grid);
 			};
 			// A seamless kind hides the header outside arranging, so a header
-			// switcher on it would have nowhere to show.
-			const titled = !!named && !el.hasClass("is-seamless");
-			switcher = mountViewSwitcher({ view, card, cardEl: el, head, titled, select });
+			// switcher on it would have nowhere to show — and no frame to
+			// replace.
+			const header = el.hasClass("is-seamless") ? "none" : named ? "titled" : "untitled";
+			switcher = mountViewSwitcher({ view, card, cardEl: el, head, header, select });
 			if (!switcher) return;
 			el.addClass("has-views");
 			const step = (delta: number) => select(stepViewIndex(card, delta));
@@ -385,7 +386,7 @@ export function renderDashboard(
 		// stacked layout; and not while arranging, where the card is moved and
 		// sized as the one card it is.
 		const split =
-			stacked && !view.arrangeMode && hasViews(card) && resolveViewSwitcher(card, true).narrow === "split";
+			stacked && !view.arrangeMode && hasViews(card) && resolveViewSwitcher(card, "titled").narrow === "split";
 		if (split) for (const part of splitForNarrow(card)) drawCard(card, part);
 		else drawCard(card, null);
 	}
