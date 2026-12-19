@@ -31,9 +31,16 @@ import {
 	splitViews,
 	stepViewIndex,
 	stripFrame,
+	type SwitcherHeader,
 } from "./cardviews";
 import type { CardTemplateDef } from "./cards/definition";
-import { enableViewRotation, enableViewSwipe, mountViewSwitcher, type ViewSwitcherHandle, viewIdentity } from "./viewswitcher";
+import {
+	enableViewRotation,
+	enableViewSwipe,
+	syncViewSwitcher,
+	type ViewSwitcherHandle,
+	viewIdentity,
+} from "./viewswitcher";
 import { cardClasses, cardDefinition, cardFromTemplate, cloneCard, resolveCardDesign } from "./cards";
 import { openCardPicker } from "./cardpicker";
 import { openGallery } from "./gallerybrowse";
@@ -324,6 +331,19 @@ export function renderDashboard(
 			if (part || !hasViews(card) || view.arrangeMode) return;
 
 			let switcher: ViewSwitcherHandle | null = null;
+			// A seamless kind hides the header outside arranging, so a header
+			// switcher on it would have nowhere to show — and no frame to
+			// replace. Switching views can change that, so the state is asked
+			// for again on every switch (syncViewSwitcher redraws the switcher
+			// when it changed).
+			const headerState = (): SwitcherHeader =>
+				el.hasClass("is-seamless") ? "none" : named ? "titled" : "untitled";
+			function syncSwitcher(): ViewSwitcherHandle | null {
+				return syncViewSwitcher(
+					{ view, card, cardEl: el, head, header: headerState(), select },
+					switcher,
+				);
+			}
 			const select = (index: number) => {
 				if (setActiveViewIndex(card, index)) commit();
 				const shown = activeViewCard(card);
@@ -332,16 +352,13 @@ export function renderDashboard(
 				bodyComponent = component.addChild(new Component());
 				dress(shown);
 				mountShown(shown);
-				switcher?.update();
+				switcher = syncSwitcher();
+				el.toggleClass("has-views", !!switcher);
 				// A view of another kind can change whether the card is frosted;
 				// the frost layers are rebuilt with the edge merge.
 				if (!stacked && el.dataset.blur !== blurBefore) applyEdgeMerging(grid);
 			};
-			// A seamless kind hides the header outside arranging, so a header
-			// switcher on it would have nowhere to show — and no frame to
-			// replace.
-			const header = el.hasClass("is-seamless") ? "none" : named ? "titled" : "untitled";
-			switcher = mountViewSwitcher({ view, card, cardEl: el, head, header, select });
+			switcher = syncSwitcher();
 			if (!switcher) return;
 			el.addClass("has-views");
 			const step = (delta: number) => select(stepViewIndex(card, delta));

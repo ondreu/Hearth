@@ -83,6 +83,11 @@ export interface ViewSwitcherHost {
 /** A mounted switcher. `update` redraws it for the view now on show. */
 export interface ViewSwitcherHandle {
 	settings: ResolvedViewSwitcher;
+	/** The header state the switcher was drawn for; a different one needs a
+	 * fresh mount (see syncViewSwitcher). */
+	header: SwitcherHeader;
+	/** The element the switcher is drawn into, or null when hidden. */
+	el: HTMLElement | null;
 	update(): void;
 }
 
@@ -96,7 +101,7 @@ export function mountViewSwitcher(host: ViewSwitcherHost): ViewSwitcherHandle | 
 	const views = cardViews(card);
 	if (views.length < 2) return null;
 	const settings = resolveViewSwitcher(card, host.header);
-	if (settings.placement === "hidden") return { settings, update: () => {} };
+	if (settings.placement === "hidden") return { settings, header: host.header, el: null, update: () => {} };
 
 	const { placement } = settings;
 	let el: HTMLElement;
@@ -182,7 +187,27 @@ export function mountViewSwitcher(host: ViewSwitcherHost): ViewSwitcherHandle | 
 	});
 
 	draw();
-	return { settings, update: draw };
+	return { settings, header: host.header, el, update: draw };
+}
+
+/**
+ * Keep a mounted switcher in step with the view now on show. A view of a
+ * seamless kind hides the card's header, so a switcher drawn into it would
+ * have nowhere to sit; the next view brings the header back. When the header
+ * state changes the switcher is drawn again for the new state, otherwise it
+ * just updates.
+ */
+export function syncViewSwitcher(
+	host: ViewSwitcherHost,
+	current: ViewSwitcherHandle | null,
+): ViewSwitcherHandle | null {
+	if (current && current.header === host.header) {
+		current.update();
+		return current;
+	}
+	current?.el?.remove();
+	host.head.removeClass("has-header-tabs", "has-header-replace");
+	return mountViewSwitcher(host);
 }
 
 /** The drop-down style: one button naming the view on show, opening a menu of
