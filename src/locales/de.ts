@@ -5552,7 +5552,10 @@ export const de: Translations = {
 			placements: {
 				auto: "Automatisch",
 				header: "In der Kopfzeile",
+				"header-tabs": "In der Kopfzeile neben dem Titel",
+				"header-replace": "Statt der Kopfzeile",
 				"top-left": "Ecke oben links",
+				"top-center": "Oben mittig",
 				"top-right": "Ecke oben rechts",
 				"bottom-left": "Ecke unten links",
 				"bottom-right": "Ecke unten rechts",

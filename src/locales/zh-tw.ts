@@ -5089,7 +5089,10 @@ export const zhTW: Translations = {
 			placements: {
 				auto: "自動",
 				header: "標題列中",
+				"header-tabs": "標題列中，緊鄰標題",
+				"header-replace": "代替標題列",
 				"top-left": "左上角",
+				"top-center": "頂部置中",
 				"top-right": "右上角",
 				"bottom-left": "左下角",
 				"bottom-right": "右下角",
