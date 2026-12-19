@@ -12774,6 +12774,125 @@ body.hearth-dv-resizing {
 	transform: scale(1.3);
 }
 
+/* The centred top placement: the same floating switcher the corners draw,
+ * pinned to the middle of the card's top edge instead of a corner. */
+.hearth-view-switch.is-top-center {
+	top: 6px;
+	left: 50%;
+	transform: translateX(-50%);
+}
+
+/* ---- Folder tabs in the card header ------------------------------------- */
+
+/* "In the header, beside the title" and "Instead of the header" draw folder
+ * tabs: a tinted shelf with the tabs on it, the tab on show filled with the
+ * card surface and open at the bottom, so it reads as the same plane
+ * continuing into the body (the Tasks card's filter tabs). The shelf pulls
+ * down one pixel over the header's rule, which the active tab's fill covers. */
+.hearth-view-switch.is-header-tabs,
+.hearth-view-switch.is-header-replace {
+	align-items: flex-end;
+	gap: 1px;
+	padding: 2px 4px 0;
+	border: none;
+	border-radius: 10px 10px 0 0;
+	background: color-mix(in srgb, var(--text-normal) 9%, var(--hearth-card-surface, var(--background-primary)));
+	margin-bottom: -1px;
+}
+
+/* Beside the title: the header keeps its row; the shelf follows the title. */
+.hearth-view-switch.is-header-tabs {
+	flex: 0 1 auto;
+	margin-left: 10px;
+	/* The shelf ends one pixel below the header's rule; an inset line in the
+	 * rule's colour keeps that rule running through the shelf's side padding
+	 * (the tabs paint over it, the active one with the card surface). */
+	box-shadow: inset 0 -1px 0 var(--background-modifier-border);
+}
+
+/* Instead of the header: the header itself becomes the shelf, so the strip
+ * spans the card's top edge and the title gives way to it. */
+.hearth-card-head.has-header-replace {
+	align-items: flex-end;
+	padding: 6px 8px 0;
+	background: color-mix(in srgb, var(--text-normal) 9%, var(--hearth-card-surface, var(--background-primary)));
+}
+
+.hearth-card-head.has-header-replace .hearth-card-title {
+	display: none;
+}
+
+/* An untitled card hides its header; the tab row is that header now. */
+.hearth-card-head.is-untitled.has-header-replace {
+	display: flex;
+}
+
+.hearth-view-switch.is-header-replace {
+	flex: 1 1 auto;
+	padding: 0;
+	border-radius: 0;
+	background: none;
+}
+
+/* Beside the title, the header's own rule is the tabs' baseline. */
+.hearth-card-head.has-header-tabs {
+	align-items: flex-end;
+	padding-bottom: 0;
+}
+
+.hearth-card-head.has-header-tabs .hearth-card-title {
+	align-self: center;
+}
+
+.hearth-view-switch.is-header-tabs .hearth-view-switch-btn,
+.hearth-view-switch.is-header-replace .hearth-view-switch-btn {
+	height: 28px;
+	box-sizing: border-box;
+	padding: 3px 10px 4px;
+	border: 1px solid transparent;
+	border-bottom: 1px solid var(--background-modifier-border);
+	border-radius: 10px 10px 0 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-muted);
+	font-size: 0.78rem;
+	font-weight: 500;
+	line-height: 1.2;
+}
+
+.hearth-view-switch.is-header-tabs .hearth-view-switch-btn:hover,
+.hearth-view-switch.is-header-replace .hearth-view-switch-btn:hover {
+	background: var(--background-modifier-active-hover);
+	color: var(--text-normal);
+}
+
+.hearth-view-switch.is-header-tabs .hearth-view-switch-btn.is-active,
+.hearth-view-switch.is-header-replace .hearth-view-switch-btn.is-active {
+	background: var(--hearth-card-surface, var(--background-primary));
+	border-color: var(--background-modifier-border);
+	/* No baseline under the active tab: its fill is the content surface, so it
+	 * reads as the same plane continuing below the shelf. */
+	border-bottom-color: transparent;
+	color: var(--text-normal);
+	box-shadow: none;
+}
+
+/* The Expressive frame drops the header's rule and pads it differently; the
+ * header-tab placements keep their own geometry there. */
+.hearth-card.is-x-frame .hearth-card-head.has-header-tabs:not(.is-editing) {
+	align-items: flex-end;
+	padding-bottom: 0;
+}
+
+.hearth-card.is-x-frame .hearth-card-head.has-header-replace:not(.is-editing) {
+	align-items: flex-end;
+	padding: 10px 14px 0;
+}
+
+.hearth-compact .hearth-card-head.has-header-replace {
+	padding: 4px 6px 0;
+}
+
 /* Drop-to-merge on the arrange board: the card under the pointer, once the
  * hold has armed the merge, and the card being dropped into it. */
 .hearth-card.is-merge-target {
