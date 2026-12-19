@@ -1816,11 +1816,18 @@ export type EmbedImagePosition =
 
 /** Where a card's view switcher sits. "auto" is the header on a titled card
  * and the top-right corner on an untitled (headerless) one; "hidden" draws no
- * control at all, leaving the switch to swiping, rotation or the keyboard. */
+ * control at all, leaving the switch to swiping, rotation or the keyboard.
+ * "header-tabs" draws folder tabs in the header after the title;
+ * "header-replace" draws them instead of the header (no title); "top-center"
+ * floats centred on the top edge like the corner placements do in their
+ * corners. */
 export type ViewSwitcherPlacement =
 	| "auto"
 	| "header"
+	| "header-tabs"
+	| "header-replace"
 	| "top-left"
+	| "top-center"
 	| "top-right"
 	| "bottom-left"
 	| "bottom-right"
