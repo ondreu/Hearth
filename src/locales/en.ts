@@ -5559,7 +5559,10 @@ export const en = {
 			placements: {
 				auto: "Automatic",
 				header: "In the header",
+				"header-tabs": "In the header, beside the title",
+				"header-replace": "Instead of the header",
 				"top-left": "Top left corner",
+				"top-center": "Top center",
 				"top-right": "Top right corner",
 				"bottom-left": "Bottom left corner",
 				"bottom-right": "Bottom right corner",

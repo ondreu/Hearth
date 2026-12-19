@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	activeViewCard,
 	activeViewIndex,
+	applyDefaultViewSwitcher,
 	cardViews,
 	detachView,
 	foldSecondViews,
@@ -18,6 +19,7 @@ import {
 	splitViews,
 	stepViewIndex,
 	stripFrame,
+	usesHeaderTabs,
 	withViews,
 } from "../src/cardviews";
 import { cloneCard } from "../src/cards";
@@ -156,6 +158,41 @@ describe("merging", () => {
 		const ids = cardViews(host).map((c) => c.id);
 		expect(new Set(ids).size).toBe(ids.length);
 	});
+
+	it("starts a freshly multi-view card on tabs instead of the header", () => {
+		const host = card("a");
+		mergeCards(host, card("o"));
+		expect(host.viewSwitcher).toEqual({ placement: "header-replace" });
+	});
+
+	it("keeps the placement a card already chose, and keeps its other switcher settings", () => {
+		const chosen = card("a", { viewSwitcher: { placement: "bottom-left", style: "dots" } });
+		mergeCards(chosen, card("o"));
+		expect(chosen.viewSwitcher).toEqual({ placement: "bottom-left", style: "dots" });
+		const styled = card("b", { viewSwitcher: { style: "dots" } });
+		mergeCards(styled, card("o"));
+		expect(styled.viewSwitcher).toEqual({ style: "dots", placement: "header-replace" });
+	});
+});
+
+describe("the default switcher for new multi-view cards", () => {
+	it("writes nothing onto a card with a single view", () => {
+		const c = card("a");
+		applyDefaultViewSwitcher(c);
+		expect(c.viewSwitcher).toBeUndefined();
+	});
+
+	it("writes the header tabs onto a card with views and no placement", () => {
+		const c = card("a", { views: [card("b")] });
+		applyDefaultViewSwitcher(c);
+		expect(c.viewSwitcher).toEqual({ placement: "header-replace" });
+	});
+
+	it("never overrides a placement the card carries", () => {
+		const c = card("a", { views: [card("b")], viewSwitcher: { placement: "top-right" } });
+		applyDefaultViewSwitcher(c);
+		expect(c.viewSwitcher).toEqual({ placement: "top-right" });
+	});
 });
 
 describe("reordering", () => {
@@ -244,7 +281,7 @@ describe("moving views out", () => {
 describe("the switcher's settings", () => {
 	it("defaults to tabs in the header of a titled card, in a corner on hover otherwise", () => {
 		const host = threeViews();
-		expect(resolveViewSwitcher(host, true)).toMatchObject({
+		expect(resolveViewSwitcher(host, "titled")).toMatchObject({
 			placement: "header",
 			style: "tabs",
 			reveal: "always",
@@ -253,13 +290,53 @@ describe("the switcher's settings", () => {
 			rotateSec: 0,
 			narrow: "switcher",
 		});
-		expect(resolveViewSwitcher(host, false)).toMatchObject({ placement: "top-right", reveal: "hover" });
+		expect(resolveViewSwitcher(host, "untitled")).toMatchObject({ placement: "top-right", reveal: "hover" });
+		expect(resolveViewSwitcher(host, "none")).toMatchObject({ placement: "top-right", reveal: "hover" });
 	});
 
 	it("moves a header switcher into a corner on a card without a header", () => {
 		const host = threeViews();
 		host.viewSwitcher = { placement: "header" };
-		expect(resolveViewSwitcher(host, false).placement).toBe("top-right");
+		expect(resolveViewSwitcher(host, "untitled").placement).toBe("top-right");
+	});
+
+	it("floats a top-center switcher on hover", () => {
+		const host = threeViews();
+		host.viewSwitcher = { placement: "top-center" };
+		expect(resolveViewSwitcher(host, "titled")).toMatchObject({ placement: "top-center", reveal: "hover" });
+	});
+
+	it("draws folder tabs in the header whatever the saved style says", () => {
+		const host = threeViews();
+		host.viewSwitcher = { placement: "header-tabs", style: "dropdown" };
+		expect(resolveViewSwitcher(host, "titled")).toMatchObject({
+			placement: "header-tabs",
+			style: "tabs",
+			reveal: "always",
+		});
+		host.viewSwitcher = { placement: "header-replace", style: "dots" };
+		expect(resolveViewSwitcher(host, "titled")).toMatchObject({
+			placement: "header-replace",
+			style: "tabs",
+			reveal: "always",
+		});
+	});
+
+	it("moves header-tabs off a headerless card, but lets header-replace stand in for a missing title", () => {
+		const host = threeViews();
+		host.viewSwitcher = { placement: "header-tabs" };
+		expect(resolveViewSwitcher(host, "untitled").placement).toBe("top-right");
+		expect(resolveViewSwitcher(host, "none").placement).toBe("top-right");
+		host.viewSwitcher = { placement: "header-replace" };
+		expect(resolveViewSwitcher(host, "untitled").placement).toBe("header-replace");
+		expect(resolveViewSwitcher(host, "none").placement).toBe("top-right");
+	});
+
+	it("names the placements that draw header tabs", () => {
+		expect(usesHeaderTabs("header-tabs")).toBe(true);
+		expect(usesHeaderTabs("header-replace")).toBe(true);
+		expect(usesHeaderTabs("header")).toBe(false);
+		expect(usesHeaderTabs("top-center")).toBe(false);
 	});
 
 	it("keeps rotation between 3 seconds and an hour, or off", () => {
@@ -277,6 +354,9 @@ describe("the switcher's settings", () => {
 		).toEqual({ style: "dots", rotateSec: 3, swipe: false });
 		expect(sanitizeViewSwitcher({ placement: "nowhere" })).toBeUndefined();
 		expect(sanitizeViewSwitcher("tabs")).toBeUndefined();
+		expect(sanitizeViewSwitcher({ placement: "top-center" })).toEqual({ placement: "top-center" });
+		expect(sanitizeViewSwitcher({ placement: "header-replace" })).toEqual({ placement: "header-replace" });
+		expect(sanitizeViewSwitcher({ placement: "header-tabs" })).toEqual({ placement: "header-tabs" });
 	});
 });
 

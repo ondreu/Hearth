@@ -1224,7 +1224,7 @@ export const ko: Translations = {
 			switcher: "전환기",
 			placement: "위치",
 			placementDesc: "전환기를 표시할 위치입니다. 자동은 제목이 있는 카드의 머리글, 제목이 없는 카드의 오른쪽 위에 표시합니다.",
-			placements: { auto: "자동", header: "머리글", "top-left": "왼쪽 위", "top-right": "오른쪽 위", "bottom-left": "왼쪽 아래", "bottom-right": "오른쪽 아래", hidden: "숨김" },
+			placements: { auto: "자동", header: "머리글", "header-tabs": "머리글에서 제목 옆", "header-replace": "머리글 대신", "top-left": "왼쪽 위", "top-center": "위 가운데", "top-right": "오른쪽 위", "bottom-left": "왼쪽 아래", "bottom-right": "오른쪽 아래", hidden: "숨김" },
 			hiddenNote: "전환기를 표시하지 않습니다. 스와이프, 회전 또는 카드 설정으로 보기를 바꿀 수 있습니다.",
 			style: "스타일",
 			styleDesc: "보기 선택 항목의 표시 방식입니다. 좁은 카드에서는 드롭다운이 적합합니다.",

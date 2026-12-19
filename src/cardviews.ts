@@ -178,7 +178,10 @@ export interface ResolvedViewSwitcher {
 export const VIEW_SWITCHER_PLACEMENTS: readonly ViewSwitcherPlacement[] = [
 	"auto",
 	"header",
+	"header-tabs",
+	"header-replace",
 	"top-left",
+	"top-center",
 	"top-right",
 	"bottom-left",
 	"bottom-right",
@@ -191,24 +194,42 @@ export const VIEW_SWITCHER_NARROW: readonly ViewSwitcherNarrow[] = ["switcher", 
 /** The longest rotation interval offered, in seconds (an hour). */
 export const VIEW_ROTATE_MAX = 3600;
 
+/** What a card gives a header switcher to sit in: a header with a title
+ * ("titled"), the hidden header of an untitled card ("untitled"), or nothing
+ * at all — a seamless card paints no frame ("none"). */
+export type SwitcherHeader = "titled" | "untitled" | "none";
+
+/** Whether `placement` draws folder tabs in the card's header — beside the
+ * title or in its place. Those two always draw tabs, whatever `style` says. */
+export function usesHeaderTabs(placement: ViewSwitcherPlacement): boolean {
+	return placement === "header-tabs" || placement === "header-replace";
+}
+
 /**
- * The switcher `card` gets. `titled` says whether the card shows a header: the
- * "auto" placement is the header when it does and the top-right corner when it
- * doesn't, which is how the embed card's second-view switcher always behaved.
- * A floating switcher shows on hover unless told otherwise; one in the header
- * always shows, since the header is there anyway.
+ * The switcher `card` gets. `header` says what the card gives a header
+ * switcher to sit in: the "auto" placement is the header when the card has a
+ * title and the top-right corner when it hasn't, which is how the embed card's
+ * second-view switcher always behaved. A floating switcher shows on hover
+ * unless told otherwise; one in the header always shows, since the header is
+ * there anyway.
  */
-export function resolveViewSwitcher(card: DashboardCard, titled: boolean): ResolvedViewSwitcher {
+export function resolveViewSwitcher(card: DashboardCard, header: SwitcherHeader): ResolvedViewSwitcher {
 	const cfg: ViewSwitcherConfig = card.viewSwitcher ?? {};
 	let placement = cfg.placement ?? "auto";
-	if (placement === "auto") placement = titled ? "header" : "top-right";
+	if (placement === "auto") placement = header === "titled" ? "header" : "top-right";
 	// A header switcher on a card with no header would have nowhere to go.
-	if (placement === "header" && !titled) placement = "top-right";
+	if (placement === "header" && header !== "titled") placement = "top-right";
+	if (placement === "header-tabs" && header !== "titled") placement = "top-right";
+	// "Instead of the header" draws its own row, so an untitled card suits it;
+	// only a seamless card, which paints no frame, has nowhere for it.
+	if (placement === "header-replace" && header === "none") placement = "top-right";
+	const folderTabs = usesHeaderTabs(placement);
+	const inHeader = placement === "header" || folderTabs;
 	return {
 		placement,
-		style: cfg.style ?? "tabs",
+		style: folderTabs ? "tabs" : (cfg.style ?? "tabs"),
 		label: cfg.label ?? "label",
-		reveal: placement === "header" ? "always" : (cfg.reveal ?? "hover"),
+		reveal: inHeader ? "always" : (cfg.reveal ?? "hover"),
 		rememberView: cfg.rememberView === true,
 		rotateSec: rotateSeconds(cfg.rotateSec),
 		swipe: cfg.swipe !== false,
@@ -251,6 +272,15 @@ export function sanitizeViewSwitcher(raw: unknown): ViewSwitcherConfig | undefin
 }
 
 // ---- Shaping the views -------------------------------------------------------
+
+/** A card that has just become multi-view starts on folder tabs in place of
+ * its header. A card with fewer than two views, or one that already carries a
+ * placement of its own, is left alone. */
+export function applyDefaultViewSwitcher(card: DashboardCard): void {
+	if (cardViews(card).length < 2) return;
+	if (card.viewSwitcher?.placement !== undefined) return;
+	card.viewSwitcher = { ...card.viewSwitcher, placement: "header-replace" };
+}
 
 /** Take the frame off a card so it can sit inside another card as a view.
  * Mutates and returns `card`. The kept `x/y/w/h` are zeroed rather than
@@ -302,6 +332,7 @@ export function mergeCards(host: DashboardCard, other: DashboardCard): void {
 	}
 	stripFrame(other);
 	host.views = views;
+	applyDefaultViewSwitcher(host);
 }
 
 /**
