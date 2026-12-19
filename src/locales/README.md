@@ -12,6 +12,7 @@ truth; every other locale is type-checked against it.
 | `de` | German — Deutsch | [`de.ts`](de.ts) |
 | `fr` | French — Français | [`fr.ts`](fr.ts) |
 | `ko` | Korean — 한국어 | [`ko.ts`](ko.ts) |
+| `ru` | Russian — Русский | [`ru.ts`](ru.ts) |
 | `zh` | Simplified Chinese — 简体中文 | [`zh.ts`](zh.ts) |
 | `zh-tw` | Traditional Chinese — 繁體中文 | [`zh-tw.ts`](zh-tw.ts) |
 
