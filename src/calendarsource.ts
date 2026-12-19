@@ -37,6 +37,7 @@ import {
 	type CheckboxLayerOptions,
 	type CheckboxTask,
 } from "./checkboxtasks";
+import { tasksCards, loadCalendarTasks } from "./taskcardcalendar";
 import { setCheckboxTaskDone } from "./cards/tasks";
 import { t } from "./i18n";
 import { cachedCalendar, eventsByDay, expandEvents, loadCalendar, type IcsOccurrence } from "./ics";
@@ -57,6 +58,8 @@ import {
 	taskNotesEvents,
 	taskNotesMeta,
 	taskNotesSubscriptions,
+	DEFAULT_TASKNOTES_LAYERS,
+	type TaskNotesTask,
 	type TaskNotesLayerOptions,
 	type TaskNotesMeta,
 	type TaskNotesSetup,
@@ -224,6 +227,7 @@ export function buildTaskNotesSource(view: CardHost, cfg: TaskNotesSourceConfig 
 		layers: {
 			scheduled: pick(cfg.scheduled, setup.calendar.scheduled),
 			due: pick(cfg.due, setup.calendar.due),
+			dateRange: cfg.dateRange === true,
 			recurring: pick(cfg.recurring, setup.calendar.recurring),
 			timeblocks: pick(cfg.timeblocks, setup.calendar.timeblocks),
 			completed: cfg.completed ?? true,
@@ -253,8 +257,21 @@ export function buildIcsContext(
 		destroyed = true;
 	});
 
-	const taskNotes = buildTaskNotesSource(view, cfg.taskNotes);
-	const checkboxes = buildCheckboxSource(cfg.checkboxTasks);
+	const linked = cfg.tasksCardId
+		? tasksCards(view.plugin.settings).find(({ card }) => card.id === cfg.tasksCardId)?.card
+		: undefined;
+	const taskNotes = cfg.tasksCardId ? null : buildTaskNotesSource(view, cfg.taskNotes);
+	const checkboxes = cfg.tasksCardId ? null : buildCheckboxSource(cfg.checkboxTasks);
+	const setup = linked ? readTaskNotesSetup(view.app) : null;
+	let linkedTasks: TaskNotesTask[] = [];
+	const loadLinked = (): void => {
+		if (!linked) return;
+		void loadCalendarTasks(view, linked.tasks ?? {}, cfg.tasksCardRange === true).then((tasks) => {
+			if (destroyed) return;
+			linkedTasks = tasks;
+			redraw?.();
+		}).catch((err: unknown) => console.error("Hearth: could not load calendar tasks", err));
+	};
 	// TaskNotes' own calendar subscriptions, mirrored onto this card unless the
 	// user turned that off. They keep their TaskNotes colour and name. The list
 	// is re-read on every load: TaskNotes keeps it in its plugin data, which
@@ -290,6 +307,7 @@ export function buildIcsContext(
 	const eventColor = (ev: IcsOccurrence): string =>
 		taskNotesMeta(ev)?.color || color(ev.sourceId);
 	const label = (id: string | undefined): string => {
+		if (linked && id === linked.id) return linked.title || "Tasks";
 		if (id === TASKNOTES_SOURCE_ID) return t().cards.calendar.taskNotesSource;
 		if (id === CHECKBOX_SOURCE_ID) return t().cards.calendar.checkboxSource;
 		const subscription = sub(id);
@@ -374,7 +392,16 @@ export function buildIcsContext(
 		}
 		occ.push(...taskNotesOccurrences(startMs, endMs));
 		occ.push(...checkboxOccurrences(startMs, endMs));
-		byDay = eventsByDay(occ);
+		if (linked && setup) {
+			const entries = taskNotesEvents(linkedTasks, setup, {
+				...DEFAULT_TASKNOTES_LAYERS, dateRange: cfg.tasksCardRange === true,
+				recurring: linked.tasks?.source === "tasknotes", colorBy: linked.tasks?.source === "tasknotes" ? "status" : "fixed",
+				fallbackColor: "var(--interactive-accent)",
+			}, startMs, endMs);
+			for (const entry of entries) entry.sourceId = linked.id;
+			occ.push(...entries);
+		}
+		byDay = eventsByDay(occ, startMs, endMs);
 	};
 
 	const load = (force: boolean): void => {
@@ -411,8 +438,8 @@ export function buildIcsContext(
 		color,
 		eventColor,
 		label,
-		hasSources: sources.length > 0 || taskNotes !== null || checkboxes !== null,
-		multiSource: sources.length + subs.length + (taskNotes ? 1 : 0) + (checkboxes ? 1 : 0) > 1,
+		hasSources: !!linked || sources.length > 0 || taskNotes !== null || checkboxes !== null,
+		multiSource: sources.length + subs.length + (linked ? 1 : 0) + (taskNotes ? 1 : 0) + (checkboxes ? 1 : 0) > 1,
 		eventNote: cfg.eventNote,
 		taskNotes,
 		checkboxTasks: checkboxes,
@@ -423,9 +450,11 @@ export function buildIcsContext(
 		},
 		refresh: () => {
 			invalidate();
+			loadLinked();
 			if (!destroyed) redraw?.();
 		},
 		start: () => {
+			loadLinked();
 			load(false);
 			// ttlMs above keeps using the configured interval; the minimal tier only
 			// drops the timer, so subscriptions still load on render and on an
@@ -464,6 +493,18 @@ export function openDailyNote(
 			else new Notice(t().notices.couldNotCreateNoteForDay(day.format("MMM D, YYYY")));
 		});
 	}
+}
+
+/** Only the part of a timed task that falls on this local calendar date. */
+export function taskHoursOnDay(ev: IcsOccurrence, day: Moment, format = "LT"): string | null {
+	if (!taskNotesMeta(ev)?.range?.timed || ev.end === null) return null;
+	const start = day.clone().startOf("day");
+	const midnight = start.clone().add(1, "day").valueOf();
+	const from = moment(new Date(Math.max(ev.start, start.valueOf()))).format(format);
+	const to = moment(new Date(Math.min(ev.end, midnight))).format(format);
+	if (ev.end >= midnight && format === "HH:mm") return from + "–24:00";
+	if (ev.start <= start.valueOf() && ev.end >= midnight) return t().cards.calendar.allDay;
+	return from + "–" + to;
 }
 
 /** A one-line time label for an event: its start–end range, or "All day". */
@@ -591,7 +632,7 @@ class EventDetailModal extends HearthModal {
 		open.createSpan({
 			text: task.kind === "timeblock"
 				? t().cards.calendar.openDailyNote
-				: checkboxTaskMeta(task)
+				: checkboxTaskMeta(task) || (task.cardLine ?? -1) >= 0
 					? t().cards.calendar.openTaskLine
 					: t().cards.calendar.openTaskNote,
 		});
@@ -615,11 +656,12 @@ class EventDetailModal extends HearthModal {
 	 * won't open) falls back to the note itself. */
 	private async openTaskTarget(task: TaskNotesMeta): Promise<void> {
 		const checkbox = checkboxTaskMeta(task);
-		if (checkbox) {
+		const line = checkbox?.line ?? task.cardLine;
+		if (line !== undefined && line >= 0) {
 			// A checkbox task opens its note scrolled to the task's line.
-			const file = this.app.vault.getFileByPath(checkbox.path);
+			const file = this.app.vault.getFileByPath(task.path);
 			if (file) {
-				void openFile(this.view, file, "card", null, { eState: { line: checkbox.line } });
+				void openFile(this.view, file, "card", null, { eState: { line } });
 				this.close();
 			} else {
 				new Notice(t().notices.couldNotOpenTaskNote);
@@ -742,7 +784,8 @@ export function showDayMenu(
 	}
 	menu.addItem((item) => item.setTitle(t().cards.calendar.eventsHeading).setIsLabel(true));
 	for (const ev of events) {
-		const time = ev.allDay ? t().cards.calendar.allDay : moment(new Date(ev.start)).format("LT");
+		const time = taskHoursOnDay(ev, day) ??
+			(ev.allDay ? t().cards.calendar.allDay : moment(new Date(ev.start)).format("LT"));
 		// TaskNotes entries are recognisable in the picker too: a checked circle
 		// for a finished task, a target for a deadline, a block for a timeblock.
 		const task = taskNotesMeta(ev);
@@ -797,6 +840,7 @@ function renderTaskCompleteBox(
  * its source allows it, a TaskNotes task (never a timeblock) when TaskNotes'
  * source does. */
 export function canComplete(task: TaskNotesMeta, ics: IcsContext): boolean {
+	if (task.cardLine !== undefined) return false;
 	if (checkboxTaskMeta(task)) return ics.checkboxTasks?.allowComplete === true;
 	return task.kind !== "timeblock" && ics.taskNotes?.allowComplete === true;
 }
@@ -852,7 +896,8 @@ export function renderEventRow(
 
 	if (chips.time) {
 		const time = row.createDiv("hearth-agenda-evtime");
-		time.setText(ev.allDay ? t().cards.calendar.allDay : moment(new Date(ev.start)).format("LT"));
+		time.setText(taskHoursOnDay(ev, day) ??
+			(ev.allDay ? t().cards.calendar.allDay : moment(new Date(ev.start)).format("LT")));
 	}
 
 	const body = row.createDiv("hearth-agenda-evbody");
@@ -942,8 +987,8 @@ export function calendarChipsEditor(
 		(on) => (chips.source = on ? undefined : false),
 	);
 
-	const taskNotesOn = cfg.taskNotes?.enabled === true;
-	if (!taskNotesOn && cfg.checkboxTasks?.enabled !== true) return;
+	const taskNotesOn = !cfg.tasksCardId && cfg.taskNotes?.enabled === true;
+	if (!taskNotesOn && !cfg.tasksCardId && cfg.checkboxTasks?.enabled !== true) return;
 
 	toggle(
 		strings.chipStatus,
@@ -977,6 +1022,41 @@ export function calendarChipsEditor(
 		() => chips.timeblock !== false,
 		(on) => (chips.timeblock = on ? undefined : false),
 	);
+}
+
+/** Use one linked Tasks card or the standalone layers, so a task is never read twice. */
+export function calendarTasksEditor(ctx: CardEditorContext, containerEl: HTMLElement, cfg: CalendarSourcesConfig): void {
+	const strings = t().editors.calendar;
+	const cards = tasksCards(ctx.opts.settings);
+	const selected = cards.some(({ card }) => card.id === cfg.tasksCardId);
+	if (cards.length || cfg.tasksCardId) {
+		new Setting(containerEl).setName(strings.tasksCard).addDropdown((dropdown) => {
+			dropdown.addOption("", strings.standaloneTasks);
+			for (const { board, card } of cards) {
+				dropdown.addOption(card.id, [board, card.title || "Tasks", card.tasks?.source ?? "checkbox"].filter(Boolean).join(" · "));
+			}
+			if (cfg.tasksCardId && !selected) {
+				dropdown.addOption(cfg.tasksCardId, strings.missingTasksCard);
+			}
+			dropdown.setValue(cfg.tasksCardId ?? "").onChange((v) => {
+				cfg.tasksCardId = v || undefined;
+				ctx.opts.save();
+				ctx.requestRender();
+			});
+		});
+	}
+	if (!cfg.tasksCardId) {
+		taskNotesSourceEditor(ctx, containerEl, cfg);
+		checkboxTasksSourceEditor(ctx, containerEl, cfg);
+		return;
+	}
+	if (!selected) return;
+	new Setting(containerEl).setName(strings.taskNotesDateRange).setDesc(strings.tasksCardRangeDesc)
+		.addToggle((tg) => tg.setValue(cfg.tasksCardRange === true).onChange((v) => {
+			cfg.tasksCardRange = v || undefined;
+			ctx.opts.save();
+			ctx.requestRender();
+		}));
 }
 
 /** The "TaskNotes" section of the calendar editor: switch TaskNotes on as an
@@ -1058,6 +1138,16 @@ export function taskNotesSourceEditor(
 		(v) => (tn.due = v),
 		setup.calendar.due,
 	);
+	new Setting(containerEl)
+		.setName(strings.taskNotesDateRange)
+		.setDesc(strings.taskNotesDateRangeDesc)
+		.addToggle((tg) =>
+			tg.setValue(tn.dateRange === true).onChange((v) => {
+				tn.dateRange = v || undefined;
+				ctx.opts.save();
+				ctx.requestRender();
+			}),
+		);
 	layer(
 		strings.taskNotesRecurring,
 		strings.taskNotesRecurringDesc,

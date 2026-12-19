@@ -655,6 +655,9 @@ export interface IcsSource {
  * other.
  */
 export interface CalendarSourcesConfig {
+	/** Optional Tasks card to use in place of the standalone task sources. */
+	tasksCardId?: string;
+	tasksCardRange?: boolean;
 	/** External ICS calendars overlaid on the card. */
 	sources?: IcsSource[];
 	/** Auto-refresh interval for external calendars, in minutes. 0 (or omitted →
@@ -793,6 +796,8 @@ export interface TaskNotesSourceConfig {
 	scheduled?: boolean;
 	/** Draw tasks on their `due` date. */
 	due?: boolean;
+	/** Mark the days between a one-off task's scheduled and due dates when both layers are shown. */
+	dateRange?: boolean;
 	/** Unroll recurring tasks into one entry per occurrence. Off draws only the
 	 * task's anchor date. */
 	recurring?: boolean;

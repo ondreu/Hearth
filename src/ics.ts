@@ -616,15 +616,18 @@ function parseRRule(raw: string): RRule | null {
  * events sort first, then by start time. Spans are capped so a runaway event
  * can't fill unbounded days.
  */
-export function eventsByDay(occ: IcsOccurrence[]): Map<string, IcsOccurrence[]> {
+export function eventsByDay(occ: IcsOccurrence[], windowStart = -Infinity, windowEnd = Infinity): Map<string, IcsOccurrence[]> {
 	const map = new Map<string, IcsOccurrence[]>();
 	for (const o of occ) {
-		const startKey = localDayKey(o.start);
+		if (o.start >= windowEnd || (o.end ?? o.start) < windowStart) continue;
+		const first = Math.max(windowStart, o.start);
+		const startKey = localDayKey(first);
+		if (o.end !== null && o.end > o.start && o.end <= first) continue;
 		add(map, startKey, o);
 		if (o.end === null) continue;
-		// The last covered day: all-day DTEND is exclusive, so step back a ms.
-		const lastMs = o.allDay ? o.end - 1 : o.end;
-		let day = dayStart(o.start);
+		// Ends are exclusive, including a timed interval ending at midnight.
+		const lastMs = Math.min(o.end, windowEnd) - 1;
+		let day = dayStart(first);
 		const lastDay = dayStart(lastMs);
 		let guard = 0;
 		while (day < lastDay && guard < 366) {
