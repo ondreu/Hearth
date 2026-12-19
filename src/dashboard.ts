@@ -20,6 +20,7 @@ import {
 } from "./cardevents";
 import {
 	activeViewCard,
+	applyDefaultViewSwitcher,
 	cardViews,
 	detachView,
 	hasViews,
@@ -937,6 +938,7 @@ function addViewFromTemplate(card: DashboardCard, template: CardTemplateDef): nu
 	const taken = new Set(cardViews(card).map((c) => c.id));
 	while (taken.has(fresh.id)) fresh.id = `${fresh.id}-x`;
 	card.views = [...(card.views ?? []), fresh];
+	applyDefaultViewSwitcher(card);
 	return cardViews(card).length - 1;
 }
 

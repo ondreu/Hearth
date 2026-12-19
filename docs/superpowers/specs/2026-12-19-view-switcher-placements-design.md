@@ -66,6 +66,10 @@ tabs), not a new kind of tab.
   - `auto` is unchanged.
 - `resolveViewSwitcher` learns the header state as `"titled" | "untitled" |
   "none"` (`none` = seamless) instead of a boolean.
+- A card that becomes multi-view (a view added, another card merged in) starts
+  on `header-replace`: `applyDefaultViewSwitcher` writes the placement when
+  the card has two or more views and carries no placement of its own. Existing
+  multi-view cards keep `auto`; an explicit choice is never overwritten.
 - Settings: with `header-tabs` / `header-replace` the Style dropdown is hidden
   (the tabs are the look); the Label dropdown still shows; Reveal is hidden
   (always shown), like `header` today.

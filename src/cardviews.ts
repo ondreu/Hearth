@@ -273,6 +273,15 @@ export function sanitizeViewSwitcher(raw: unknown): ViewSwitcherConfig | undefin
 
 // ---- Shaping the views -------------------------------------------------------
 
+/** A card that has just become multi-view starts on folder tabs in place of
+ * its header. A card with fewer than two views, or one that already carries a
+ * placement of its own, is left alone. */
+export function applyDefaultViewSwitcher(card: DashboardCard): void {
+	if (cardViews(card).length < 2) return;
+	if (card.viewSwitcher?.placement !== undefined) return;
+	card.viewSwitcher = { ...card.viewSwitcher, placement: "header-replace" };
+}
+
 /** Take the frame off a card so it can sit inside another card as a view.
  * Mutates and returns `card`. The kept `x/y/w/h` are zeroed rather than
  * deleted only because the type requires them; a view's are never read. */
@@ -323,6 +332,7 @@ export function mergeCards(host: DashboardCard, other: DashboardCard): void {
 	}
 	stripFrame(other);
 	host.views = views;
+	applyDefaultViewSwitcher(host);
 }
 
 /**

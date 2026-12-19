@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	activeViewCard,
 	activeViewIndex,
+	applyDefaultViewSwitcher,
 	cardViews,
 	detachView,
 	foldSecondViews,
@@ -156,6 +157,41 @@ describe("merging", () => {
 		mergeCards(host, card("x"));
 		const ids = cardViews(host).map((c) => c.id);
 		expect(new Set(ids).size).toBe(ids.length);
+	});
+
+	it("starts a freshly multi-view card on tabs instead of the header", () => {
+		const host = card("a");
+		mergeCards(host, card("o"));
+		expect(host.viewSwitcher).toEqual({ placement: "header-replace" });
+	});
+
+	it("keeps the placement a card already chose, and keeps its other switcher settings", () => {
+		const chosen = card("a", { viewSwitcher: { placement: "bottom-left", style: "dots" } });
+		mergeCards(chosen, card("o"));
+		expect(chosen.viewSwitcher).toEqual({ placement: "bottom-left", style: "dots" });
+		const styled = card("b", { viewSwitcher: { style: "dots" } });
+		mergeCards(styled, card("o"));
+		expect(styled.viewSwitcher).toEqual({ style: "dots", placement: "header-replace" });
+	});
+});
+
+describe("the default switcher for new multi-view cards", () => {
+	it("writes nothing onto a card with a single view", () => {
+		const c = card("a");
+		applyDefaultViewSwitcher(c);
+		expect(c.viewSwitcher).toBeUndefined();
+	});
+
+	it("writes the header tabs onto a card with views and no placement", () => {
+		const c = card("a", { views: [card("b")] });
+		applyDefaultViewSwitcher(c);
+		expect(c.viewSwitcher).toEqual({ placement: "header-replace" });
+	});
+
+	it("never overrides a placement the card carries", () => {
+		const c = card("a", { views: [card("b")], viewSwitcher: { placement: "top-right" } });
+		applyDefaultViewSwitcher(c);
+		expect(c.viewSwitcher).toEqual({ placement: "top-right" });
 	});
 });
 
