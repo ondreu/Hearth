@@ -923,6 +923,10 @@ export const zh: Translations = {
 				"标题旁绘制的标识。可以是 Lucide 图标 id（用 🔍 按钮浏览图标集）、" +
 				"表情或一两个字符、仓库中图片的路径（📷 按钮），或网络图片的网址。" +
 				"留空则使用 Hearth 水晶图标。每个面板都可以在自己的设置中覆盖此项。",
+			tabTitle: "标签页标题",
+			tabTitleDesc:
+				"Hearth 标签页上显示的文字。留空则使用默认值，该默认值取决于 Obsidian 的语言。" +
+				"所有面板共用同一个标题。",
 			tabIcon: "标签页图标",
 			tabIconDesc:
 				"用于 Hearth 标签页标题栏和侧边栏按钮的 Lucide 图标，取代 Hearth 水晶图标。" +
@@ -1743,6 +1747,7 @@ export const zh: Translations = {
 			favorites: "收藏",
 			text: "文本 / 速记",
 			recent: "最近文件",
+			"recent-modified": "最近修改",
 			folder: "文件夹内容",
 			links: "链接 / 启动台",
 			templater: "从模板新建笔记",
@@ -2004,6 +2009,28 @@ export const zh: Translations = {
 			types: "文件类型",
 			typesDesc: "只列出所选类型的文件。可任意组合；不选则显示所有类型。",
 		},
+		recentModified: {
+			display: "显示方式",
+			displayDesc: "紧凑的列表行，或图标位于名称上方的磁贴网格。",
+			displayList: "列表",
+			displayTiles: "磁贴",
+			titleAdvanced: "高级",
+			titleAdvancedDesc:
+				"用 Frontmatter 属性代替文件名来命名笔记——例如 aliases，或你的库专门用作标题的 title。" +
+				"没有该属性的笔记仍显示文件名；关闭时显示文件名。",
+			titleProperty: "从属性获取标题",
+			titlePropertyDesc:
+				"用该属性的第一个非空值作为笔记名称。属性名不区分大小写；没有该属性的笔记按文件名显示。",
+			titlePropertyPlaceholder: "aliases",
+			fit: "适应卡片高度",
+			fitDesc:
+				"按卡片高度能容纳的数量列出文件，而不是固定数量。调整卡片大小会改变显示数量。",
+			count: "文件数量",
+			countDesc: (max: number) =>
+				`列出最近修改的文件数量 — 最多 ${max} 个。`,
+			types: "文件类型",
+			typesDesc: "只列出所选类型的文件。可任意组合；不选则显示所有类型。",
+		},
 		bookmarks: {
 			heading: "文件夹书签",
 			folderTarget: "打开文件夹书签时",
@@ -2132,6 +2159,12 @@ export const zh: Translations = {
 				"此仓库中未启用 TaskNotes。请安装并启用它，才能将其作为日历来源。",
 			taskNotesEnabled: "使用 TaskNotes",
 			taskNotesEnabledDesc: "在此日历上绘制 TaskNotes 条目。",
+			tasksCard: "关联 Tasks 卡片",
+			standaloneTasks: "使用独立任务来源",
+			missingTasksCard: "Tasks 卡片不可用",
+			tasksCardRangeDesc: "非重复任务从开始日或计划日显示至到期日。按小时规划时，可填写两个日期时间，或在行任务标题前添加 08:00–19:00。",
+			taskNotesDateRange: "按日期范围显示任务",
+			taskNotesDateRangeDesc: "同时显示计划任务和到期日时，非重复任务从计划日到到期日每天都有标记。",
 			taskNotesScheduled: "计划任务",
 			taskNotesScheduledDesc: "任务显示在其计划日期上，长度按其时间估算确定。",
 			taskNotesDue: "到期日",
@@ -3634,6 +3667,7 @@ export const zh: Translations = {
 			bookmarksEmpty: "还没有书签",
 			favoritesEmpty: "请在设置中添加收藏",
 			recentEmpty: "没有最近文件",
+			recentModifiedEmpty: "尚未有文件被修改",
 			folderEmpty: "此文件夹为空",
 			folderMissing: (path: string) =>
 				path ? `找不到文件夹“${path}”` : "请在卡片设置中选择文件夹",
@@ -4510,6 +4544,7 @@ export const zh: Translations = {
 		bookmarks: "书签",
 		favorites: "收藏",
 		recent: "最近文件",
+		"recent-modified": "最近修改",
 		folder: "文件夹",
 		links: "链接 / 启动台",
 		templater: "从模板新建笔记",
@@ -4566,6 +4601,7 @@ export const zh: Translations = {
 		bookmarks: "您的 Obsidian 书签，一键可达",
 		favorites: "您在 Hearth 中标星的笔记",
 		recent: "您最近打开的文件",
+		"recent-modified": "您最近修改的文件",
 		folder: "文件夹下一层的内容，并可继续展开浏览",
 		links: "链接、笔记、命令与文件夹的启动台",
 		templater: "从 Templater 模板在您指定的文件夹中创建笔记的按钮",

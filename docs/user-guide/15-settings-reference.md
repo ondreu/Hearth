@@ -71,7 +71,7 @@ mode* section follows (see the Terminal mode section of
 
 ### Home
 
-*Title, title and tab icons, search visibility and overall content width.*
+*Title, title icon, tab title and icon, search visibility and overall content width.*
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -79,6 +79,7 @@ mode* section follows (see the Terminal mode section of
 | *Show search section* | On | Display the search and command bar with its results and filter buttons. Individual dashboards can override this |
 | *Title* | `Obsidian` | The heading text at the top of the home view |
 | *Title icon* | empty (the Hearth crystal) | Takes a Lucide icon id, an emoji or a couple of characters, a vault image path, or an image URL. Each dashboard can override it |
+| *Tab title* | empty (shown as "Home" in English) | The text on Hearth's tab. Empty follows Obsidian's language; one title for every dashboard |
 | *Tab icon* | empty (the Hearth crystal) | A Lucide icon for Hearth's tab header and ribbon button |
 | *Follow theme icon color* | Off | Draw the crystal icon and/or the title text in your theme's icon colour. **Off**, **Icon**, **Title**, **Icon and title** |
 | *Full width* | Off | Let the content fill the pane instead of stopping at the width below |

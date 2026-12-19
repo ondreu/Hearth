@@ -363,6 +363,8 @@ export function isCompletedStatus(setup: TaskNotesSetup, value: string): boolean
 
 /** A TaskNotes task, as read from one note's frontmatter. */
 export interface TaskNotesTask {
+	/** Tasks card line, for tasks that share a note. */
+	cardLine?: number;
 	path: string;
 	title: string;
 	status: string;
@@ -455,7 +457,10 @@ export type TaskNotesEntryKind = "scheduled" | "due" | "timeblock";
 /** The TaskNotes payload carried on an occurrence, so the calendar card can
  * style the entry, open the right note and complete the right occurrence. */
 export interface TaskNotesMeta {
+	cardLine?: number;
 	kind: TaskNotesEntryKind;
+	/** Full one-off task interval for a continuous calendar bar. End is exclusive. */
+	range?: { start: number; end: number; color: string; timed?: boolean };
 	/** The note the entry lives in: the task note, or the daily note holding
 	 * the timeblock. */
 	path: string;
@@ -498,6 +503,7 @@ export function taskNotesMeta(ev: IcsOccurrence): TaskNotesMeta | null {
 export interface TaskNotesLayerOptions {
 	scheduled: boolean;
 	due: boolean;
+	dateRange: boolean;
 	recurring: boolean;
 	timeblocks: boolean;
 	/** Include tasks whose status counts as complete. */
@@ -518,6 +524,7 @@ export interface TaskNotesLayerOptions {
 export const DEFAULT_TASKNOTES_LAYERS: TaskNotesLayerOptions = {
 	scheduled: true,
 	due: true,
+	dateRange: false,
 	recurring: true,
 	timeblocks: true,
 	completed: true,
@@ -597,6 +604,7 @@ function baseMeta(
 ): TaskNotesMeta {
 	return {
 		kind,
+		...(task.cardLine !== undefined ? { cardLine: task.cardLine } : {}),
 		path: task.path,
 		title: task.title,
 		status: task.status,
@@ -613,6 +621,73 @@ function baseMeta(
 	};
 }
 
+
+export function taskRange(ev: IcsOccurrence, date: number) {
+	const range = taskNotesMeta(ev)?.range;
+	return range && nextLocalDay(range.start) < range.end && date >= range.start && date < range.end ? range : undefined;
+}
+
+export interface TaskRangeBar {
+	first: number;
+	last: number;
+	lane: number;
+	event: IcsOccurrence;
+}
+
+/** One bar per task per visible week. Earlier starts take the upper lanes,
+ * and disjoint intervals share a lane. Paths distinguish same-title tasks. */
+export function taskRangeBars(days: number[], events: IcsOccurrence[][]): TaskRangeBar[] {
+	const byPath = new Map<string, TaskRangeBar>();
+	for (const [column, entries] of events.entries()) {
+		for (const ev of entries) {
+			const range = taskRange(ev, days[column]);
+			if (!range) continue;
+			const meta = taskNotesMeta(ev)!;
+			const key = JSON.stringify([ev.sourceId, meta.path, meta.cardLine]);
+			const existing = byPath.get(key);
+			if (existing) existing.last = column;
+			else byPath.set(key, {
+				first: column, last: column, lane: 0,
+				event: {
+					...ev,
+					...(!range.timed ? { start: range.start, end: range.end, allDay: true } : {}),
+					meta: { ...meta, color: range.color },
+				},
+			});
+		}
+	}
+	const bars = [...byPath.values()].sort((a, b) =>
+		a.event.start - b.event.start || b.event.end! - a.event.end! ||
+		taskNotesMeta(a.event)!.path.localeCompare(taskNotesMeta(b.event)!.path));
+	const laneEnds: number[] = [];
+	for (const bar of bars) {
+		const free = laneEnds.findIndex((last) => last < bar.first);
+		bar.lane = free < 0 ? laneEnds.length : free;
+		laneEnds[bar.lane] = bar.last;
+	}
+	return bars;
+}
+
+function nextLocalDay(ms: number): number {
+	const day = new Date(ms);
+	return new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime();
+}
+
+/** Fill only the visible gap between the scheduled block and the deadline.
+ * Both endpoints keep their own time, colour and task actions. */
+function addTaskRangeDays(
+	events: IcsEvent[], scheduled: IcsEvent, due: number, windowStart: number, windowEnd: number,
+): void {
+	const lastScheduled = scheduled.allDay ? scheduled.start : scheduled.end ?? scheduled.start;
+	const windowDay = new Date(windowStart).setHours(0, 0, 0, 0);
+	const end = Math.min(new Date(due).setHours(0, 0, 0, 0), windowEnd);
+	let day = Math.max(nextLocalDay(lastScheduled), windowDay);
+	while (day < end) {
+		const next = nextLocalDay(day);
+		events.push({ ...scheduled, uid: `${scheduled.uid}:${localDayKey(day)}`, start: day, end: next, allDay: true });
+		day = next;
+	}
+}
 
 /**
  * Build the calendar occurrences a set of TaskNotes tasks produces inside
@@ -639,51 +714,75 @@ export function taskNotesEvents(
 		// anchor date is drawn, exactly as a one-off would be.
 		const rule = opts.recurring ? rrule : null;
 
+		const key = task.cardLine === undefined ? task.path : task.path + ":" + task.cardLine;
+		const due = opts.due && task.due ? parseTaskDate(task.due) : null;
+		let range: TaskNotesMeta["range"];
 		if (opts.scheduled && task.scheduled) {
 			const at = parseTaskDate(task.scheduled);
 			if (at) {
 				const minutes = task.timeEstimate ?? setup.defaultTimeEstimate;
-				events.push({
-					uid: `tasknotes:${task.path}:scheduled`,
+				const meta = baseMeta(setup, task, opts, "scheduled");
+				const timed = opts.dateRange && due !== null && !task.recurrence &&
+					!at.allDay && !due.allDay && due.ms > at.ms;
+				if (timed) {
+					// A pair of explicit times is one interval. A due time at
+					// midnight does not occupy the following day.
+					if (due.ms <= windowStart || at.ms >= windowEnd) continue;
+					meta.range = {
+						start: new Date(at.ms).setHours(0, 0, 0, 0), end: nextLocalDay(due.ms - 1),
+						color: meta.color, timed: true,
+					};
+				} else if (opts.dateRange && due && !task.recurrence && nextLocalDay(at.ms) <= due.ms) {
+					range = { start: new Date(at.ms).setHours(0, 0, 0, 0), end: nextLocalDay(due.ms), color: meta.color };
+					meta.range = range;
+				}
+				const scheduled: IcsEvent = {
+					uid: `tasknotes:${key}:scheduled`,
 					summary: task.title,
 					location: "",
 					description: "",
 					url: "",
 					start: at.ms,
-					end: at.allDay
-						? at.ms + 86400_000
+					end: timed ? due.ms : at.allDay
+						? nextLocalDay(at.ms)
 						: minutes > 0
 							? at.ms + minutes * 60_000
 							: null,
 					allDay: at.allDay,
 					rrule: rule,
 					exdates: [],
-					meta: baseMeta(setup, task, opts, "scheduled"),
-				});
+					meta,
+				};
+				events.push(scheduled);
+				if (timed) continue;
+				if (range && due) {
+					addTaskRangeDays(events, scheduled, due.ms, windowStart, windowEnd);
+				}
 			}
 		}
 
-		if (opts.due && task.due) {
-			const at = parseTaskDate(task.due);
+		if (due && task.due) {
 			// A task with the same scheduled and due date would otherwise draw
 			// twice on the same day; TaskNotes shows the block once.
 			const sameAsScheduled =
 				opts.scheduled && task.scheduled ? task.due.slice(0, 10) === task.scheduled.slice(0, 10) : false;
-			if (at && !sameAsScheduled) {
+			if (!sameAsScheduled) {
+				const meta = baseMeta(setup, task, opts, "due");
+				if (range) meta.range = range;
 				events.push({
-					uid: `tasknotes:${task.path}:due`,
+					uid: `tasknotes:${key}:due`,
 					summary: task.title,
 					location: "",
 					description: "",
 					url: "",
-					start: at.ms,
-					end: at.allDay ? at.ms + 86400_000 : null,
-					allDay: at.allDay,
+					start: due.ms,
+					end: due.allDay ? nextLocalDay(due.ms) : null,
+					allDay: due.allDay,
 					// Only the scheduled series recurs; the due date of a recurring
 					// task follows its scheduled roll-forward, so it isn't unrolled.
 					rrule: task.scheduled ? null : rule,
 					exdates: [],
-					meta: baseMeta(setup, task, opts, "due"),
+					meta,
 				});
 			}
 		}

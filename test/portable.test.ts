@@ -109,6 +109,8 @@ function opinionatedVault(): HomeSettings {
 	s.title = "The archive";
 	s.showTitle = true;
 	s.titleIcon = "library";
+	s.tabTitle = "The archive";
+	s.tabIcon = "library";
 	s.themeColorTarget = "both";
 	s.backgroundKind = "image";
 	s.backgroundValue = "Attachments/wall.png";
@@ -151,6 +153,8 @@ function contraryVault(): HomeSettings {
 	s.title = "Someone else's vault";
 	s.showTitle = false;
 	s.titleIcon = "";
+	s.tabTitle = "Their title";
+	s.tabIcon = "";
 	s.themeColorTarget = "none";
 	s.backgroundKind = "color";
 	s.backgroundValue = "#101010";
@@ -928,6 +932,8 @@ describe("the full settings backup carries every setting", () => {
 
 		expect(result.ok).toBe(true);
 		expect(theirs.themeColorTarget).toBe("icon");
+		expect(theirs.tabTitle).toBe("The archive");
+		expect(theirs.tabIcon).toBe("library");
 		expect(theirs.mobilePerformanceTier).toBe("minimal");
 		expect(theirs.arrangeButtonVisibility).toBe("hover");
 		expect(theirs.dashboardSwitcherVisibility).toBe("hover");

@@ -251,6 +251,7 @@ export function exportSettingsPayload(s: HomeSettings): Record<string, unknown> 
 		title: s.title,
 		showTitle: s.showTitle,
 		titleIcon: s.titleIcon,
+		tabTitle: s.tabTitle,
 		tabIcon: s.tabIcon,
 		themeColorTarget: s.themeColorTarget,
 		showSearch: s.showSearch,
@@ -1049,6 +1050,8 @@ function sanitizeCalendarSources(
 	}
 	const eventNote = sanitizeEventNote(r.eventNote);
 	if (eventNote) cfg.eventNote = eventNote;
+	if (typeof r.tasksCardId === "string" && r.tasksCardId) cfg.tasksCardId = r.tasksCardId;
+	if (r.tasksCardRange === true) cfg.tasksCardRange = true;
 	const taskNotes = sanitizeTaskNotesSource(r.taskNotes);
 	if (taskNotes) cfg.taskNotes = taskNotes;
 	const chips = sanitizeCalendarChips(r.chips);
@@ -1148,6 +1151,7 @@ function sanitizeTaskNotesSource(raw: unknown): TaskNotesSourceConfig | undefine
 		"enabled",
 		"scheduled",
 		"due",
+		"dateRange",
 		"recurring",
 		"timeblocks",
 		"completed",
@@ -2299,6 +2303,8 @@ export function applySettings(s: HomeSettings, data: Record<string, unknown>): v
 	const titleIcon =
 		str(data.titleIcon) ?? (hadLegacyIcon ? legacyTitleIcon(data) : undefined);
 	if (titleIcon !== undefined) s.titleIcon = titleIcon.trim();
+	const tabTitle = str(data.tabTitle);
+	if (tabTitle !== undefined) s.tabTitle = tabTitle.trim();
 	const tabIcon = str(data.tabIcon);
 	if (tabIcon !== undefined) s.tabIcon = tabIcon.trim();
 	if (

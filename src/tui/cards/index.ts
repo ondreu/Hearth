@@ -9,7 +9,7 @@ import { calculatorTui } from "./calculator";
 import { calendarTui, scheduleTui } from "./calendar";
 import { clockTui } from "./clock";
 import { countdownTui } from "./countdown";
-import { favoritesTui, recentTui } from "./files";
+import { favoritesTui, recentModifiedTui, recentTui } from "./files";
 import { bookmarksTui, folderTui } from "./folder";
 import { gitTui } from "./git";
 import { jiraTui } from "./jira";
@@ -46,6 +46,7 @@ export const TUI_RENDERERS: Partial<Record<CardKind, TuiRenderer>> = {
 	periodic: periodicTui,
 	pet: petTui,
 	recent: recentTui,
+	"recent-modified": recentModifiedTui,
 	rss: rssTui,
 	schedule: scheduleTui,
 	search: searchTui,

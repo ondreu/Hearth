@@ -962,6 +962,10 @@ export const fr: Translations = {
 				"caractères, le chemin d'une image du coffre (bouton 📷), ou l'URL d'une " +
 				"image sur le web. Laissez vide pour le cristal Hearth. Chaque " +
 				"tableau peut le remplacer dans ses propres paramètres.",
+			tabTitle: "Titre de l'onglet",
+			tabTitleDesc:
+				"Le texte sur l'onglet de Hearth. Laissez vide pour la valeur par défaut, " +
+				"qui dépend de la langue d'Obsidian. Un seul titre pour tous les tableaux.",
 			tabIcon: "Icône de l'onglet",
 			tabIconDesc:
 				"Une icône Lucide pour l'en-tête d'onglet et le bouton du ruban de Hearth, à la place " +
@@ -1886,6 +1890,7 @@ export const fr: Translations = {
 			favorites: "Favoris",
 			text: "Texte / pense-bête",
 			recent: "Fichiers récents",
+			"recent-modified": "Récemment modifié",
 			folder: "Contenu d'un dossier",
 			links: "Liens / lanceur",
 			templater: "Nouvelle note depuis un modèle",
@@ -2183,6 +2188,33 @@ export const fr: Translations = {
 			types: "Types de fichiers",
 			typesDesc: "Ne lister que les fichiers des types sélectionnés. Toute combinaison est possible ; aucune sélection = tous les types.",
 		},
+		recentModified: {
+			display: "Affichage",
+			displayDesc: "Une liste compacte de lignes, ou une grille de tuiles avec l'icône au-dessus du nom.",
+			displayList: "Liste",
+			displayTiles: "Tuiles",
+			titleAdvanced: "Avancé",
+			titleAdvancedDesc:
+				"Nommer les notes d'après une propriété du frontmatter plutôt que d'après le nom " +
+				"du fichier - aliases, ou un title que votre coffre réserve à cet usage. Les " +
+				"notes sans cette propriété gardent leur nom de fichier. Désactivé affiche " +
+				"les noms de fichier.",
+			titleProperty: "Titre depuis une propriété",
+			titlePropertyDesc:
+				"Une propriété dont la première entrée non vide nomme la note. Les noms sont " +
+				"comparés sans tenir compte de la casse ; une note sans cette propriété est " +
+				"listée sous son nom de fichier.",
+			titlePropertyPlaceholder: "aliases",
+			fit: "Ajuster à la hauteur de la carte",
+			fitDesc:
+				"Lister autant de fichiers que la hauteur de la carte le permet, au lieu d'un " +
+				"nombre fixe. Redimensionner la carte change le nombre affiché.",
+			count: "Nombre de fichiers",
+			countDesc: (max: number) =>
+				`Combien de fichiers récemment modifiés lister — au maximum ${max}.`,
+			types: "Types de fichiers",
+			typesDesc: "Ne lister que les fichiers des types sélectionnés. Toute combinaison est possible ; aucune sélection = tous les types.",
+		},
 		bookmarks: {
 			heading: "Signets de dossier",
 			folderTarget: "Ouverture d'un signet de dossier",
@@ -2333,6 +2365,12 @@ export const fr: Translations = {
 				"TaskNotes n'est pas activé dans ce coffre. Installez-le et activez-le pour l'utiliser comme source de calendrier.",
 			taskNotesEnabled: "Utiliser TaskNotes",
 			taskNotesEnabledDesc: "Afficher les éléments TaskNotes sur ce calendrier.",
+			tasksCard: "Carte de tâches",
+			standaloneTasks: "Utiliser les sources indépendantes",
+			missingTasksCard: "Carte indisponible",
+			tasksCardRangeDesc: "Afficher les tâches non récurrentes du début ou de la date prévue à l’échéance. Indiquez les deux heures ou préfixez le titre par 08:00–19:00.",
+			taskNotesDateRange: "Afficher les tâches sur toute leur durée",
+			taskNotesDateRangeDesc: "Lorsque les tâches planifiées et les échéances sont visibles, les tâches non récurrentes apparaissent aussi chaque jour entre ces deux dates.",
 			taskNotesScheduled: "Tâches planifiées",
 			taskNotesScheduledDesc:
 				"Les tâches à leur date planifiée, dimensionnées selon leur durée estimée.",
@@ -3951,6 +3989,7 @@ export const fr: Translations = {
 			bookmarksEmpty: "Pas encore de signets",
 			favoritesEmpty: "Ajoutez des favoris dans les paramètres",
 			recentEmpty: "Aucun fichier récent",
+			recentModifiedEmpty: "Aucun fichier modifié pour le moment",
 			folderEmpty: "Ce dossier est vide",
 			folderMissing: (path: string) =>
 				path ? `Aucun dossier à « ${path} »` : "Choisissez un dossier dans les paramètres de la carte",
@@ -4833,6 +4872,7 @@ export const fr: Translations = {
 		bookmarks: "Signets",
 		favorites: "Favoris",
 		recent: "Fichiers récents",
+		"recent-modified": "Récemment modifié",
 		folder: "Dossier",
 		links: "Liens / lanceur",
 		templater: "Nouvelle note depuis un modèle",
@@ -4886,6 +4926,7 @@ export const fr: Translations = {
 		bookmarks: "Vos signets Obsidian, à un clic",
 		favorites: "Les notes mises en favori dans Hearth",
 		recent: "Les fichiers ouverts le plus récemment",
+		"recent-modified": "Les fichiers modifiés le plus récemment",
 		folder: "Le contenu d'un dossier, sur un niveau, avec un navigateur derrière",
 		links: "Un lanceur de liens, notes, commandes et dossiers",
 		templater: "Des boutons qui créent une note depuis un modèle Templater, dans le dossier choisi",

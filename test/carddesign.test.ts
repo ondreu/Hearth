@@ -36,6 +36,7 @@ describe("which kinds draw an Expressive design", () => {
 				"music",
 				"operon",
 				"recent",
+				"recent-modified",
 				"rss",
 				"schedule",
 				"search",

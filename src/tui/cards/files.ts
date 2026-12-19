@@ -1,10 +1,10 @@
 /**
- * The file-list cards as text: Recent files and Favorites.
+ * The file-list cards as text: Recent files, Recently modified and Favorites.
  *
- * Both draw "a card's files" (src/cards/fileview.ts) and keep its two views:
+ * All draw "a card's files" (src/cards/fileview.ts) and keep its two views:
  * the list is a table row per file — type, name, and on the right the age or
  * the folder — and the tiles are a grid of `[ name ]` buttons. The data is the
- * graphical cards' own: the same history, filters and counts.
+ * graphical cards' own: the same history/modified order, filters and counts.
  */
 import { TFile } from "obsidian";
 import { favoritesFor } from "../../cards/favorites";
@@ -14,6 +14,7 @@ import { fileLabel } from "../../filelabel";
 import { explorerTitles } from "../../frontmattertitle";
 import { t } from "../../i18n";
 import { clampRecentCount, RECENT_HISTORY_MAX, recentFilePaths } from "../../recentfiles";
+import { byModifiedDesc } from "../../recentmodified";
 import type { DashboardCard } from "../../types";
 import type { HomeView } from "../../view";
 import type { TuiContext, TuiOutput, TuiRenderer } from "../card";
@@ -94,6 +95,34 @@ export const recentTui: TuiRenderer = {
 	render(ctx) {
 		const files = recentEntries(ctx.view, ctx.card, ctx.zoomed ? RECENT_HISTORY_MAX : ctx.rows);
 		if (files.length === 0) return messageOutput(t().cards.empty.recentEmpty, ctx.cols);
+		const out = drawFiles(ctx, files.map((file) => ({ file })), (file) => padStart(shortAge(Date.now() - file.stat.mtime), 4));
+		return { ...out, hint: String(files.length) };
+	},
+};
+
+// ---- Recently modified -------------------------------------------------------
+
+function recentModifiedEntries(view: HomeView, card: DashboardCard, rows: number): TFile[] {
+	const auto = card.recentAuto === true;
+	const count = auto ? Math.max(1, Math.min(RECENT_HISTORY_MAX, rows)) : clampRecentCount(card.count);
+	const types = card.recentTypes && card.recentTypes.length > 0 ? new Set(card.recentTypes) : null;
+	// Same flattening as the graphical card: the pure helper reads a flat mtime.
+	const modified = byModifiedDesc(
+		view.app.vault.getFiles().map((file) => ({ file, name: file.path, mtime: file.stat.mtime })),
+	).map((e) => e.file);
+	return modified
+		.filter((f) => {
+			if (!types) return true;
+			const group = groupForFile(f);
+			return group != null && types.has(group.id);
+		})
+		.slice(0, count);
+}
+
+export const recentModifiedTui: TuiRenderer = {
+	render(ctx) {
+		const files = recentModifiedEntries(ctx.view, ctx.card, ctx.zoomed ? RECENT_HISTORY_MAX : ctx.rows);
+		if (files.length === 0) return messageOutput(t().cards.empty.recentModifiedEmpty, ctx.cols);
 		const out = drawFiles(ctx, files.map((file) => ({ file })), (file) => padStart(shortAge(Date.now() - file.stat.mtime), 4));
 		return { ...out, hint: String(files.length) };
 	},

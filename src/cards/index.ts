@@ -17,7 +17,7 @@ import { musicCard } from "./music";
 import { bookmarksCard } from "./bookmarks";
 import { favoritesCard } from "./favorites";
 import { textCard } from "./text";
-import { recentCard } from "./recent";
+import { recentCard, recentModifiedCard } from "./recent";
 import { folderCard } from "./folder";
 import { linksCard } from "./links";
 import { templaterCard } from "./templater";
@@ -72,6 +72,7 @@ export const CARD_DEFINITIONS: { [K in CardKind]: CardDefinition<K> } = {
 	favorites: favoritesCard,
 	text: textCard,
 	recent: recentCard,
+	"recent-modified": recentModifiedCard,
 	folder: folderCard,
 	links: linksCard,
 	templater: templaterCard,
@@ -137,7 +138,7 @@ export function cardDefinition(card: DashboardCard): CardDefinition {
 export const TEMPLATE_MENU_GROUPS: { category: CardCategory; templates: string[] }[] = [
 	{
 		category: "notes",
-		templates: ["note", "daily", "periodic", "journal", "image", "slideshow", "slideshow-notes", "canvas", "excalidraw", "base", "recent", "folder", "favorites", "bookmarks"],
+		templates: ["note", "daily", "periodic", "journal", "image", "slideshow", "slideshow-notes", "canvas", "excalidraw", "base", "recent", "recent-modified", "folder", "favorites", "bookmarks"],
 	},
 	{ category: "planning", templates: ["tasks", "schedule", "calendar", "clock", "countdown"] },
 	{ category: "vault", templates: ["search", "searchbar", "stats", "heatmap"] },

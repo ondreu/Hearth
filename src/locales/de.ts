@@ -1010,6 +1010,10 @@ export const de: Translations = {
 				"Zeichen, der Vault-Pfad eines Bildes (📷-Schaltfläche) oder die URL eines " +
 				"Bildes aus dem Web. Leer lassen für den Hearth-Kristall. Jedes " +
 				"Dashboard kann es in seinen eigenen Einstellungen überschreiben.",
+			tabTitle: "Tab-Titel",
+			tabTitleDesc:
+				"Der Text auf Hearths Tab. Leer lassen für den Standard, der von der Sprache " +
+				"Obsidian abhängt. Ein Titel für jedes Dashboard.",
 			tabIcon: "Tab-Symbol",
 			tabIconDesc:
 				"Ein Lucide-Symbol für Hearths Tab-Kopf und Menüband-Schaltfläche anstelle " +
@@ -1945,6 +1949,7 @@ export const de: Translations = {
 			favorites: "Favoriten",
 			text: "Text / Kurznotiz",
 			recent: "Letzte Dateien",
+			"recent-modified": "Zuletzt bearbeitet",
 			folder: "Ordnerinhalt",
 			links: "Links / Zentrale",
 			templater: "Neue Notiz aus Vorlage",
@@ -2245,6 +2250,32 @@ export const de: Translations = {
 			types: "Dateitypen",
 			typesDesc: "Liste nur Dateien der ausgewählten Typen. Wähle eine beliebige Kombination; ohne Auswahl werden alle Typen angezeigt.",
 		},
+		recentModified: {
+			display: "Darstellung",
+			displayDesc: "Eine kompakte Liste von Zeilen oder ein Raster aus Kacheln mit dem Symbol über dem Namen.",
+			displayList: "Liste",
+			displayTiles: "Kacheln",
+			titleAdvanced: "Erweitert",
+			titleAdvancedDesc:
+				"Notizen nach einer Frontmatter-Eigenschaft benennen statt nach dem Dateinamen - " +
+				"aliases, oder ein title, den dein Vault dafür führt. Notizen ohne die " +
+				"Eigenschaft behalten ihren Dateinamen. Aus zeigt Dateinamen.",
+			titleProperty: "Titel aus einer Eigenschaft",
+			titlePropertyDesc:
+				"Eine Eigenschaft, deren erster nicht leerer Eintrag die Notiz benennt. Namen " +
+				"werden ohne Rücksicht auf Groß- und Kleinschreibung verglichen; Notizen ohne " +
+				"sie erscheinen mit ihrem Dateinamen.",
+			titlePropertyPlaceholder: "aliases",
+			fit: "An Kartenhöhe anpassen",
+			fitDesc:
+				"Liste so viele Dateien, wie die Karte hoch genug anzeigt, statt einer " +
+				"festen Anzahl. Wenn du die Größe der Karte änderst, ändert sich, wie viele erscheinen.",
+			count: "Anzahl der Dateien",
+			countDesc: (max: number) =>
+				`Wie viele zuletzt geänderte Dateien aufgelistet werden - höchstens ${max}.`,
+			types: "Dateitypen",
+			typesDesc: "Liste nur Dateien der ausgewählten Typen. Wähle eine beliebige Kombination; ohne Auswahl werden alle Typen angezeigt.",
+		},
 		bookmarks: {
 			heading: "Ordner-Lesezeichen",
 			folderTarget: "Ordner-Lesezeichen öffnen",
@@ -2395,6 +2426,12 @@ export const de: Translations = {
 				"TaskNotes ist in diesem Vault nicht aktiviert. Installiere und aktiviere es, um es als Kalenderquelle zu nutzen.",
 			taskNotesEnabled: "TaskNotes nutzen",
 			taskNotesEnabledDesc: "Zeichne TaskNotes-Einträge in diesem Kalender.",
+			tasksCard: "Aufgabenkarte",
+			standaloneTasks: "Separate Quellen verwenden",
+			missingTasksCard: "Aufgabenkarte nicht verfügbar",
+			tasksCardRangeDesc: "Einmalige Aufgaben vom Start- oder Plandatum bis zur Fälligkeit anzeigen. Für Stunden zwei Zeitangaben oder 08:00–19:00 vor dem Aufgabentitel verwenden.",
+			taskNotesDateRange: "Aufgaben über den gesamten Zeitraum anzeigen",
+			taskNotesDateRangeDesc: "Wenn geplante Aufgaben und Fälligkeitstermine sichtbar sind, werden einmalige Aufgaben auch an allen Tagen dazwischen angezeigt.",
 			taskNotesScheduled: "Geplante Aufgaben",
 			taskNotesScheduledDesc:
 				"Aufgaben an ihrem geplanten Datum, skaliert nach ihrer Zeitschätzung.",
@@ -4009,6 +4046,7 @@ export const de: Translations = {
 			bookmarksEmpty: "Noch keine Lesezeichen",
 			favoritesEmpty: "Füge Favoriten in den Einstellungen hinzu",
 			recentEmpty: "Keine kürzlich verwendeten Dateien",
+			recentModifiedEmpty: "Noch keine Dateien bearbeitet",
 			folderEmpty: "Dieser Ordner ist leer",
 			folderMissing: (path: string) =>
 				path ? `Kein Ordner unter „${path}“` : "Ordner in den Karteneinstellungen wählen",
@@ -4900,6 +4938,7 @@ export const de: Translations = {
 		bookmarks: "Lesezeichen",
 		favorites: "Favoriten",
 		recent: "Zuletzt verwendete Dateien",
+		"recent-modified": "Zuletzt bearbeitet",
 		folder: "Ordner",
 		links: "Links / Zentrale",
 		templater: "Neue Notiz aus Vorlage",
@@ -4956,6 +4995,7 @@ export const de: Translations = {
 		bookmarks: "Deine Obsidian-Lesezeichen, einen Klick entfernt",
 		favorites: "Die Notizen, die du in Hearth markiert hast",
 		recent: "Die Dateien, die du zuletzt geöffnet hast",
+		"recent-modified": "Die Dateien, die du zuletzt geändert hast",
 		folder: "Was in einem Ordner liegt, eine Ebene tief, mit Browser dahinter",
 		links: "Eine Zentrale für Links, Notizen, Befehle und Ordner",
 		templater: "Schaltflächen, die aus einer Templater-Vorlage eine Notiz in einem Ordner deiner Wahl erstellen",

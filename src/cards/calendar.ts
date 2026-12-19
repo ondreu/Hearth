@@ -18,12 +18,11 @@ import {
 	openDailyNote,
 	renderEventRow,
 	showDayMenu,
-	checkboxTasksSourceEditor,
-	taskNotesSourceEditor,
+	calendarTasksEditor,
 	type IcsContext,
 } from "../calendarsource";
 import { formatRelativeDate } from "../dates";
-import { taskNotesEnabled, taskNotesMeta } from "../tasknotes";
+import { taskNotesEnabled, taskNotesMeta, taskRangeBars, type TaskRangeBar } from "../tasknotes";
 import { t } from "../i18n";
 import { type DashboardCard, effectiveCardDesign } from "../types";
 import { makeClickable } from "../ui";
@@ -53,7 +52,7 @@ export function renderCalendar(
 	const options = dailyNotesOptions(view);
 	const cfg = card.calendar ?? {};
 	const sources = (cfg.sources ?? []).filter((s) => s.url.trim() && s.enabled !== false);
-	const useTasks =
+	const useTasks = !!cfg.tasksCardId ||
 		(cfg.taskNotes?.enabled === true && taskNotesEnabled(view.app)) ||
 		cfg.checkboxTasks?.enabled === true;
 
@@ -286,6 +285,7 @@ function renderCalendarGrid(
 	}
 
 	const today: string = moment().format("YYYY-MM-DD");
+	let bars: TaskRangeBar[] = [];
 	for (let i = 0; i < totalCells; i++) {
 		const day = gridStart.clone().add(i, "days");
 		if (weekNumbers && i % 7 === 0) {
@@ -297,6 +297,25 @@ function renderCalendarGrid(
 		const events = ics.on(dayKey);
 
 		const cell = grid.createDiv("hearth-calendar-day");
+		const column = i % 7;
+		if (column === 0) {
+			const week = Array.from({ length: 7 }, (_, j) => day.clone().add(j, "days"));
+			bars = taskRangeBars(week.map((d) => d.valueOf()), week.map((d) => ics.on(d.format("YYYY-MM-DD"))));
+		}
+		// Reserve two thin lanes across the entire week. Other tasks still
+		// get dots, and the date picker always retains every entry.
+		const visible = bars.filter((b) => b.lane < 2 && b.first <= column && column <= b.last);
+		if (bars.length) cell.addClass("has-ranges");
+		for (const bar of visible) {
+			const stripe = cell.createDiv("hearth-calendar-stripe");
+			stripe.style.setProperty("--ev-color", ics.eventColor(bar.event));
+			stripe.style.setProperty("--lane", String(bar.lane));
+			stripe.toggleClass("is-start", bar.event.start >= day.valueOf());
+			stripe.toggleClass("is-end", bar.event.end! <= day.clone().add(1, "day").valueOf());
+			stripe.toggleClass("is-done", taskNotesMeta(bar.event)?.done === true);
+			stripe.setAttribute("aria-hidden", "true");
+		}
+		if (visible.length) cell.title = events.map((ev) => ev.summary).join("\n");
 		cell.toggleClass("is-outside", day.month() !== cursor.month());
 		cell.toggleClass("is-today", isToday);
 		cell.toggleClass("has-note", file instanceof TFile);
@@ -317,7 +336,9 @@ function renderCalendarGrid(
 		if (file instanceof TFile || events.length || tasks.length) {
 			const dots = cell.createDiv("hearth-calendar-dots");
 			if (file instanceof TFile) dots.createDiv("hearth-calendar-dot");
-			for (const ev of events.slice(0, 3)) {
+			const dotsOnly = events.filter((ev) => !visible.some(({ event }) =>
+				ev.sourceId === event.sourceId && taskNotesMeta(ev)?.range === taskNotesMeta(event)?.range));
+			for (const ev of dotsOnly.slice(0, 3)) {
 				const dot = dots.createDiv("hearth-calendar-evdot");
 				dot.style.setProperty("--ev-color", ics.eventColor(ev));
 				// A finished task's dot fades, so a busy day still reads as
@@ -584,8 +605,7 @@ export function calendarEditor(ctx: CardEditorContext, containerEl: HTMLElement)
 
 	// The chips ride on agenda entries; the month grid draws dots instead.
 	if (cfg.view === "agenda") calendarChipsEditor(ctx, containerEl, cfg);
-	taskNotesSourceEditor(ctx, containerEl, cfg);
-	checkboxTasksSourceEditor(ctx, containerEl, cfg);
+	calendarTasksEditor(ctx, containerEl, cfg);
 	calendarSourcesEditor(ctx, containerEl, cfg);
 }
 

@@ -11,21 +11,23 @@ import {
 } from "../cardbodies";
 import {
 	buildIcsContext,
+	eventDateLabel,
+	eventTimeLabel,
+	taskHoursOnDay,
 	calendarChipsEditor,
 	calendarSourcesEditor,
 	openDailyNote,
 	renderEventRow,
 	showDayMenu,
 	showEventDetail,
-	checkboxTasksSourceEditor,
-	taskNotesSourceEditor,
+	calendarTasksEditor,
 	type IcsContext,
 } from "../calendarsource";
 import { formatRelativeDate } from "../dates";
 import { addResetButton } from "../editors";
 import { t } from "../i18n";
 import { type IcsOccurrence } from "../ics";
-import { taskNotesEnabled, taskNotesMeta } from "../tasknotes";
+import { taskNotesEnabled, taskNotesMeta, taskRange, taskRangeBars, type TaskRangeBar } from "../tasknotes";
 import {
 	blockLines,
 	dayWindow,
@@ -64,7 +66,7 @@ export function renderSchedule(
 ): void {
 	const cfg = card.schedule ?? {};
 	const sources = (cfg.sources ?? []).filter((s) => s.url.trim() && s.enabled !== false);
-	const useTasks =
+	const useTasks = !!cfg.tasksCardId ||
 		(cfg.taskNotes?.enabled === true && taskNotesEnabled(view.app)) ||
 		cfg.checkboxTasks?.enabled === true;
 	const options = cfg.dailyNotes === false ? null : dailyNotesOptions(view);
@@ -352,19 +354,23 @@ export function timeFormat(cfg: ScheduleConfig): string {
 
 /** An event's start time, as the card writes it on a chip. */
 function chipTime(ev: IcsOccurrence, cfg: ScheduleConfig): string {
-	return ev.allDay ? "" : moment(new Date(ev.start)).format(timeFormat(cfg));
+	if (ev.allDay) return "";
+	const format = timeFormat(cfg);
+	const start = moment(new Date(ev.start)).format(format);
+	return taskNotesMeta(ev)?.range?.timed && ev.end
+		? start + "–" + moment(new Date(ev.end)).format(format) : start;
 }
 
 /** One event chip — the shared building block of the month cells and the
  * all-day rows: a colour, an optional time, and the title. Clicking it opens
  * the same event popup the mini calendar uses. */
-function eventChip(parent: HTMLElement, ev: IcsOccurrence, ctx: ViewContext): void {
+function eventChip(parent: HTMLElement, ev: IcsOccurrence, ctx: ViewContext, showTime = true): HTMLElement {
 	const task = taskNotesMeta(ev);
 	const chip = parent.createDiv("hearth-sched-chip");
 	chip.style.setProperty("--ev-color", ctx.ics.eventColor(ev));
 	chip.toggleClass("is-allday", ev.allDay);
 	chip.toggleClass("is-done", task?.done === true);
-	if (!ev.allDay) {
+	if (showTime && !ev.allDay) {
 		chip.createSpan({ cls: "hearth-sched-chiptime", text: chipTime(ev, ctx.cfg) });
 	}
 	chip.createSpan({
@@ -377,6 +383,7 @@ function eventChip(parent: HTMLElement, ev: IcsOccurrence, ctx: ViewContext): vo
 	};
 	chip.addEventListener("click", open);
 	makeClickable(chip, () => open(), ev.summary || t().cards.calendar.untitledEvent);
+	return chip;
 }
 
 // ---- Month view ----------------------------------------------------------
@@ -408,27 +415,73 @@ function renderMonth(main: HTMLElement, state: ScheduleState, ctx: ViewContext):
 
 	for (let w = 0; w < weeks; w++) {
 		const weekFirst = gridStart.clone().add(w * 7, "days");
+		const days = columns.map((dow) => weekFirst.clone().add((dow - first + 7) % 7, "days"));
+		const events = days.map((day) => ctx.ics.on(day.format("YYYY-MM-DD")));
+		const bars = cfg.monthStyle === "dots" ? [] : taskRangeBars(days.map((d) => d.valueOf()), events);
+		const week = bars.length ? grid.createDiv("hearth-sched-rangeweek") : grid;
+		if (bars.length) grid.addClass("has-task-ranges");
 		if (cfg.weekNumbers) {
-			grid.createDiv({ cls: "hearth-sched-wk", text: weekFirst.format("W") });
+			week.createDiv({ cls: "hearth-sched-wk", text: weekFirst.format("W") });
 		}
-		for (const dow of columns) {
-			// The offset of this weekday within the week being drawn.
-			const day = weekFirst.clone().add((dow - first + 7) % 7, "days");
-			renderMonthCell(grid, day, anchor, max, state, ctx);
+		const visibleBars = bars.filter((bar) => max === 0 || bar.lane < max);
+		for (const [i, day] of days.entries()) {
+			const occupied = visibleBars.filter((bar) => bar.first <= i && i <= bar.last);
+			const ordinary = bars.length ? events[i].filter((ev) => !taskRange(ev, day.valueOf())) : events[i];
+			const cell = renderMonthCell(week, day, anchor, state, ctx, events[i], ordinary, max, occupied.length);
+			if (bars.length) {
+				cell.style.gridColumn = String(i + (cfg.weekNumbers ? 2 : 1));
+				cell.style.setProperty("--range-lanes", String(Math.max(0, ...occupied.map((b) => b.lane + 1))));
+			}
+		}
+		for (const bar of visibleBars) {
+			const chip = rangeChip(week, bar, days, ctx, cfg.weekNumbers ? 2 : 1);
+			chip.style.setProperty("--range-lane", String(bar.lane));
 		}
 	}
+}
+
+function rangeChip(
+	parent: HTMLElement, bar: TaskRangeBar,
+	days: Moment[], ctx: ViewContext, firstColumn = 1, showDates = false,
+): HTMLElement {
+	const ev = bar.event;
+	const dated = showDates && taskNotesMeta(ev)?.range?.timed && ev.end !== null;
+	const chip = eventChip(parent, ev, ctx, !dated);
+	chip.addClass("hearth-sched-rangebar");
+	chip.style.gridColumn = `${bar.first + firstColumn} / span ${bar.last - bar.first + 1}`;
+	chip.toggleClass("from-prev", bar.event.start < days[bar.first].valueOf());
+	chip.toggleClass("to-next", bar.event.end! > days[bar.last].clone().add(1, "day").valueOf());
+	let label = [ev.summary, eventDateLabel(ev), !ev.allDay && eventTimeLabel(ev)].filter(Boolean).join(" · ");
+	if (dated) {
+		// Use the original interval even for a one-column continuation at a
+		// week boundary. A midnight deadline belongs to the following date.
+		const start = moment(new Date(ev.start));
+		const end = moment(new Date(ev.end!));
+		const format = (start.year() === end.year() ? "MMM D" : "ll") + " " + timeFormat(ctx.cfg);
+		const from = start.format(format);
+		const until = end.format(format);
+		chip.addClass("has-interval");
+		const times = chip.createSpan("hearth-sched-interval");
+		times.createSpan({ text: from });
+		times.createSpan({ text: "→ " + until });
+		label = ev.summary + " · " + from + " → " + until;
+	}
+	chip.setAttribute("aria-label", label);
+	chip.title = label;
+	return chip;
 }
 
 function renderMonthCell(
 	grid: HTMLElement,
 	day: Moment,
 	month: Moment,
-	max: number,
 	state: ScheduleState,
 	ctx: ViewContext,
-): void {
-	const dayKey = day.format("YYYY-MM-DD");
-	const events = ctx.ics.on(dayKey);
+	events: IcsOccurrence[],
+	ordinary: IcsOccurrence[],
+	max: number,
+	barCount: number,
+): HTMLElement {
 	const note = noteFor(ctx, day);
 
 	const cell = grid.createDiv("hearth-sched-cell");
@@ -448,7 +501,7 @@ function renderMonthCell(
 
 	if (events.length) {
 		const list = cell.createDiv("hearth-sched-cellevents");
-		const shown = max > 0 ? events.slice(0, max) : events;
+		const shown = max > 0 ? ordinary.slice(0, max - barCount) : ordinary;
 		for (const ev of shown) {
 			if (ctx.cfg.monthStyle === "dots") {
 				const dot = list.createDiv("hearth-sched-dot");
@@ -463,10 +516,11 @@ function renderMonthCell(
 				eventChip(list, ev, ctx);
 			}
 		}
-		if (shown.length < events.length) {
+		const hidden = events.length - shown.length - barCount;
+		if (hidden > 0) {
 			const more = list.createDiv({
 				cls: "hearth-sched-more",
-				text: t().cards.schedule.more(events.length - shown.length),
+				text: t().cards.schedule.more(hidden),
 			});
 			const open = (e?: MouseEvent) => {
 				e?.stopPropagation();
@@ -480,6 +534,7 @@ function renderMonthCell(
 	// The cell's empty space zooms into the day; its number opens the note.
 	cell.addEventListener("click", () => zoomToDay(ctx, state, day));
 	cell.setAttribute("aria-label", day.format("dddd, LL"));
+	return cell;
 }
 
 // ---- Week and day views --------------------------------------------------
@@ -512,7 +567,12 @@ function renderTimeGrid(main: HTMLElement, state: ScheduleState, ctx: ViewContex
 	}
 
 	const columns = canvas.createDiv("hearth-sched-cols");
-	for (const day of days) renderDayColumn(columns, day, win, hourHeight, ctx);
+	// Only the single-day view moves full intervening dates out of the
+	// hour grid. Use the same set of blocks for placement and initial scroll.
+	const timed = days.map((day) => ctx.ics.on(day.format("YYYY-MM-DD")).filter((ev) =>
+		!ev.allDay && !(state.view === "day" && occupiesWholeDate(ev, day)),
+	));
+	for (const [i, day] of days.entries()) renderDayColumn(columns, day, timed[i], win, hourHeight, ctx);
 
 	if (cfg.nowLine !== false) mountNowLine(columns, days, win, ctx);
 
@@ -521,12 +581,10 @@ function renderTimeGrid(main: HTMLElement, state: ScheduleState, ctx: ViewContex
 	// Every start is expressed against the first column's midnight, since all
 	// the columns share one vertical ruler.
 	const ruler = days[0].clone().startOf("day").valueOf();
-	const starts = days.flatMap((d) => {
-		const shift = ruler - d.clone().startOf("day").valueOf();
-		return ctx.ics
-			.on(d.format("YYYY-MM-DD"))
-			.filter((ev) => !ev.allDay)
-			.map((ev) => ev.start + shift);
+	const starts = days.flatMap((d, i) => {
+		const midnight = d.clone().startOf("day").valueOf();
+		const shift = ruler - midnight;
+		return timed[i].map((ev) => Math.max(midnight, ev.start) + shift);
 	});
 	const top = (scrollHour(starts, ruler, win) - win.startHour) * hourHeight;
 	scroller.scrollTop = top;
@@ -573,6 +631,13 @@ function renderGridHeader(
 	}
 }
 
+/** In day view a full intervening date belongs only in the range band. Use local
+ * midnights so this remains true across daylight-saving transitions. */
+function occupiesWholeDate(ev: IcsOccurrence, day: Moment): boolean {
+	return !!taskNotesMeta(ev)?.range?.timed && !!taskRange(ev, day.valueOf()) &&
+		ev.start <= day.valueOf() && ev.end !== null && ev.end >= day.clone().add(1, "day").valueOf();
+}
+
 /** The band above the grid for everything that has no hour of its own: all-day
  * events, and any timed event that falls outside the drawn window — those would
  * otherwise vanish silently, which is the one thing a calendar must never do. */
@@ -582,21 +647,34 @@ function renderAllDayRow(
 	win: DayWindow,
 	ctx: ViewContext,
 ): void {
-	const rows = days.map((day) => {
-		const dayStart = day.clone().startOf("day").valueOf();
-		return ctx.ics
-			.on(day.format("YYYY-MM-DD"))
-			.filter((ev) => ev.allDay || daySpan(ev.start, ev.end, dayStart, win) === null);
-	});
-	if (!rows.some((r) => r.length)) return;
+	const dates = days.map((day) => day.valueOf());
+	const events = days.map((day) => ctx.ics.on(day.format("YYYY-MM-DD")));
+	// Weeks show a continuous band. In day view only move full dates
+	// into the band, leaving the endpoints on the hourly grid.
+	const inBand = (ev: IcsOccurrence, i: number) => days.length > 1
+		? !!taskRange(ev, dates[i]) : occupiesWholeDate(ev, days[i]);
+	const bars = taskRangeBars(dates, days.length > 1 ? events : [events[0].filter((ev) => inBand(ev, 0))]);
+	const rows = events.map((entries, i) => entries.filter((ev) =>
+		!inBand(ev, i) &&
+		(ev.allDay || daySpan(ev.start, ev.end, dates[i], win) === null),
+	));
+	if (!bars.length && !rows.some((r) => r.length)) return;
 
 	const band = frame.createDiv("hearth-sched-allday");
 	const label = band.createDiv("hearth-sched-alldaylabel");
 	setIcon(label, "sun");
 	label.setAttribute("aria-label", t().cards.calendar.allDay);
 	const cols = band.createDiv("hearth-sched-alldaycols");
-	for (const events of rows) {
+	for (const bar of bars) {
+		const chip = rangeChip(cols, bar, days, ctx, 1, true);
+		chip.style.gridRow = String(bar.lane + 1);
+	}
+	const ordinaryRow = bars.reduce((row, bar) => Math.max(row, bar.lane + 2), 1);
+	for (const [i, events] of rows.entries()) {
+		if (!events.length) continue;
 		const col = cols.createDiv("hearth-sched-alldaycol");
+		col.style.gridColumn = String(i + 1);
+		col.style.gridRow = String(ordinaryRow);
 		for (const ev of events) eventChip(col, ev, ctx);
 	}
 }
@@ -605,6 +683,7 @@ function renderAllDayRow(
 function renderDayColumn(
 	parent: HTMLElement,
 	day: Moment,
+	events: IcsOccurrence[],
 	win: DayWindow,
 	hourHeight: number,
 	ctx: ViewContext,
@@ -614,8 +693,7 @@ function renderDayColumn(
 	const dayStart = day.clone().startOf("day").valueOf();
 
 	const placed: { ev: IcsOccurrence; span: DaySpan }[] = [];
-	for (const ev of ctx.ics.on(day.format("YYYY-MM-DD"))) {
-		if (ev.allDay) continue;
+	for (const ev of events) {
 		// Floor every block at one line of text, so a ten-minute stand-up is
 		// still readable and clickable.
 		const span = daySpan(ev.start, ev.end, dayStart, win, (MIN_BLOCK_PX / hourHeight) * 60);
@@ -639,20 +717,23 @@ function renderDayColumn(
 		block.style.setProperty("--ev-width", `${(1 / count) * 100}%`);
 
 		const title = p.ev.summary || t().cards.calendar.untitledEvent;
-		const time = chipTime(p.ev, ctx.cfg);
+		const time = taskHoursOnDay(p.ev, day, timeFormat(ctx.cfg)) ?? chipTime(p.ev, ctx.cfg);
+		block.toggleClass("is-task-interval", task?.range?.timed === true);
 		// How much the block can actually say is decided by how tall it is, not
 		// by what the event carries: a half-hour meeting at the default zoom has
 		// room for three lines, a ten-minute one for a single line — and text
 		// that doesn't fit used to spill out through the block's bottom edge.
 		const lines = blockLines((p.span.endMin - p.span.startMin) * (hourHeight / 60));
 		block.toggleClass("is-inline", lines === 1);
-		block.createDiv({ cls: "hearth-sched-blocktitle", text: title });
+		const content = task?.range?.timed && lines > 1
+			? block.createDiv("hearth-sched-interval-label") : block;
+		content.createDiv({ cls: "hearth-sched-blocktitle", text: title });
 		if (lines === 1) {
 			// One line: the time trails the title on the same row, and drops out
 			// entirely when the block is too narrow for both.
 			if (time) block.createSpan({ cls: "hearth-sched-blocktime", text: time });
 		} else {
-			if (time) block.createDiv({ cls: "hearth-sched-blocktime", text: time });
+			if (time) content.createDiv({ cls: "hearth-sched-blocktime", text: time });
 			if (lines >= 3 && p.ev.location) {
 				block.createDiv({ cls: "hearth-sched-blockplace", text: p.ev.location });
 			}
@@ -981,8 +1062,7 @@ export function scheduleEditor(ctx: CardEditorContext, containerEl: HTMLElement)
 	// The event sources and everything done with an event are shared with the
 	// mini calendar, down to the wording — see src/calendarsource.ts.
 	calendarChipsEditor(ctx, containerEl, cfg);
-	taskNotesSourceEditor(ctx, containerEl, cfg);
-	checkboxTasksSourceEditor(ctx, containerEl, cfg);
+	calendarTasksEditor(ctx, containerEl, cfg);
 	calendarSourcesEditor(ctx, containerEl, cfg);
 }
 
