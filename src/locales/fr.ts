@@ -5444,7 +5444,10 @@ export const fr: Translations = {
 			placements: {
 				auto: "Automatique",
 				header: "Dans l'en-tête",
+				"header-tabs": "Dans l'en-tête, près du titre",
+				"header-replace": "À la place de l'en-tête",
 				"top-left": "Coin supérieur gauche",
+				"top-center": "En haut au centre",
 				"top-right": "Coin supérieur droit",
 				"bottom-left": "Coin inférieur gauche",
 				"bottom-right": "Coin inférieur droit",

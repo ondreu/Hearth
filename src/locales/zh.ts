@@ -5079,7 +5079,10 @@ export const zh: Translations = {
 			placements: {
 				auto: "自动",
 				header: "标题栏中",
+				"header-tabs": "标题栏中，紧挨标题",
+				"header-replace": "代替标题栏",
 				"top-left": "左上角",
+				"top-center": "顶部居中",
 				"top-right": "右上角",
 				"bottom-left": "左下角",
 				"bottom-right": "右下角",

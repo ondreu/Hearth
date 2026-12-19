@@ -2,7 +2,14 @@ import type { Component } from "obsidian";
 import type { BoardHost } from "./cardhost";
 import { setIcon } from "./glyphs";
 import { cardDefinition } from "./cards";
-import { activeViewIndex, cardViews, resolveViewSwitcher, type ResolvedViewSwitcher } from "./cardviews";
+import {
+	activeViewIndex,
+	cardViews,
+	resolveViewSwitcher,
+	usesHeaderTabs,
+	type ResolvedViewSwitcher,
+	type SwitcherHeader,
+} from "./cardviews";
 import { t } from "./i18n";
 import { hearthMenu } from "./uidesign";
 import { showMenuFor } from "./filemenu";
@@ -67,8 +74,8 @@ export interface ViewSwitcherHost {
 	card: DashboardCard;
 	cardEl: HTMLElement;
 	head: HTMLElement;
-	/** Whether the card shows a header for a header switcher to sit in. */
-	titled: boolean;
+	/** What the card gives a header switcher to sit in. */
+	header: SwitcherHeader;
 	/** Show view `index`. */
 	select: (index: number) => void;
 }
@@ -76,6 +83,11 @@ export interface ViewSwitcherHost {
 /** A mounted switcher. `update` redraws it for the view now on show. */
 export interface ViewSwitcherHandle {
 	settings: ResolvedViewSwitcher;
+	/** The header state the switcher was drawn for; a different one needs a
+	 * fresh mount (see syncViewSwitcher). */
+	header: SwitcherHeader;
+	/** The element the switcher is drawn into, or null when hidden. */
+	el: HTMLElement | null;
 	update(): void;
 }
 
@@ -88,13 +100,21 @@ export function mountViewSwitcher(host: ViewSwitcherHost): ViewSwitcherHandle | 
 	const { view, card, cardEl, head } = host;
 	const views = cardViews(card);
 	if (views.length < 2) return null;
-	const settings = resolveViewSwitcher(card, host.titled);
-	if (settings.placement === "hidden") return { settings, update: () => {} };
+	const settings = resolveViewSwitcher(card, host.header);
+	if (settings.placement === "hidden") return { settings, header: host.header, el: null, update: () => {} };
 
-	const el =
-		settings.placement === "header"
-			? head.createDiv("hearth-view-switch is-header")
-			: cardEl.createDiv(`hearth-view-switch is-floating is-${settings.placement}`);
+	const { placement } = settings;
+	let el: HTMLElement;
+	if (usesHeaderTabs(placement)) {
+		// The tab row sits in the card's header and changes how the header
+		// reads: beside the title, or in its place.
+		el = head.createDiv(`hearth-view-switch is-${placement}`);
+		head.addClass(`has-${placement}`);
+	} else if (placement === "header") {
+		el = head.createDiv("hearth-view-switch is-header");
+	} else {
+		el = cardEl.createDiv(`hearth-view-switch is-floating is-${placement}`);
+	}
 	el.addClass(`is-style-${settings.style}`);
 	el.toggleClass("is-reveal-hover", settings.reveal === "hover");
 	// Nothing on the switcher may start a card drag, or reach the card's own
@@ -167,7 +187,27 @@ export function mountViewSwitcher(host: ViewSwitcherHost): ViewSwitcherHandle | 
 	});
 
 	draw();
-	return { settings, update: draw };
+	return { settings, header: host.header, el, update: draw };
+}
+
+/**
+ * Keep a mounted switcher in step with the view now on show. A view of a
+ * seamless kind hides the card's header, so a switcher drawn into it would
+ * have nowhere to sit; the next view brings the header back. When the header
+ * state changes the switcher is drawn again for the new state, otherwise it
+ * just updates.
+ */
+export function syncViewSwitcher(
+	host: ViewSwitcherHost,
+	current: ViewSwitcherHandle | null,
+): ViewSwitcherHandle | null {
+	if (current && current.header === host.header) {
+		current.update();
+		return current;
+	}
+	current?.el?.remove();
+	host.head.removeClass("has-header-tabs", "has-header-replace");
+	return mountViewSwitcher(host);
 }
 
 /** The drop-down style: one button naming the view on show, opening a menu of

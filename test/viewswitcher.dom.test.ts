@@ -9,15 +9,19 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { installObsidianDom } from "./support/obsidian-dom";
 import type { DashboardCard, ViewSwitcherConfig } from "../src/types";
 import type { HomeView } from "../src/view";
+import type { SwitcherHeader } from "../src/cardviews";
 
 let mountViewSwitcher: typeof import("../src/viewswitcher").mountViewSwitcher;
 let viewIdentity: typeof import("../src/viewswitcher").viewIdentity;
 let revealScrollLeft: typeof import("../src/viewswitcher").revealScrollLeft;
+let syncViewSwitcher: typeof import("../src/viewswitcher").syncViewSwitcher;
 let setActiveViewIndex: typeof import("../src/cardviews").setActiveViewIndex;
 
 beforeAll(async () => {
 	installObsidianDom();
-	({ mountViewSwitcher, viewIdentity, revealScrollLeft } = await import("../src/viewswitcher"));
+	({ mountViewSwitcher, viewIdentity, revealScrollLeft, syncViewSwitcher } = await import(
+		"../src/viewswitcher"
+	));
 	({ setActiveViewIndex } = await import("../src/cardviews"));
 });
 
@@ -41,7 +45,7 @@ function card(viewSwitcher?: ViewSwitcherConfig): DashboardCard {
 	};
 }
 
-function mount(c: DashboardCard, titled = true) {
+function mount(c: DashboardCard, header: SwitcherHeader = "titled") {
 	const cardEl = document.body.createDiv("hearth-card");
 	const head = cardEl.createDiv("hearth-card-head");
 	const picked: number[] = [];
@@ -50,7 +54,7 @@ function mount(c: DashboardCard, titled = true) {
 		card: c,
 		cardEl,
 		head,
-		titled,
+		header,
 		select: (i) => {
 			picked.push(i);
 			setActiveViewIndex(c, i);
@@ -162,11 +166,49 @@ describe("mountViewSwitcher", () => {
 	});
 
 	it("floats in a corner, hidden until hover, on an untitled card", () => {
-		const { cardEl } = mount(card(), false);
+		const { cardEl } = mount(card(), "untitled");
 		const el = cardEl.querySelector(".hearth-view-switch")!;
 		expect(el.classList.contains("is-floating")).toBe(true);
 		expect(el.classList.contains("is-top-right")).toBe(true);
 		expect(el.classList.contains("is-reveal-hover")).toBe(true);
+	});
+
+	it("puts folder tabs in the header beside the title", () => {
+		const { head, cardEl } = mount(card({ placement: "header-tabs" }), "titled");
+		const el = head.querySelector(".hearth-view-switch.is-header-tabs");
+		expect(el).not.toBeNull();
+		expect(el!.classList.contains("is-style-tabs")).toBe(true);
+		expect(el!.classList.contains("is-reveal-hover")).toBe(false);
+		expect(head.classList.contains("has-header-tabs")).toBe(true);
+		expect(cardEl.querySelector(".is-floating")).toBeNull();
+	});
+
+	it("replaces the header with folder tabs, also on an untitled card", () => {
+		const { head, cardEl } = mount(card({ placement: "header-replace" }), "untitled");
+		const el = head.querySelector(".hearth-view-switch.is-header-replace");
+		expect(el).not.toBeNull();
+		expect(head.classList.contains("has-header-replace")).toBe(true);
+		expect(cardEl.querySelector(".is-floating")).toBeNull();
+	});
+
+	it("replaces the header of a titled card too", () => {
+		const { head } = mount(card({ placement: "header-replace" }), "titled");
+		expect(head.querySelector(".hearth-view-switch.is-header-replace")).not.toBeNull();
+		expect(head.classList.contains("has-header-replace")).toBe(true);
+	});
+
+	it("puts header-tabs in a corner when the card has no visible header", () => {
+		const { head, cardEl } = mount(card({ placement: "header-tabs" }), "untitled");
+		expect(head.querySelector(".hearth-view-switch")).toBeNull();
+		expect(cardEl.querySelector(".hearth-view-switch.is-floating.is-top-right")).not.toBeNull();
+	});
+
+	it("floats a top-center switcher on the card, revealed on hover", () => {
+		const { head, cardEl } = mount(card({ placement: "top-center" }));
+		const el = cardEl.querySelector(".hearth-view-switch.is-floating.is-top-center");
+		expect(el).not.toBeNull();
+		expect(el!.classList.contains("is-reveal-hover")).toBe(true);
+		expect(head.querySelector(".hearth-view-switch")).toBeNull();
 	});
 
 	it("goes where it is told, and stays shown when asked", () => {
@@ -219,5 +261,37 @@ describe("mountViewSwitcher", () => {
 		const { cardEl, handle } = mount(card({ placement: "hidden", rotateSec: 20 }));
 		expect(cardEl.querySelector(".hearth-view-switch")).toBeNull();
 		expect(handle?.settings.rotateSec).toBe(20);
+	});
+});
+
+describe("syncViewSwitcher", () => {
+	function host(c: DashboardCard, cardEl: HTMLElement, head: HTMLElement, header: SwitcherHeader) {
+		return { view, card: c, cardEl, head, header, select: () => {} };
+	}
+
+	it("leaves a switcher whose header state has not changed in place", () => {
+		const c = card({ placement: "header-tabs" });
+		const cardEl = document.body.createDiv("hearth-card");
+		const head = cardEl.createDiv("hearth-card-head");
+		const first = syncViewSwitcher(host(c, cardEl, head, "titled"), null);
+		const again = syncViewSwitcher(host(c, cardEl, head, "titled"), first);
+		expect(again).toBe(first);
+		expect(head.querySelectorAll(".hearth-view-switch")).toHaveLength(1);
+	});
+
+	it("moves a header switcher to a corner on a seamless view and back again", () => {
+		const c = card({ placement: "header-tabs" });
+		const cardEl = document.body.createDiv("hearth-card");
+		const head = cardEl.createDiv("hearth-card-head");
+		let h = syncViewSwitcher(host(c, cardEl, head, "titled"), null);
+		expect(head.querySelector(".hearth-view-switch.is-header-tabs")).not.toBeNull();
+		h = syncViewSwitcher(host(c, cardEl, head, "none"), h);
+		expect(head.querySelector(".hearth-view-switch")).toBeNull();
+		expect(head.classList.contains("has-header-tabs")).toBe(false);
+		expect(cardEl.querySelector(".hearth-view-switch.is-floating.is-top-right")).not.toBeNull();
+		syncViewSwitcher(host(c, cardEl, head, "titled"), h);
+		expect(head.querySelector(".hearth-view-switch.is-header-tabs")).not.toBeNull();
+		expect(cardEl.querySelector(".is-floating")).toBeNull();
+		expect(head.querySelectorAll(".hearth-view-switch")).toHaveLength(1);
 	});
 });
