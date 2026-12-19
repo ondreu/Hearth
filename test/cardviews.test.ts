@@ -320,6 +320,7 @@ describe("the switcher's settings", () => {
 		expect(sanitizeViewSwitcher("tabs")).toBeUndefined();
 		expect(sanitizeViewSwitcher({ placement: "top-center" })).toEqual({ placement: "top-center" });
 		expect(sanitizeViewSwitcher({ placement: "header-replace" })).toEqual({ placement: "header-replace" });
+		expect(sanitizeViewSwitcher({ placement: "header-tabs" })).toEqual({ placement: "header-tabs" });
 	});
 });
 

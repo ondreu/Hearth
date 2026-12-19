@@ -1,6 +1,7 @@
 import { Notice, Setting, type App } from "obsidian";
 import { setIcon } from "./glyphs";
 import {
+	activeViewCard,
 	activeViewIndex,
 	cardViews,
 	hasViews,
@@ -16,6 +17,7 @@ import {
 	VIEW_SWITCHER_REVEALS,
 	VIEW_SWITCHER_STYLES,
 } from "./cardviews";
+import { cardClasses } from "./cards";
 import type { CardSettingsOptions } from "./editors";
 import { t } from "./i18n";
 import { LucideIconPickerModal } from "./lucide";
@@ -289,7 +291,10 @@ function renderSwitcherSettings(containerEl: HTMLElement, host: ViewsEditorHost)
 	const { card } = host;
 	const cfg = card.viewSwitcher ?? {};
 	const titled = !!(card.title ?? "").trim();
-	const resolved = resolveViewSwitcher(card, titled ? "titled" : "untitled");
+	// A seamless view paints no header, so the switcher falls back to a corner
+	// there; ask the shown view, not just the title, as the board does.
+	const seamless = cardClasses(activeViewCard(card)).includes("is-seamless");
+	const resolved = resolveViewSwitcher(card, seamless ? "none" : titled ? "titled" : "untitled");
 
 	new Setting(containerEl).setName(strings.switcher).setHeading();
 
