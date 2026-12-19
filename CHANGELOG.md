@@ -11,6 +11,22 @@ preceding beta series.
 History begins at 1.5.0. For releases before 1.5.0, see the
 [GitHub Releases](https://github.com/ondreu/Hearth/releases) page.
 
+## [3.13.0]
+
+### Added
+
+- **A Recently modified card.** *(#531)* The Recent files card lists what you *opened*, so opening an old note to read or copy something pushes your current work out of it. The new card is the same card with the source swapped: every file in the vault, newest-modified first, with the same number/fit-to-height, file-type filter and list-or-tiles settings. Saving or creating a note re-sorts it right away (renaming one just updates the row's name), so the top of the list is where you left off. For one folder by modification time, the Folder card's *Date modified* order already does that — this card reads the whole vault.
+
+- **Calendar cards can spread tasks across their date ranges.** A new per-card option shows a non-recurring task from its start (or scheduled date) through its due date instead of only on those two days. Month view draws continuous bars that wrap at week boundaries, week and day views keep timed ranges (such as `scheduled: 2026-12-11T08:00` to `due: 2026-12-13T19:00`) in the hourly grid with multi-day tasks in the all-day band, and the mini calendar uses compact colour strips. Both calendar cards can also link to a Tasks card to reuse its source and filters, with an optional time range read from the beginning of a line task's title. Off by default. (#526)
+
+- **The view switcher can sit in the header as folder tabs, or on the top edge.** Three positions join the card's switcher setting: *In the header, beside the title* draws the views as folder tabs right after the card title, *Instead of the header* draws those tabs in place of the header row (even on an untitled card), and *Top center* floats the switcher centred on the card's top edge with the same hover reveal as the corners. Both header-tab positions use the folder-tab look of the Tasks filter tabs, so their Style row hides in the card editor while Label still applies. New multi-view cards start on *Instead of the header* (existing cards keep Auto), and switching to a seamless view redraws the switcher instead of losing it. (#540)
+
+- **Hearth speaks Russian.** A full `ru` locale joins English, German, French, Korean, Simplified Chinese and Traditional Chinese: Obsidian's own Русский display language now loads it, with three plural forms (1 день, 2 дня, 5 дней) and Obsidian's Russian wording (хранилище, заметка, боковая панель). The search-bar instant-answer phrases stay in English until Russian rules follow in a separate step. (#532)
+
+### Fixed
+
+- **The tab title setting that #217 described now exists.** *(#530)* The merged commit shipped the tab and title icons but never the tab title, so the tab always read "Home". Appearance → Home gains a *Tab title* field: empty (or whitespace-only) keeps the localized default, a value replaces it on every open Hearth tab at once, and the setting travels through layout export/import. One title for all dashboards — the view type is shared, so a per-board title would need leaf state.
+
 ## [3.12.0]
 
 ### Added
@@ -41,11 +57,7 @@ History begins at 1.5.0. For releases before 1.5.0, see the
 
 - **Tasks metadata can be shown as custom-field chips.** *(#523)* Note (the file the task lives in, clickable to open it), Tags, Task ID, Depends on, On completion, Created, Cancelled and Recurrence join the existing field keys, read off the task line for checkbox and Obsidian Tasks cards; the Obsidian Tasks source stays display-only and is never rewritten. Every key can also say what it shows *when empty* — a Priority field set to `Normal` gives unmarked tasks a Normal chip, so the badge is configuration rather than hardcoded.
 
-- **A Recently modified card.** *(#531)* The Recent files card lists what you *opened*, so opening an old note to read or copy something pushes your current work out of it. The new card is the same card with the source swapped: every file in the vault, newest-modified first, with the same number/fit-to-height, file-type filter and list-or-tiles settings. Saving or creating a note re-sorts it right away (renaming one just updates the row's name), so the top of the list is where you left off. For one folder by modification time, the Folder card's *Date modified* order already does that — this card reads the whole vault.
-
 ### Fixed
-
-- **The tab title setting that #217 described now exists.** *(#530)* The merged commit shipped the tab and title icons but never the tab title, so the tab always read "Home". Appearance → Home gains a *Tab title* field: empty (or whitespace-only) keeps the localized default, a value replaces it on every open Hearth tab at once, and the setting travels through layout export/import. One title for all dashboards — the view type is shared, so a per-board title would need leaf state.
 
 - **Tasks 7.4 metadata no longer leaks into the task title.** *(#519)* The `🆔`, `⛔` and `🏁` markers and their values were not recognised, so they stayed in the visible text and `readEmojiField` stopped at them; they are now stripped like every other Tasks marker.
 
