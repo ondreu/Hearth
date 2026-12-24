@@ -18,7 +18,7 @@ export const COUNTDOWN_STYLES: readonly CountdownStyle[] = ["big", "blocks", "ca
  *
  * - `auto`        — the biggest unit that fits: "9 months", "14 days", "10 hours".
  * - `monthsDays`  — "9 months, 12 days" (years when the span is that long).
- * - `daysHours`   — "14 days, 6 hours".
+ * - `daysHours`   — "14 days, 6 hours" (total days, not just the month remainder).
  * - `daysHoursMinutes` — "14 days, 6 hours, 12 minutes".
  * - `full`        — days, hours, minutes and seconds.
  */
@@ -250,14 +250,15 @@ const FINER: Record<CountdownUnit, CountdownUnit> = {
 	second: "second",
 };
 
-function countFor(unit: CountdownUnit, parts: CountdownParts): number {
+// Calendar remainders belong only to monthsDays; day-based formats show total days.
+function countFor(unit: CountdownUnit, parts: CountdownParts, format: CountdownFormat): number {
 	switch (unit) {
 		case "year":
 			return parts.years;
 		case "month":
 			return parts.months;
 		case "day":
-			return parts.years > 0 || parts.months > 0 ? parts.spanDays : parts.days;
+			return format === "monthsDays" && (parts.months > 0 || parts.years > 0) ? parts.spanDays : parts.days;
 		case "hour":
 			return parts.hours;
 		case "minute":
@@ -301,14 +302,14 @@ export function countdownSegments(
 ): CountdownSegment[] {
 	const units = formatUnits(format, parts);
 	const make = (unit: CountdownUnit, pad: boolean): CountdownSegment => {
-		const count = countFor(unit, parts);
+		const count = countFor(unit, parts, format);
 		const value = pad && (unit === "hour" || unit === "minute" || unit === "second")
 			? String(count).padStart(2, "0")
 			: String(count);
 		return { unit, count, value, label: labelFor(unit, count, labels), short: labels.short[unit] };
 	};
 	if (fixed) return units.map((unit) => make(unit, true));
-	const first = units.findIndex((unit) => countFor(unit, parts) > 0);
+	const first = units.findIndex((unit) => countFor(unit, parts, format) > 0);
 	if (first === -1) {
 		// Under the smallest unit the format names: say it in the next one down.
 		const fallback = FINER[units[units.length - 1]];
@@ -316,7 +317,7 @@ export function countdownSegments(
 	}
 	const shown = units.slice(first);
 	// Trim zeros at the fine end too: "6 hours", not "6 hours, 0 minutes".
-	while (shown.length > 1 && countFor(shown[shown.length - 1], parts) === 0) shown.pop();
+	while (shown.length > 1 && countFor(shown[shown.length - 1], parts, format) === 0) shown.pop();
 	return shown.map((unit) => make(unit, false));
 }
 
