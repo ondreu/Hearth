@@ -90,6 +90,11 @@ import {
 	ROW_HEIGHT,
 } from "./grid";
 
+/** How long the board has to be still after a resize or drag before the
+ * frosted layers are rebuilt (#462). Long enough to bridge the gap between
+ * animation frames, short enough that the frost is back as the motion ends. */
+const FROST_PAUSE_RESUME_MS = 140;
+
 /** Renders the dashboard toolbar and the positioned grid of cards. In arrange
  * mode cards can be moved, resized, added, removed and re-targeted on the
  * snap-to-grid layout. */
@@ -414,6 +419,25 @@ export function renderDashboard(
 	// for the whole grid; see src/motion.ts.
 	gateCardMotionOnVisibility(view, grid, component);
 
+	// Frosted glass is paused while the board is moving: a sidebar opening or
+	// closing animates the pane width frame by frame, and every backdrop-filter
+	// layer is re-filtered against the changing backdrop on each of those
+	// frames. With per-card blur values that is one layer per card, and the
+	// compositor drops a frame — the whole window blanks white (#462). The
+	// layers are switched off by `is-frost-paused` (styles.css) while the size
+	// changes and are rebuilt once the board has been still for a moment; the
+	// same settle re-merges edges, which the old window-resize listener missed
+	// for a pane animation entirely.
+	const resumeFrost = debounce(() => {
+		grid.removeClass("is-frost-paused");
+		if (grid.isConnected) applyEdgeMerging(grid);
+	}, FROST_PAUSE_RESUME_MS, true);
+	const pauseFrost = (): void => {
+		grid.addClass("is-frost-paused");
+		resumeFrost();
+	};
+	component.register(() => resumeFrost.cancel());
+
 	// Sharpen touching corners between neighbouring cards so adjacent cards
 	// read as one merged tile. Recomputed after every drag/resize commit and
 	// on viewport resize (handled below) since card positions reflow.
@@ -424,9 +448,30 @@ export function renderDashboard(
 		applyEdgeMerging(grid);
 
 		// Recompute edge merging whenever the board reflows (pane resize, zoom,
-		// dashboard switch) — fractional widths shift which edges touch.
-		const remerge = () => applyEdgeMerging(grid);
-		component.registerDomEvent(window, "resize", debounce(remerge, 120, true));
+		// dashboard switch) — fractional widths shift which edges touch. The
+		// window event covers a window resize; the board's own width also
+		// changes when a sidebar opens or closes, which fires no window resize,
+		// so a ResizeObserver covers that (fit mode has its own below and takes
+		// the same pause there).
+		component.registerDomEvent(window, "resize", pauseFrost);
+		if (!fit && typeof ResizeObserver === "function") {
+			let lastWidth: number | null = null;
+			const observer = new ResizeObserver(() => {
+				if (!grid.isConnected) return;
+				const width = grid.clientWidth;
+				if (!width) return;
+				// The first report is the width the board was just drawn at.
+				if (lastWidth === null) {
+					lastWidth = width;
+					return;
+				}
+				if (width === lastWidth) return;
+				lastWidth = width;
+				pauseFrost();
+			});
+			observer.observe(grid);
+			component.register(() => observer.disconnect());
+		}
 	}
 
 	// In fit-to-page mode the board is locked to one screen, so cards taller than
@@ -490,7 +535,12 @@ export function renderDashboard(
 						};
 					})()
 				: debounce(refit, 60, true);
-		const observer = new ResizeObserver(onResize);
+		let firstReport = true;
+		const observer = new ResizeObserver(() => {
+			if (firstReport) firstReport = false;
+			else if (grid.isConnected) pauseFrost();
+			onResize();
+		});
 		observer.observe(grid);
 		component.register(() => observer.disconnect());
 	}

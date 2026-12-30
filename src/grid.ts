@@ -592,8 +592,12 @@ export function enableDragResize(
 		}
 	};
 	// A drag interrupted by a view teardown never reaches `end`; drop any frame
-	// still queued so it can't run against a detached grid.
-	component.register(cancelReflow);
+	// still queued so it can't run against a detached grid, and release the
+	// frost pause the drag set.
+	component.register(() => {
+		cancelReflow();
+		gridEl.removeClass("is-frost-paused");
+	});
 
 	const showGuide = (axis: "x" | "y", pos: number | null) => {
 		if (axis === "x") {
@@ -648,6 +652,11 @@ export function enableDragResize(
 		};
 		(e.target as HTMLElement).setPointerCapture(e.pointerId);
 		cardEl.addClass(mode === "move" ? "is-moving" : "is-resizing");
+		// The frosted glass is rebuilt from live geometry on every reflow; while
+		// a card is dragged that would rebuild every layer's mask each frame and
+		// leave its box behind the card until the drop (#462). Hide the layers
+		// for the duration and rebuild once at the end.
+		gridEl.addClass("is-frost-paused");
 	};
 
 	const move = (e: PointerEvent) => {
@@ -755,6 +764,7 @@ export function enableDragResize(
 			const target = mergeCandidate.card;
 			clearMerge();
 			cardEl.removeClass("is-moving");
+			gridEl.removeClass("is-frost-paused");
 			showGuide("x", null);
 			showGuide("y", null);
 			ctx = null;
@@ -772,6 +782,7 @@ export function enableDragResize(
 		card.fh = geo.fh;
 		cardEl.removeClass("is-moving");
 		cardEl.removeClass("is-resizing");
+		gridEl.removeClass("is-frost-paused");
 		showGuide("x", null);
 		showGuide("y", null);
 		ctx = null;
@@ -1084,6 +1095,10 @@ export function updateFrostLayers(gridEl: HTMLElement): void {
 		root?.remove();
 		return;
 	}
+	// While the glass is paused (the board resizing, a card being dragged) the
+	// layers are hidden by CSS and there is no point rebuilding masks nobody
+	// sees; the settle handler / drag end rebuilds them once (#462).
+	if (gridEl.classList.contains("is-frost-paused")) return;
 	if (!root) {
 		root = gridEl.createDiv("hearth-frost-root");
 		// Paint behind every card by sitting first in the grid.
