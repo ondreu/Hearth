@@ -16,7 +16,9 @@ export const COUNTDOWN_STYLES: readonly CountdownStyle[] = ["big", "blocks", "ca
 /**
  * How much of the remaining time a countdown card spells out.
  *
- * - `auto`        — the biggest unit that fits: "9 months", "14 days", "10 hours".
+ * - `auto`        — the biggest unit, or months and days once a calendar month
+ *                   is in the span: "9 months", "1 month, 28 days", "14 days",
+ *                   "10 hours".
  * - `monthsDays`  — "9 months, 12 days" (years when the span is that long).
  * - `daysHours`   — "14 days, 6 hours" (total days, not just the month remainder).
  * - `daysHoursMinutes` — "14 days, 6 hours, 12 minutes".
@@ -224,16 +226,17 @@ function formatUnits(format: CountdownFormat, parts: CountdownParts): CountdownU
 			return ["day", "hour", "minute", "second"];
 		case "auto":
 		default:
+			// From one calendar month up, auto spells out the months with the
+			// days left over ("1 month, 28 days"), the way people say a date
+			// two months out. A span with no whole month stays in the biggest
+			// single unit ("14 days", "10 hours").
+			if (parts.years > 0 || parts.months >= 1) return formatUnits("monthsDays", parts);
 			return [autoUnit(parts)];
 	}
 }
 
-/** The biggest unit that still says something: "9 months", never "0 days". */
+/** The biggest single unit for a span whose calendar months are all zero. */
 function autoUnit(parts: CountdownParts): CountdownUnit {
-	if (parts.years > 0) return "year";
-	// A single month reads worse than the days it holds ("1 month" for 45
-	// days); from two months up the month is the number people think in.
-	if (parts.months >= 2) return "month";
 	if (parts.days >= 1) return "day";
 	if (parts.hours >= 1) return "hour";
 	if (parts.minutes >= 1) return "minute";
@@ -250,7 +253,8 @@ const FINER: Record<CountdownUnit, CountdownUnit> = {
 	second: "second",
 };
 
-// Calendar remainders belong only to monthsDays; day-based formats show total days.
+// Calendar remainders belong to the calendar formats — monthsDays, and auto
+// once its span reaches a calendar month; the day-based formats show total days.
 function countFor(unit: CountdownUnit, parts: CountdownParts, format: CountdownFormat): number {
 	switch (unit) {
 		case "year":
@@ -258,7 +262,9 @@ function countFor(unit: CountdownUnit, parts: CountdownParts, format: CountdownF
 		case "month":
 			return parts.months;
 		case "day":
-			return format === "monthsDays" && (parts.months > 0 || parts.years > 0) ? parts.spanDays : parts.days;
+			return (format === "monthsDays" || format === "auto") && (parts.years > 0 || parts.months > 0)
+				? parts.spanDays
+				: parts.days;
 		case "hour":
 			return parts.hours;
 		case "minute":

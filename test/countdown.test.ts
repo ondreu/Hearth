@@ -100,25 +100,37 @@ describe("countdownSegments", () => {
 			unit: "hour",
 			count: 10,
 		});
-		// One month is better said in its days than as "1 month".
-		expect(countdownSegments(parts(new Date(2026, 0, 1), new Date(2026, 1, 15)), "auto", labels)[0]).toMatchObject({
-			unit: "day",
-		});
+		// From one calendar month up, auto spells out months and days rather
+		// than totalling the days ("1 month, 14 days", not "45 days").
+		expect(countdownSegments(parts(new Date(2026, 0, 1), new Date(2026, 1, 15)), "auto", labels).map((s) => [s.unit, s.count])).toEqual([
+			["month", 1],
+			["day", 14],
+		]);
 	});
 
 	it("uses total elapsed days for day-based formats after calendar months", () => {
 		const fortyFiveDays = parts(new Date(2026, 0, 1), new Date(2026, 1, 15));
 
-		expect(countdownSegments(fortyFiveDays, "auto", labels)[0]).toMatchObject({ unit: "day", count: 45 });
+		expect(countdownSegments(fortyFiveDays, "auto", labels).map((segment) => [segment.unit, segment.count])).toEqual([
+			["month", 1],
+			["day", 14],
+		]);
+		expect(formatCountdown(fortyFiveDays, "auto", labels)).toBe("1 month, 14 days");
 		expect(countdownSegments(fortyFiveDays, "daysHours", labels)[0]).toMatchObject({ unit: "day", count: 45 });
 		expect(countdownSegments(fortyFiveDays, "daysHoursMinutes", labels)[0]).toMatchObject({ unit: "day", count: 45 });
 		expect(countdownSegments(fortyFiveDays, "full", labels)[0]).toMatchObject({ unit: "day", count: 45 });
-		expect(formatCountdown(fortyFiveDays, "auto", labels)).toBe("45 days");
 		expect(formatCountdown(fortyFiveDays, "daysHours", labels)).toBe("45 days");
 		expect(countdownSegments(fortyFiveDays, "monthsDays", labels).map((segment) => [segment.unit, segment.count])).toEqual([
 			["month", 1],
 			["day", 14],
 		]);
+
+		// After #547: a 59-day target read as "59 days" in auto; from a month up
+		// auto keeps the calendar month and the days left over.
+		const fiftyNineDays = parts(new Date(2026, 11, 30, 2, 0), new Date(2027, 1, 27, 20, 19));
+		expect(fiftyNineDays.months).toBe(1);
+		expect(fiftyNineDays.spanDays).toBe(28);
+		expect(formatCountdown(fiftyNineDays, "auto", labels)).toBe("1 month, 28 days");
 
 		const withinMonth = parts(new Date(2026, 0, 1), new Date(2026, 0, 15));
 		expect(countdownSegments(withinMonth, "auto", labels)[0]).toMatchObject({ unit: "day", count: 14 });
@@ -126,6 +138,7 @@ describe("countdownSegments", () => {
 		const ninetyDays = parts(new Date(2026, 0, 1), new Date(2026, 3, 1));
 		expect(countdownSegments(ninetyDays, "daysHours", labels)[0]).toMatchObject({ unit: "day", count: 90 });
 		expect(countdownSegments(ninetyDays, "monthsDays", labels).map((segment) => segment.count)).toEqual([3]);
+		expect(formatCountdown(ninetyDays, "auto", labels)).toBe("3 months");
 
 		const thirteenMonths = parts(new Date(2026, 0, 1), new Date(2027, 1, 1));
 		expect(countdownSegments(thirteenMonths, "daysHours", labels)[0]).toMatchObject({ unit: "day", count: 396 });
@@ -133,6 +146,7 @@ describe("countdownSegments", () => {
 			["year", 1],
 			["month", 1],
 		]);
+		expect(formatCountdown(thirteenMonths, "auto", labels)).toBe("1 year, 1 month");
 	});
 
 	it("keeps months and days together, then falls back to days and hours", () => {
