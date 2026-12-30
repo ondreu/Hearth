@@ -106,6 +106,35 @@ describe("countdownSegments", () => {
 		});
 	});
 
+	it("uses total elapsed days for day-based formats after calendar months", () => {
+		const fortyFiveDays = parts(new Date(2026, 0, 1), new Date(2026, 1, 15));
+
+		expect(countdownSegments(fortyFiveDays, "auto", labels)[0]).toMatchObject({ unit: "day", count: 45 });
+		expect(countdownSegments(fortyFiveDays, "daysHours", labels)[0]).toMatchObject({ unit: "day", count: 45 });
+		expect(countdownSegments(fortyFiveDays, "daysHoursMinutes", labels)[0]).toMatchObject({ unit: "day", count: 45 });
+		expect(countdownSegments(fortyFiveDays, "full", labels)[0]).toMatchObject({ unit: "day", count: 45 });
+		expect(formatCountdown(fortyFiveDays, "auto", labels)).toBe("45 days");
+		expect(formatCountdown(fortyFiveDays, "daysHours", labels)).toBe("45 days");
+		expect(countdownSegments(fortyFiveDays, "monthsDays", labels).map((segment) => [segment.unit, segment.count])).toEqual([
+			["month", 1],
+			["day", 14],
+		]);
+
+		const withinMonth = parts(new Date(2026, 0, 1), new Date(2026, 0, 15));
+		expect(countdownSegments(withinMonth, "auto", labels)[0]).toMatchObject({ unit: "day", count: 14 });
+
+		const ninetyDays = parts(new Date(2026, 0, 1), new Date(2026, 3, 1));
+		expect(countdownSegments(ninetyDays, "daysHours", labels)[0]).toMatchObject({ unit: "day", count: 90 });
+		expect(countdownSegments(ninetyDays, "monthsDays", labels).map((segment) => segment.count)).toEqual([3]);
+
+		const thirteenMonths = parts(new Date(2026, 0, 1), new Date(2027, 1, 1));
+		expect(countdownSegments(thirteenMonths, "daysHours", labels)[0]).toMatchObject({ unit: "day", count: 396 });
+		expect(countdownSegments(thirteenMonths, "monthsDays", labels).map((segment) => [segment.unit, segment.count])).toEqual([
+			["year", 1],
+			["month", 1],
+		]);
+	});
+
 	it("keeps months and days together, then falls back to days and hours", () => {
 		expect(countdownSegments(parts(new Date(2026, 0, 1), new Date(2026, 9, 13)), "monthsDays", labels).map((s) => s.unit)).toEqual([
 			"month",
