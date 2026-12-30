@@ -67,6 +67,7 @@ import {
 	effectiveMaxWidth,
 	effectiveRowHeight,
 	isSingleCardBoard,
+	frostPausesOnMotion,
 	performanceTier,
 	removeCard,
 	renderCards,
@@ -419,20 +420,22 @@ export function renderDashboard(
 	// for the whole grid; see src/motion.ts.
 	gateCardMotionOnVisibility(view, grid, component);
 
-	// Frosted glass is paused while the board is moving: a sidebar opening or
-	// closing animates the pane width frame by frame, and every backdrop-filter
-	// layer is re-filtered against the changing backdrop on each of those
-	// frames. With per-card blur values that is one layer per card, and the
-	// compositor drops a frame — the whole window blanks white (#462). The
-	// layers are switched off by `is-frost-paused` (styles.css) while the size
-	// changes and are rebuilt once the board has been still for a moment; the
-	// same settle re-merges edges, which the old window-resize listener missed
-	// for a pane animation entirely.
+	// Frosted glass is paused while the board is moving — below the Full tier
+	// (#462): a sidebar opening or closing animates the pane width frame by
+	// frame, and every backdrop-filter layer is re-filtered against the
+	// changing backdrop on each of those frames. With per-card blur values that
+	// is one layer per card, and the compositor drops a frame — the whole
+	// window blanks white. The layers are switched off by `is-frost-paused`
+	// (styles.css) while the size changes and are rebuilt once the board has
+	// been still for a moment; the same settle re-merges edges, which the old
+	// window-resize listener missed for a pane animation entirely. Full keeps
+	// the blur on throughout: that tier promises everything on.
 	const resumeFrost = debounce(() => {
 		grid.removeClass("is-frost-paused");
 		if (grid.isConnected) applyEdgeMerging(grid);
 	}, FROST_PAUSE_RESUME_MS, true);
 	const pauseFrost = (): void => {
+		if (!frostPausesOnMotion(view.plugin.settings)) return;
 		grid.addClass("is-frost-paused");
 		resumeFrost();
 	};

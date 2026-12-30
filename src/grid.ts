@@ -1,6 +1,6 @@
 import { Component } from "obsidian";
 import type { BoardHost } from "./cardhost";
-import { DashboardCard } from "./types";
+import { DashboardCard, frostPausesOnMotion } from "./types";
 
 /** Seed metrics used to convert legacy grid layouts (and freshly packed cards)
  * into free-form coordinates. Once converted, the live layout is continuous. */
@@ -654,9 +654,10 @@ export function enableDragResize(
 		cardEl.addClass(mode === "move" ? "is-moving" : "is-resizing");
 		// The frosted glass is rebuilt from live geometry on every reflow; while
 		// a card is dragged that would rebuild every layer's mask each frame and
-		// leave its box behind the card until the drop (#462). Hide the layers
-		// for the duration and rebuild once at the end.
-		gridEl.addClass("is-frost-paused");
+		// leave its box behind the card until the drop (#462). Below the Full
+		// tier the layers are therefore hidden for the duration and rebuilt once
+		// at the end; Full keeps them on.
+		if (frostPausesOnMotion(view.plugin.settings)) gridEl.addClass("is-frost-paused");
 	};
 
 	const move = (e: PointerEvent) => {
