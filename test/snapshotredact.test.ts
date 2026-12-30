@@ -71,6 +71,62 @@ describe("redact", () => {
 		redaction.restore();
 	});
 
+	it("covers the view switcher's labels, wherever the switcher is drawn", () => {
+		// #552: a view's tab is named after what the view shows — an embed's
+		// file, a renamed tab, a place on a weather card — and the switcher sits
+		// in the card header or over the card, outside `.hearth-card-body`, so
+		// the old walk never saw those names.
+		const { root, body } = board();
+		const card = root.querySelector<HTMLElement>(".hearth-card")!;
+		const head = card.querySelector<HTMLElement>(".hearth-card-title")!.parentElement!;
+		const inHeader = head.createDiv("hearth-view-switch is-header-tabs is-beside");
+		inHeader.createSpan({ cls: "hearth-view-switch-label", text: "Inbox" });
+		inHeader.createSpan({ cls: "hearth-view-switch-label", text: "Tax 2025.pdf" });
+
+		const floatingCard = root.createDiv("hearth-card");
+		floatingCard.dataset.kind = "note";
+		floatingCard.createDiv({ cls: "hearth-card-title", text: "Tasks" });
+		const floating = floatingCard.createDiv("hearth-view-switch is-floating");
+		const dropdown = floating.createEl("button", { cls: "hearth-view-switch-btn is-dropdown" });
+		dropdown.createSpan({ cls: "hearth-view-switch-label", text: "Work projects" });
+		body.createEl("p", { text: "A line in the card body" });
+
+		const redaction = redact(root);
+
+		expect(inHeader.textContent).not.toContain("Inbox");
+		expect(inHeader.textContent).not.toContain("Tax 2025.pdf");
+		expect(floating.textContent).not.toContain("Work projects");
+		// The card titles stay: they are the board's own chrome.
+		expect(card.querySelector(".hearth-card-title")!.textContent).toBe("Reading list");
+		expect(floatingCard.querySelector(".hearth-card-title")!.textContent).toBe("Tasks");
+
+		redaction.restore();
+		expect(inHeader.textContent).toBe("InboxTax 2025.pdf");
+		expect(floating.textContent).toBe("Work projects");
+	});
+
+	it("covers a switcher on an open-kind card too, and tabs that arrive later", () => {
+		// `clock` is an open kind: its body has nothing of the author's, so it
+		// is skipped. Its switcher is not skipped — another view on the same
+		// card can be named after the author's data.
+		const root = document.body.createDiv("hearth-view");
+		const clockCard = root.createDiv("hearth-card");
+		clockCard.dataset.kind = "clock";
+		const switcher = clockCard.createDiv("hearth-view-switch is-floating");
+		switcher.createSpan({ cls: "hearth-view-switch-label", text: "Personal" });
+
+		const redaction = redact(root);
+		expect(switcher.textContent).not.toContain("Personal");
+
+		// A view added while the shutter is open is caught by the next pass.
+		switcher.createSpan({ cls: "hearth-view-switch-label", text: "Later tab" });
+		redaction.reapply();
+		expect(switcher.textContent).not.toContain("Later tab");
+
+		redaction.restore();
+		expect(switcher.textContent).toBe("PersonalLater tab");
+	});
+
 	it("gives back the exact text it covered", () => {
 		const text = "The line a card is showing — page 41";
 		const { root, body } = board();
