@@ -3977,6 +3977,18 @@ export function frostAllowed(s: HomeSettings): boolean {
 }
 
 /**
+ * Whether the frosted glass stands down while the board moves (#462).
+ *
+ * Only below the Full tier: `full` means everything on, blur included, even
+ * while a sidebar animates or a card is dragged; a board that stutters there
+ * can step down to Balanced, where the layers are paused during motion and
+ * rebuilt once the geometry is still.
+ */
+export function frostPausesOnMotion(s: HomeSettings): boolean {
+	return performanceTier(s) !== "full";
+}
+
+/**
  * Whether Obsidian's own translucent window is in force: macOS vibrancy, from
  * Settings -> Appearance -> Translucent window, which Obsidian marks with
  * `is-translucent` on `body`.

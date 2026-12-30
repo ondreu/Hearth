@@ -1827,6 +1827,16 @@ button.hearth-tips-example:hover {
 	-webkit-mask-repeat: no-repeat;
 	mask-repeat: no-repeat;
 }
+/* The layers are switched off while the board is changing size or a card is
+ * being dragged (#462): every layer is a backdrop-filter re-filtered against
+ * the moving backdrop on each frame, and with per-card blur values that is one
+ * layer per card — the compositor drops a frame and the window blanks white.
+ * Hidden rather than blurred, so no layer has any pixels to recompute while the
+ * geometry is in motion; dashboard.ts/grid.ts take the class off once the board
+ * is still and rebuild the layers then. */
+.hearth-grid.is-frost-paused > .hearth-frost-root {
+	display: none;
+}
 
 /* While dragging/resizing, drop position transitions so the card tracks the
    pointer 1:1 and sits above its neighbours. */

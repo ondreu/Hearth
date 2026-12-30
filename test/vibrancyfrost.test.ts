@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { Platform } from "obsidian";
-import { DEFAULT_SETTINGS, frostAllowed, frostSuppressedByVibrancy, type HomeSettings, type PerformanceTier, translucentWindowActive } from "../src/types";
+import { DEFAULT_SETTINGS, frostAllowed, frostPausesOnMotion, frostSuppressedByVibrancy, type HomeSettings, type PerformanceTier, translucentWindowActive } from "../src/types";
 
 /** A settings object at the given tier, otherwise untouched. */
 function at(tier: PerformanceTier): HomeSettings {
@@ -31,6 +31,15 @@ describe("translucent window (#272)", () => {
 
 	it("stays off away from macOS, class or no class", () => {
 		expect(translucentWindowActive(doc("is-translucent"))).toBe(false);
+	});
+});
+
+describe("frostPausesOnMotion (#462)", () => {
+	it("keeps the frost on at the Full tier and pauses it lower down", () => {
+		expect(frostPausesOnMotion(at("full"))).toBe(false);
+		expect(frostPausesOnMotion(at("balanced"))).toBe(true);
+		expect(frostPausesOnMotion(at("reduced"))).toBe(true);
+		expect(frostPausesOnMotion(at("minimal"))).toBe(true);
 	});
 });
 
