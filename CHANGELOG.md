@@ -11,6 +11,18 @@ preceding beta series.
 History begins at 1.5.0. For releases before 1.5.0, see the
 [GitHub Releases](https://github.com/ondreu/Hearth/releases) page.
 
+## [3.14.0]
+
+### Fixed
+
+- **A countdown's day formats show total days, not the remainder after whole months.** With *Days and hours*, *Days, hours and minutes* or *Days, hours, minutes and seconds*, a target 45 days away read "14 days" — the days left after one calendar month instead of the 45 the card is counting. They now total the days; *Months and days* keeps spelling out the calendar remainder ("1 month, 14 days"). (#546)
+
+- **Auto counts months and days from a month up.** On the default format a target 59 days out read "59 days" once the day formats totalled days; Auto now spells out the calendar months with the days left over ("1 month, 28 days") and stays on one unit under a month ("14 days", "10 hours"). (#555)
+
+- **A published board's snapshot no longer shows its view names.** The card's view switcher sits outside the card body, so its tab labels — an embed's file, a renamed view, a place on a weather card — were never replaced before the picture was taken. They are now redacted wherever the switcher is drawn, including on clock cards; card titles and the rest of the board chrome stay readable. (#552)
+
+- **The frosted glass pauses while the board moves, below the Full tier.** With per-card blur values, a sidebar opening or closing and a card being dragged re-filtered one backdrop layer per card on every frame; on Balanced and below the layers now stand down while the geometry moves and rebuild once it settles, so the window no longer blanks white for a frame and dragging leaves no blurred ghost. Full keeps everything on. (#462)
+
 ## [3.13.0]
 
 ### Added
