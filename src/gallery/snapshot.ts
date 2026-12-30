@@ -77,13 +77,23 @@ const MAX_BYTES = 850 * 1024;
 const BLOCK = "█";
 
 /**
- * What gets redacted: the inside of a card, and nothing else.
+ * What gets redacted: the inside of a card, and nothing else — plus the view
+ * switcher's own labels, which are named after what the author is looking at.
  *
  * The board's chrome is the thing being published — blanking the header, the
- * toolbar, the switcher or a card's own title makes a picture of a board nobody
- * could recognise, which defeats the point of taking one.
+ * toolbar, the dashboard switcher or a card's own title makes a picture of a
+ * board nobody could recognise, which defeats the point of taking one. The
+ * per-card view switcher is the one piece of chrome that is not generic: its
+ * tabs are named after the views — an embed card's file, a renamed view, a
+ * location on a weather card (see `viewIdentity` in src/viewswitcher.ts) — and
+ * those names are the author's (#552).
  */
 const REDACT_INSIDE = ".hearth-card-body";
+
+/** The per-card view switcher, wherever it is drawn (in the header, over the
+ * card, or as folder tabs beside the title). Its labels are redacted as text,
+ * like a card body, and its icons stay. */
+const REDACT_SWITCHER = ".hearth-view-switch";
 
 /**
  * Card kinds whose bodies are left alone, because there is nothing of the
@@ -455,6 +465,43 @@ export function redact(root: HTMLElement): Redaction {
 		}
 	};
 
+	/** Replace the readable text of one region with blocks, keeping the
+	 * whitespace and the width. Already-covered text is skipped, so calling
+	 * this twice (a reapply, or overlapping regions) is harmless. */
+	const redactTexts = (region: HTMLElement): void => {
+		const walker = document.createTreeWalker(region, NodeFilter.SHOW_TEXT);
+		const texts: Text[] = [];
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const text = node as Text;
+			if (!text.data.trim()) continue;
+			// Already covered by an earlier pass.
+			if (text.parentElement?.classList.contains(REDACTED_CLASS)) continue;
+			// A date, a weekday, a month name: the card's own furniture.
+			if (text.parentElement?.closest(KEEP_INSIDE)) continue;
+			// Inside an editor, which is blanked by style above.
+			if (text.parentElement?.closest(EDITABLE_INSIDE)) continue;
+			texts.push(text);
+		}
+		for (const text of texts) {
+			originals.push([text, text.data]);
+			text.data = redactedText(text.data);
+			// Wrapped so the blocks can be *styled* rather than merely
+			// drawn: a soft rounded bar in the theme's own ink reads as
+			// "text lives here", where a row of hard glyphs reads as a
+			// rendering fault.
+			// The *global* `createSpan`, not the `Node` method: the method
+			// appends to the node it is called on, so `ownerDocument
+			// .createSpan()` appends to a Document and throws, which took the
+			// whole capture down (3.1.0-beta.8 shipped that). The global
+			// returns a detached span; it is placed by the `insertBefore`
+			// below.
+			const span = createSpan({ cls: REDACTED_CLASS });
+			text.parentNode?.insertBefore(span, text);
+			span.appendChild(text);
+			wrapped.push(span);
+		}
+	};
+
 	const pass = (): void => {
 		// Every picture in every card, the open ones included: what a picture
 		// shows is not something the card's kind can vouch for.
@@ -478,37 +525,7 @@ export function redact(root: HTMLElement): Redaction {
 				editors.push(region);
 			}
 
-			const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-			const texts: Text[] = [];
-			for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-				const text = node as Text;
-				if (!text.data.trim()) continue;
-				// Already covered by an earlier pass.
-				if (text.parentElement?.classList.contains(REDACTED_CLASS)) continue;
-				// A date, a weekday, a month name: the card's own furniture.
-				if (text.parentElement?.closest(KEEP_INSIDE)) continue;
-				// Inside an editor, which is blanked by style above.
-				if (text.parentElement?.closest(EDITABLE_INSIDE)) continue;
-				texts.push(text);
-			}
-			for (const text of texts) {
-				originals.push([text, text.data]);
-				text.data = redactedText(text.data);
-				// Wrapped so the blocks can be *styled* rather than merely
-				// drawn: a soft rounded bar in the theme's own ink reads as
-				// "text lives here", where a row of hard glyphs reads as a
-				// rendering fault.
-				// The *global* `createSpan`, not the `Node` method: the method
-				// appends to the node it is called on, so `ownerDocument
-				// .createSpan()` appends to a Document and throws, which took the
-				// whole capture down (3.1.0-beta.8 shipped that). The global
-				// returns a detached span; it is placed by the `insertBefore`
-				// below.
-				const span = createSpan({ cls: REDACTED_CLASS });
-				text.parentNode?.insertBefore(span, text);
-				span.appendChild(text);
-				wrapped.push(span);
-			}
+			redactTexts(body);
 
 			// **A form field's value is not a text node**, so the walk above
 			// never sees it — and a calculator card renders its last sum into an
@@ -535,6 +552,17 @@ export function redact(root: HTMLElement): Redaction {
 				field.classList.add(BLANKED_CLASS);
 				blanked.push(field);
 			}
+		}
+
+		// The view switcher is chrome, but not generic chrome: its tabs are
+		// named after the views — a file the embed card shows, a renamed tab,
+		// a place on the weather card (see `viewIdentity`) — and it is drawn
+		// outside the body (in the header, beside the title, or over the
+		// card), where the walk above never reached it (#552). Redact its
+		// labels too, on open-kind cards as well: a clock view can carry a
+		// second view with a private name.
+		for (const switcher of Array.from(root.querySelectorAll<HTMLElement>(REDACT_SWITCHER))) {
+			redactTexts(switcher);
 		}
 	};
 
