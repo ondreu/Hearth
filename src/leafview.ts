@@ -1,4 +1,10 @@
-import { App, Component, debounce, TextFileView, TFile, WorkspaceLeaf } from "obsidian";
+import { App, Component, debounce, MarkdownView, TextFileView, TFile, WorkspaceLeaf } from "obsidian";
+import {
+	captureEditorPosition,
+	rememberEditorPosition,
+	rememberedEditorPosition,
+	restoreEditorPosition,
+} from "./editorposition";
 
 /** Hearth's own view type — hosting it inside itself makes no sense, so it is
  * excluded from the leaf card's picker. Kept as a literal (rather than imported
@@ -167,6 +173,17 @@ function createEditorLeaf(app: App, file: TFile, container: HTMLElement): Worksp
 		// focus and the active-leaf pointer where they are.
 		void leaf
 			.openFile(file, { active: false, state: { mode: "source", source: false } })
+			.then(() => {
+				// The leaf was torn down for a tab switch, a board redraw or a
+				// scroll past, and this is a fresh editor at the top of the file.
+				// Put back the scroll and cursor captured at teardown (see
+				// teardownHostedLeaf), once the file is actually loaded — a scroll
+				// set into an empty editor would clamp away.
+				const view = leaf.view;
+				if (view instanceof MarkdownView) {
+					restoreEditorPosition(view.editor, rememberedEditorPosition(file.path));
+				}
+			})
 			.catch(() => {
 				/* the file failed to load; the empty leaf is harmless and cleaned up */
 			});
@@ -199,11 +216,24 @@ export function teardownHostedLeaf(leaf: WorkspaceLeaf): void {
 		}
 	};
 	try {
+		// Capture the editor's scroll and cursor before anything else. The leaf
+		// is about to go away — a tab switch, a board redraw, a scroll past —
+		// and the replacement editor would otherwise open at the top of the file
+		// with the cursor home. Remembered by path (see editorposition.ts), so
+		// the next mount of this file picks up exactly where this one left off.
+		// Best-effort: a view whose editor throws on read just keeps its old spot.
+		const view = leaf.view;
+		if (view instanceof MarkdownView && view.file) {
+			try {
+				rememberEditorPosition(view.file.path, captureEditorPosition(view.editor));
+			} catch {
+				/* capture is best-effort; a failed read leaves the old spot */
+			}
+		}
 		// A hosted text editor (the live-preview note card, a canvas) can be holding
 		// keystrokes that TextFileView has only scheduled to write — `requestSave` is
 		// debounced two seconds out. Flush them before the view is unloaded, so
 		// scrolling the card off screen or closing the dashboard can't drop an edit.
-		const view = leaf.view;
 		if (view instanceof TextFileView) {
 			void Promise.resolve(view.save()).then(unload, unload);
 			return;
