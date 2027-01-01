@@ -36,6 +36,8 @@ events without losing your cursor.
 | *Second file to embed* | Optional. When set, the card shows a switcher between the two views — in the header when the card has a title, or floating on hover when it does not |
 | *Open button* | Show a button that opens the embedded file in its own tab. Off by default |
 
+The editor keeps its place: scroll to a spot, switch to another tab and come back, and the card is where you left it, cursor included. One limit stays: key-bound editor commands (Obsidian's and plugins' hotkeys, such as Templater's) do not run inside the card, because commands go to the active editor and the card is never the active leaf. Typing, formatting and everything the editor itself handles work as usual — for a command, open the note in its own tab.
+
 ### Showing one section of a note
 
 A card can show one part of a note instead of the whole thing, so several cards
