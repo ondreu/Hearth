@@ -1294,7 +1294,10 @@ function makeChipEditable(
 	el.setAttribute("aria-label", t().cards.tasks.valueChange);
 	const stop = (e: Event) => e.stopPropagation();
 	el.addEventListener("mousedown", stop);
-	el.addEventListener("pointerdown", stop);
+	// Click, not pointerdown: stopping pointerdown also stops the board's
+	// drag pickup from ever seeing the press, so cards could not be dragged
+	// between columns (#559). Click still keeps the tap from opening the note.
+	el.addEventListener("click", stop);
 	el.addEventListener("click", (e) => {
 		e.preventDefault();
 		e.stopPropagation();
