@@ -11,6 +11,12 @@ preceding beta series.
 History begins at 1.5.0. For releases before 1.5.0, see the
 [GitHub Releases](https://github.com/ondreu/Hearth/releases) page.
 
+## [Unreleased]
+
+### Fixed
+
+- **A checkbox task with an inline tag can be moved on the board again.** Moving it reported that the task had changed on disk. (#559)
+
 ## [3.14.0]
 
 ### Fixed

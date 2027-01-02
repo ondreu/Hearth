@@ -6012,7 +6012,7 @@ function extractMetadataTail(text: string): string {
  * dragged between the board's status columns). Only the leading `[·]` marker is
  * changed; when metadata is managed the ✅ done date is stamped for a done status
  * and cleared otherwise. Returns false when the stored line no longer matches. */
-async function setCheckboxSymbol(
+export async function setCheckboxSymbol(
 	view: CardHost,
 	hit: TaskHit,
 	symbol: string,
@@ -6024,7 +6024,7 @@ async function setCheckboxSymbol(
 	const line = lines[hit.line];
 	const match = line != null ? CHECKBOX_MARKER.exec(line) : null;
 	if (!match) return false;
-	if (stripTaskMetadata(line.slice(match[0].length)) !== stripTaskMetadata(hit.text)) return false;
+	if (!sameCardLine(line.slice(match[0].length), hit.text)) return false;
 	const next = setCheckboxLineSymbol(line, symbol, extended ? { done, today: moment().format("YYYY-MM-DD") } : null);
 	if (next === null) return false;
 	lines[hit.line] = next;
