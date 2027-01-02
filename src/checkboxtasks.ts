@@ -73,9 +73,14 @@ export const CHECKBOX_MARKER = /^(\s*[-*+]\s\[)(.)(\])/;
  * text: any existing ✅ field is dropped, then today's is appended when `done`.
  * Used to keep the completion date in sync as cards are checked/unchecked. */
 export function withDoneDate(text: string, done: boolean, today: string): string {
-	const re = new RegExp(`✅[^\\n\\r${TASK_EMOJI_CLASS}]*`, "gu");
-	const base = text.replace(re, "").replace(/\s+/g, " ").trim();
-	return done ? `${base} ✅ ${today}`.trim() : base;
+	// Remove only the ✅ field (and the whitespace around it), never collapse
+	// the rest of the line: a task separated from a trailing tag by a
+	// full-width space (`任务　#日常事务`) must round-trip byte for byte, or the
+	// post-write line no longer matches the pre-move snapshot and the move is
+	// aborted as "changed on disk" (#559).
+	const re = new RegExp(`\\s*✅[^\\n\\r${TASK_EMOJI_CLASS}]*`, "gu");
+	const base = text.replace(re, "").trim();
+	return done ? `${base} ✅ ${today}` : base;
 }
 
 
